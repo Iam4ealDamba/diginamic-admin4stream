@@ -1,0 +1,93 @@
+package fr.iamdamba.admin4stream.services;
+
+import fr.iamdamba.admin4stream.dtos.genres.GenreCreateDTO;
+import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
+import fr.iamdamba.admin4stream.dtos.genres.GenreUpdateDTO;
+import fr.iamdamba.admin4stream.entities.Genre;
+import fr.iamdamba.admin4stream.repositories.GenreRepository;
+import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import javax.swing.text.html.Option;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDTO, GenreUpdateDTO, Long> {
+    @Autowired
+    GenreRepository genreRepository;
+
+    /**
+     * @param newEntity
+     * @return
+     */
+    @Override
+    public GenreOneDTO save(GenreCreateDTO newEntity) {
+        Optional<Genre> genre = genreRepository.findAll().stream().filter(g -> g.getName().equals(newEntity.getName())).findAny();
+
+        if (genre.isPresent()) {
+            return null;
+        } else {
+            Genre genreEntity = new Genre();
+            genreEntity.setName(newEntity.getName());
+            genreRepository.save(genreEntity);
+            return GenreOneDTO.build(genreEntity);
+        }
+    }
+
+    /**
+     * @return
+     */
+    @Override
+    public List<GenreOneDTO> findAll() {
+        return genreRepository.findAll().stream().map(GenreOneDTO::build).toList();
+    }
+
+    /**
+     * @param id
+     * @return
+     */
+    @Override
+    public GenreOneDTO findById(Long id) {
+        Optional<Genre> genre = genreRepository.findById(id);
+        if (genre.isPresent()) {
+            return GenreOneDTO.build(genre.get());
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * @param id
+     * @param newEntity
+     * @return
+     */
+    @Override
+    public GenreOneDTO update(Long id, GenreUpdateDTO newEntity) {
+        Optional<Genre> genre = genreRepository.findById(id);
+        if (genre.isPresent()) {
+            Genre genreEntity = genre.get();
+            genreEntity.setName(newEntity.getName());
+            genreRepository.save(genreEntity);
+            return GenreOneDTO.build(genreEntity);
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * @param id
+     * @return
+     */
+    @Override
+    public GenreOneDTO delete(Long id) {
+        Optional<Genre> genre = genreRepository.findById(id);
+        if (genre.isPresent()) {
+            genreRepository.delete(genre.get());
+            return GenreOneDTO.build(genre.get());
+        } else {
+            return null;
+        }
+    }
+}

@@ -1,0 +1,50 @@
+name: admin4stream
+services:
+  # --------------------
+  # DATABASES
+  # --------------------
+  psql:
+    image: ${POSTGRES_IMG}
+    container_name: admin4stream-psql
+    stdin_open: true
+    tty: true
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - ${POSTGRES_PORT}:5432
+    volumes:
+      - admin4stream-psql-data:/var/lib/postgresql/data
+    networks:
+      - admin4stream
+
+  # --------------------
+  # SEARCH ENGINE
+  # --------------------
+  meilisearch:
+    image: ${MEILISEARCH_IMG}
+    container_name: admin4stream-meili
+    stdin_open: true
+    tty: true
+    ports:
+      - ${MEILISEARCH_PORT}:7700
+    volumes:
+      - admin4stream-meilisearch-data:/meili_data
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+    networks:
+      - admin4stream
+
+# --------------------
+# Volumes
+# --------------------
+volumes:
+  admin4stream-psql-data:
+  admin4stream-meilisearch-data:
+
+# --------------------
+# Networks
+# --------------------
+networks:
+  admin4stream:
+    driver: bridge
