@@ -1,0 +1,22 @@
+meta {
+  name: Create
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{url}}/episodes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Show1",
+    "description": "",
+    "duration": "60",
+    "year": "2025",
+    "rating": "4.5",
+    "image": "jpg"
+  }
+}

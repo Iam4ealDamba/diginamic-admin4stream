@@ -1,0 +1,29 @@
+<header
+  class="w-full flex justify-between items-center px-10 py-4 shadow-sm bg-tw-primary transition-all duration-300"
+>
+  <button #icon class="btn px-2 bg-tw-secondary cursor-pointer" (click)="toggleSidebar()">
+    <ng-icon name="heroBars3BottomLeft" class="text-3xl" color="white" />
+  </button>
+  <div aria-label="breadcrumbs" class="flex-1"></div>
+  <div aria-label="actions">
+    <div class="dropdown dropdown-end text-tw-text-light">
+      <div tabindex="0" role="button" class="btn btn-secondary rounded-field">
+        <div class="flex items-center gap-x-2">
+          <ng-icon
+            aria-label="avatar"
+            name="heroUserCircleSolid"
+            class="text-2xl"
+          />
+          <p>John Doe</p>
+        </div>
+      </div>
+      <ul
+        tabindex="0"
+        class="menu dropdown-content bg-base-200 rounded-box z-1 mt-4 w-52 p-2 shadow-sm"
+      >
+        <li><a>Item 1</a></li>
+        <li><a>Item 2</a></li>
+      </ul>
+    </div>
+  </div>
+</header>

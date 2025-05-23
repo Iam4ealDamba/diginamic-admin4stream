@@ -1,0 +1,17 @@
+meta {
+  name: Delete
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{url}}/genres/1
+  body: none
+  auth: none
+}
+
+body:json {
+  {
+    "name": "test2"
+  }
+}

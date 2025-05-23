@@ -1,0 +1,21 @@
+meta {
+  name: Update
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{url}}/members/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "admin1",
+    "firstName": "",
+    "lastName": "",
+    "email": "admin@test.test",
+    "role": "ADMIN"
+  }
+}

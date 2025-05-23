@@ -1,10 +1,11 @@
 package fr.iamdamba.admin4stream.repositories;
 
-import fr.iamdamba.admin4stream.entities.Show;
+import fr.iamdamba.admin4stream.entities.ShowEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface ShowRepository extends JpaRepository<Show, Long> {
-    public Show findByTitle(String title);
+public interface ShowRepository extends JpaRepository<ShowEntity, Long> {
+    public ShowEntity findByTitle(String title);
+    public boolean existsByTitle(String title);
 }

@@ -1,11 +1,16 @@
 package fr.iamdamba.admin4stream.services;
 
+import com.meilisearch.sdk.model.SearchResult;
 import fr.iamdamba.admin4stream.dtos.movies.MovieCreateDTO;
 import fr.iamdamba.admin4stream.dtos.movies.MovieOneDTO;
+import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.dtos.movies.MovieUpdateDTO;
-import fr.iamdamba.admin4stream.entities.Movie;
+import fr.iamdamba.admin4stream.entities.MovieEntity;
 import fr.iamdamba.admin4stream.repositories.MovieRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,25 +22,62 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     @Autowired
     private MovieRepository movieRepository;
 
+    @Autowired
+    private MeiliSearchService meiliSearchService;
+
+    protected final Log logger = LogFactory.getLog(this.getClass());
+
+    public JSONObject search(MovieSearchDto searchDto) {
+        SearchResult searchResult = null;
+        try {
+            searchResult = meiliSearchService.searchDocument("movies", searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(), searchDto.getOffset());
+        } catch (Exception e) {
+            logger.error("Error while searching in MeiliSearch: " + e.getMessage());
+            return null;
+        }
+        if (searchResult == null) {
+            return null;
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("hits", searchResult.getHits());
+        result.put("query", searchDto.getQuery());
+        result.put("genreToFilter", searchDto.getGenreToFilter());
+        result.put("timeTookInMs", searchResult.getProcessingTimeMs());
+        result.put("limit", searchDto.getLimit());
+        result.put("offset", searchDto.getOffset());
+        result.put("total", searchResult.getEstimatedTotalHits());
+        return result;
+    }
+
     /**
      * @param newEntity
      * @return
      */
     @Override
     public MovieOneDTO save(MovieCreateDTO newEntity) {
-        Optional<Movie> movie = movieRepository.findAll().stream().filter(m -> m.getTitle().equals(newEntity.getTitle())).findAny();
-
-        if (movie.isPresent()) {
+        if (movieRepository.existsByTitle(newEntity.getTitle())) {
             return null;
         } else {
-            Movie movieEntity = new Movie();
+            MovieEntity movieEntity = new MovieEntity();
             movieEntity.setTitle(newEntity.getTitle());
             movieEntity.setDescription(newEntity.getDescription());
             movieEntity.setDuration(newEntity.getDuration());
             movieEntity.setYear(newEntity.getYear());
             movieEntity.setRating(newEntity.getRating());
             movieEntity.setImage(newEntity.getImage());
+
+            if (newEntity.getRelatedGenres() != null) {
+                movieEntity.setRelatedGenreEntities(newEntity.getRelatedGenres());
+            }
+
             movieRepository.save(movieEntity);
+
+            try {
+                meiliSearchService.addDocument("movies", MovieOneDTO.build(movieEntity).toString());
+            } catch (Exception e) {
+                logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
+            }
 
             return MovieOneDTO.build(movieEntity);
         }
@@ -46,7 +88,9 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
      */
     @Override
     public List<MovieOneDTO> findAll() {
-        return movieRepository.findAll().stream().map(MovieOneDTO::build).toList();
+        return movieRepository.findAll().stream()
+                .map(MovieOneDTO::build)
+                .toList();
     }
 
     /**
@@ -55,7 +99,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
      */
     @Override
     public MovieOneDTO findById(Long id) {
-        Optional<Movie> movie = movieRepository.findById(id);
+        Optional<MovieEntity> movie = movieRepository.findById(id);
         if (movie.isPresent()) {
             return MovieOneDTO.build(movie.get());
         } else {
@@ -70,9 +114,10 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
      */
     @Override
     public MovieOneDTO update(Long id, MovieUpdateDTO newEntity) {
-        Optional<Movie> movie = movieRepository.findById(id);
+        Optional<MovieEntity> movie = movieRepository.findById(id);
         if (movie.isPresent()) {
-            Movie movieEntity = movie.get();
+            System.out.println(newEntity.getTitle());
+            MovieEntity movieEntity = movie.get();
             movieEntity.setTitle(newEntity.getTitle());
             movieEntity.setDescription(newEntity.getDescription());
             movieEntity.setDuration(newEntity.getDuration());
@@ -93,9 +138,14 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
      */
     @Override
     public MovieOneDTO delete(Long id) {
-        Optional<Movie> movie = movieRepository.findById(id);
+        Optional<MovieEntity> movie = movieRepository.findById(id);
         if (movie.isPresent()) {
             movieRepository.delete(movie.get());
+            try {
+                meiliSearchService.deleteDocument("movies", String.valueOf(id));
+            } catch (Exception e) {
+                logger.error("Error while deleting document from MeiliSearch: " + e.getMessage());
+            }
             return MovieOneDTO.build(movie.get());
         } else {
             return null;

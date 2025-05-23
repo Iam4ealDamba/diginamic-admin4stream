@@ -1,0 +1,20 @@
+meta {
+  name: Search
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{url}}/movies/search
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": "",
+    "genreToFilter": "Sci-Fi",
+    "limit": "10",
+    "offset": "0"
+  }
+}

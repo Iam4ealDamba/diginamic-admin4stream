@@ -1,4 +1,0 @@
-package fr.iamdamba.admin4stream.dtos.movies;
-
-public class MovieCreateDTO {
-}

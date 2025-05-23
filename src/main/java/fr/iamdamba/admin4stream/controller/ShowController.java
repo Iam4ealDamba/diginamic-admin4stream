@@ -1,11 +1,14 @@
 package fr.iamdamba.admin4stream.controller;
 
 import fr.iamdamba.admin4stream.controller.interfaces.ControllerInterface;
+import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
+import fr.iamdamba.admin4stream.dtos.shows.ShowSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowUpdateDTO;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.ShowService;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,16 +17,31 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/show")
+@RequestMapping("/api/shows")
 public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUpdateDTO> {
     @Autowired
     private ShowService showService;
+
+    @PostMapping("/search")
+    public ResponseEntity search(@RequestBody ShowSearchDto searchDto) {
+        try {
+            JSONObject result = showService.search(searchDto);
+            if (result != null) {
+                return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result.toMap()));
+            } else {
+                return ResponseEntity.ok(new ResponseModel(400, "Show not found", null));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+        }
+    }
 
 
     /**
      * @return
      */
     @Override
+    @GetMapping
     public ResponseEntity all() {
         try {
             List<ShowOneDTO> shows = showService.findAll();
@@ -38,7 +56,8 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
      * @return
      */
     @Override
-    public ResponseEntity one(Long id) {
+    @GetMapping("/{id}")
+    public ResponseEntity one(@PathVariable Long id) {
         try {
             Optional<ShowOneDTO> show = Optional.ofNullable(showService.findById(id));
 
@@ -53,12 +72,12 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
     }
 
     /**
-     * @param id
      * @param showCreateDTO
      * @return
      */
     @Override
-    public ResponseEntity create(Long id, ShowCreateDTO showCreateDTO) {
+    @PostMapping()
+    public ResponseEntity create(@RequestBody ShowCreateDTO showCreateDTO) {
         try {
             Optional<ShowOneDTO> show = Optional.ofNullable(showService.save(showCreateDTO));
 
@@ -78,7 +97,8 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
      * @return
      */
     @Override
-    public ResponseEntity update(Long id, ShowUpdateDTO showUpdateDTO) {
+    @PutMapping("/{id}")
+    public ResponseEntity update(@PathVariable Long id, @RequestBody ShowUpdateDTO showUpdateDTO) {
         try {
             Optional<ShowOneDTO> show = Optional.ofNullable(showService.update(id, showUpdateDTO));
 
@@ -97,12 +117,13 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
      * @return
      */
     @Override
-    public ResponseEntity delete(Long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity delete(@PathVariable Long id) {
         try {
             Optional<ShowOneDTO> show = Optional.ofNullable(showService.delete(id));
 
             if (show.isPresent()) {
-                return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", show.get()));
+                return ResponseEntity.ok(new ResponseModel(200, "Show num." + id + " has been deleted", null));
             } else {
                 return ResponseEntity.ok(new ResponseModel(400, "Show not found", null));
             }

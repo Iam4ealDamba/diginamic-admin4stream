@@ -1,7 +1,20 @@
 package fr.iamdamba.admin4stream.dtos.shows;
 
-import fr.iamdamba.admin4stream.entities.Show;
+import fr.iamdamba.admin4stream.dtos.seasons.SeasonOneDto;
+import fr.iamdamba.admin4stream.entities.GenreEntity;
+import fr.iamdamba.admin4stream.entities.ShowEntity;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.json.JSONObject;
 
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class ShowOneDTO {
     private Long id;
     private String title;
@@ -10,78 +23,40 @@ public class ShowOneDTO {
     private Integer year;
     private Double rating;
     private String image;
+    private List<String> relatedGenres;
+    private List<SeasonOneDto> seasons;
 
-    public ShowOneDTO() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public Integer getDuration() {
-        return duration;
-    }
-
-    public void setDuration(Integer duration) {
-        this.duration = duration;
-    }
-
-    public Integer getYear() {
-        return year;
-    }
-
-    public void setYear(Integer year) {
-        this.year = year;
-    }
-
-    public Double getRating() {
-        return rating;
-    }
-
-    public void setRating(Double rating) {
-        this.rating = rating;
-    }
-
-    public String getImage() {
-        return image;
-    }
-
-    public void setImage(String image) {
-        this.image = image;
+    // ----------------------
+    // ToString
+    // ----------------------
+    @Override
+    public String toString() {
+        JSONObject json = new JSONObject();
+        json.put("id", id);
+        json.put("title", title);
+        json.put("description", description);
+        json.put("duration", duration);
+        json.put("year", year);
+        json.put("rating", rating);
+        json.put("image", image);
+        json.put("relatedGenres", relatedGenres);
+        return json.toString();
     }
 
     // ----------------------
     // Build
     // ----------------------
-    public static ShowOneDTO build(Show show) {
+    public static ShowOneDTO build(ShowEntity showEntity) {
         ShowOneDTO dto = new ShowOneDTO();
-        dto.setId(show.getId());
-        dto.setTitle(show.getTitle());
-        dto.setDescription(show.getDescription());
-        dto.setDuration(show.getDuration());
-        dto.setYear(show.getYear());
-        dto.setRating(show.getRating());
-        dto.setImage(show.getImage());
+        dto.setId(showEntity.getId());
+        dto.setTitle(showEntity.getTitle());
+        dto.setDescription(showEntity.getDescription());
+        dto.setDuration(showEntity.getDuration());
+        dto.setYear(showEntity.getYear());
+        dto.setRating(showEntity.getRating());
+        dto.setImage(showEntity.getImage());
+        dto.setRelatedGenres(showEntity.getRelatedGenreEntities().stream().map(GenreEntity::getName).toList());
+        dto.setSeasons(showEntity.getSeasonEntities().stream().map(SeasonOneDto::build).toList());
         return dto;
     }
 }

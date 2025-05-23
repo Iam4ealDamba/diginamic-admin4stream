@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/episode")
+@RequestMapping("/api/episodes")
 public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, EpisodeUpdateDTO> {
     @Autowired
     EpisodeService episodeService;
@@ -49,8 +49,8 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
     }
 
     @Override
-    @PostMapping("/{id}")
-    public ResponseEntity create(@PathVariable Long id, EpisodeCreateDTO create) {
+    @PostMapping()
+    public ResponseEntity create( @RequestBody EpisodeCreateDTO create) {
         try {
             Optional<EpisodeOneDTO> episode = Optional.ofNullable(episodeService.save(create));
 
@@ -87,7 +87,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
             Optional<EpisodeOneDTO> episode = Optional.ofNullable(episodeService.delete(id));
 
             if (episode.isPresent()) {
-                return ResponseEntity.ok(new ResponseModel(200, "Episode n." + id + " has been deleted", null));
+                return ResponseEntity.ok(new ResponseModel(200, "Episode num." + id + " has been deleted", null));
             } else {
                 return ResponseEntity.ok(new ResponseModel(400, "Episode not found", null));
             }

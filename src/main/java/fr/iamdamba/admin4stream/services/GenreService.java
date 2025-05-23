@@ -3,13 +3,12 @@ package fr.iamdamba.admin4stream.services;
 import fr.iamdamba.admin4stream.dtos.genres.GenreCreateDTO;
 import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
 import fr.iamdamba.admin4stream.dtos.genres.GenreUpdateDTO;
-import fr.iamdamba.admin4stream.entities.Genre;
+import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.repositories.GenreRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,12 +23,12 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
      */
     @Override
     public GenreOneDTO save(GenreCreateDTO newEntity) {
-        Optional<Genre> genre = genreRepository.findAll().stream().filter(g -> g.getName().equals(newEntity.getName())).findAny();
+        Optional<GenreEntity> genre = genreRepository.findAll().stream().filter(g -> g.getName().equals(newEntity.getName())).findAny();
 
         if (genre.isPresent()) {
             return null;
         } else {
-            Genre genreEntity = new Genre();
+            GenreEntity genreEntity = new GenreEntity();
             genreEntity.setName(newEntity.getName());
             genreRepository.save(genreEntity);
             return GenreOneDTO.build(genreEntity);
@@ -50,7 +49,7 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
      */
     @Override
     public GenreOneDTO findById(Long id) {
-        Optional<Genre> genre = genreRepository.findById(id);
+        Optional<GenreEntity> genre = genreRepository.findById(id);
         if (genre.isPresent()) {
             return GenreOneDTO.build(genre.get());
         } else {
@@ -65,9 +64,9 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
      */
     @Override
     public GenreOneDTO update(Long id, GenreUpdateDTO newEntity) {
-        Optional<Genre> genre = genreRepository.findById(id);
+        Optional<GenreEntity> genre = genreRepository.findById(id);
         if (genre.isPresent()) {
-            Genre genreEntity = genre.get();
+            GenreEntity genreEntity = genre.get();
             genreEntity.setName(newEntity.getName());
             genreRepository.save(genreEntity);
             return GenreOneDTO.build(genreEntity);
@@ -82,7 +81,7 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
      */
     @Override
     public GenreOneDTO delete(Long id) {
-        Optional<Genre> genre = genreRepository.findById(id);
+        Optional<GenreEntity> genre = genreRepository.findById(id);
         if (genre.isPresent()) {
             genreRepository.delete(genre.get());
             return GenreOneDTO.build(genre.get());

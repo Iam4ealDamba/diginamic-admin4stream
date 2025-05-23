@@ -1,7 +1,17 @@
 package fr.iamdamba.admin4stream.dtos.movies;
 
-import fr.iamdamba.admin4stream.entities.Movie;
+import fr.iamdamba.admin4stream.entities.GenreEntity;
+import fr.iamdamba.admin4stream.entities.MovieEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.json.JSONObject;
 
+import java.util.List;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class MovieOneDTO {
     private Long id;
     private String title;
@@ -11,86 +21,39 @@ public class MovieOneDTO {
     private Double rating;
     private String image;
     private String trailer;
+    private List<String> relatedGenres;
 
-    public MovieOneDTO() {
+    // ----------------------
+    // ToString
+    // ----------------------
+    @Override
+    public String toString() {
+        JSONObject json = new JSONObject();
+        json.put("id", id);
+        json.put("title", title);
+        json.put("description", description);
+        json.put("duration", duration);
+        json.put("year", year);
+        json.put("rating", rating);
+        json.put("image", image);
+        json.put("relatedGenres", relatedGenres);
+        return json.toString();
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public Integer getDuration() {
-        return duration;
-    }
-
-    public void setDuration(Integer duration) {
-        this.duration = duration;
-    }
-
-    public Integer getYear() {
-        return year;
-    }
-
-    public void setYear(Integer year) {
-        this.year = year;
-    }
-
-    public Double getRating() {
-        return rating;
-    }
-
-    public void setRating(Double rating) {
-        this.rating = rating;
-    }
-
-    public String getImage() {
-        return image;
-    }
-
-    public void setImage(String image) {
-        this.image = image;
-    }
-
-    public String getTrailer() {
-        return trailer;
-    }
-
-    public void setTrailer(String trailer) {
-        this.trailer = trailer;
-    }
 
     // ----------------------
     // Build
     // ----------------------
-    public static MovieOneDTO build(Movie movie) {
+    public static MovieOneDTO build(MovieEntity movieEntity) {
         MovieOneDTO dto = new MovieOneDTO();
-        dto.setId(movie.getId());
-        dto.setTitle(movie.getTitle());
-        dto.setDescription(movie.getDescription());
-        dto.setDuration(movie.getDuration());
-        dto.setYear(movie.getYear());
-        dto.setRating(movie.getRating());
-        dto.setImage(movie.getImage());
+        dto.setId(movieEntity.getId());
+        dto.setTitle(movieEntity.getTitle());
+        dto.setDescription(movieEntity.getDescription());
+        dto.setDuration(movieEntity.getDuration());
+        dto.setYear(movieEntity.getYear());
+        dto.setRating(movieEntity.getRating());
+        dto.setImage(movieEntity.getImage());
+        dto.setRelatedGenres(movieEntity.getRelatedGenreEntities().stream().map(GenreEntity::getName).toList());
         return dto;
     }
 }

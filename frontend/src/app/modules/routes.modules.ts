@@ -1,0 +1,29 @@
+import {Routes} from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('../pages/home/home.component').then((m) => m.HomeComponent),
+  },
+  {
+    path: 'movies',
+    loadComponent: () =>
+      import('../pages/movies/movies.component').then((m) => m.MoviesComponent),
+  },
+  {
+    path: 'shows',
+    loadComponent: () =>
+      import('../pages/shows/shows.component').then((m) => m.ShowsComponent),
+  },
+  {
+    path: 'members',
+    loadComponent: () =>
+      import('../pages/members/members.component').then((m) => m.MembersComponent),
+  },
+  {
+    path: 'subscribers',
+    loadComponent: () =>
+      import('../pages/subscribers/subscribers.component').then((m) => m.SubscribersComponent),
+  },
+];

@@ -3,7 +3,7 @@ package fr.iamdamba.admin4stream.services;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeOneDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeUpdateDTO;
-import fr.iamdamba.admin4stream.entities.Episode;
+import fr.iamdamba.admin4stream.entities.EpisodeEntity;
 import fr.iamdamba.admin4stream.repositories.EpisodeRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +19,10 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
 
     @Override
     public EpisodeOneDTO save(EpisodeCreateDTO newEntity) {
-        Optional<Episode> episode = episodeRepository.findAll().stream().filter(ep -> ep.getTitle().equals(newEntity.getTitle())).findAny();
-
-        if (episode.isPresent()) {
+        if (episodeRepository.existsByTitle(newEntity.getTitle())) {
             return null;
         } else {
-            Episode episodeEntity = new Episode();
+            EpisodeEntity episodeEntity = new EpisodeEntity();
             episodeEntity.setTitle(newEntity.getTitle());
             episodeEntity.setDescription(newEntity.getDescription());
             episodeEntity.setDuration(newEntity.getDuration());
@@ -44,7 +42,7 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
 
     @Override
     public EpisodeOneDTO findById(Long id) {
-        Optional<Episode> episode = episodeRepository.findById(id);
+        Optional<EpisodeEntity> episode = episodeRepository.findById(id);
 
         if (episode.isPresent()) {
             return EpisodeOneDTO.build(episode.get());
@@ -55,10 +53,10 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
 
     @Override
     public EpisodeOneDTO update(Long id, EpisodeUpdateDTO newEntity) {
-        Optional<Episode> episode = episodeRepository.findById(id);
+        Optional<EpisodeEntity> episode = episodeRepository.findById(id);
 
         if (episode.isPresent()) {
-            Episode episodeEntity = episode.get();
+            EpisodeEntity episodeEntity = episode.get();
             episodeEntity.setTitle(newEntity.getTitle());
             episodeEntity.setDescription(newEntity.getDescription());
             episodeEntity.setDuration(newEntity.getDuration());
@@ -75,7 +73,7 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
 
     @Override
     public EpisodeOneDTO delete(Long id) {
-        Optional<Episode> episode = episodeRepository.findById(id);
+        Optional<EpisodeEntity> episode = episodeRepository.findById(id);
 
         if (episode.isPresent()) {
             episodeRepository.delete(episode.get());

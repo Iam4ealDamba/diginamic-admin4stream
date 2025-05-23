@@ -1,0 +1,19 @@
+meta {
+  name: Update
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{url}}/subscribers/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "sub", 
+    "email": "sub@test.test",
+    "password":"test2"
+  }
+}

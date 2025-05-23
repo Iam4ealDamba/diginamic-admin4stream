@@ -19,6 +19,12 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
     @Autowired
     private GenreService genreService;
 
+    /**
+     * Retrieves all genres.
+     *
+     * @return A {@link ResponseEntity} containing a list of all genres if the request is successful,
+     * or an error message if an exception occurs.
+     */
     @Override
     @GetMapping
     public ResponseEntity all() {
@@ -30,9 +36,16 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
         }
     }
 
+    /**
+     * Retrieves a genre by its id.
+     *
+     * @param id The id of the genre to retrieve.
+     * @return A {@link ResponseEntity} containing the genre if found,
+     * or an error message if not found or if an exception occurs.
+     */
     @Override
     @GetMapping("/{id}")
-    public ResponseEntity one(Long id) {
+    public ResponseEntity one(@PathVariable Long id) {
         try {
             Optional<GenreOneDTO> genre = Optional.ofNullable(genreService.findById(id));
 
@@ -46,10 +59,18 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
         }
     }
 
+    /**
+     * Creates a new genre with the given {@link GenreCreateDTO}.
+     *
+     * @param create The genre to create.
+     * @return A {@link ResponseEntity} containing the newly created genre.
+     */
     @Override
-    @PostMapping("/{id}")
-    public ResponseEntity create(@PathVariable Long id, GenreCreateDTO create) {
+    @PostMapping()
+    public ResponseEntity create(@RequestBody GenreCreateDTO create) {
         try {
+
+            System.out.println(create.getName());
             Optional<GenreOneDTO> genre = Optional.ofNullable(genreService.save(create));
 
             if (genre.isPresent()) {
@@ -62,15 +83,28 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
         }
     }
 
+    /**
+     * Updates the genre with the given {@link GenreUpdateDTO} and {@code id}.
+     *
+     * @param id     The id of the genre to update.
+     * @param update The genre to update.
+     * @return A {@link ResponseEntity} containing the updated genre.
+     */
     @Override
     @PutMapping("/{id}")
-    public ResponseEntity update(@PathVariable Long id, GenreUpdateDTO update) {
+    public ResponseEntity update(@PathVariable Long id, @RequestBody GenreUpdateDTO update) {
         try {
             Optional<GenreOneDTO> genre = Optional.ofNullable(genreService.update(id, update));
 
             if (genre.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genre.get()));
             } else {
+                /**
+                 * Deletes a genre with the given id.
+                 *
+                 * @param id The id of the genre to delete.
+                 * @return A {@link ResponseEntity} containing the deleted genre.
+                 */
                 return ResponseEntity.ok(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
@@ -78,6 +112,12 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
         }
     }
 
+    /**
+     * Deletes a genre with the given id.
+     *
+     * @param id The id of the genre to delete.
+     * @return A {@link ResponseEntity} containing the deleted genre.
+     */
     @Override
     @DeleteMapping("/{id}")
     public ResponseEntity delete(@PathVariable Long id) {
@@ -85,7 +125,7 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
             Optional<GenreOneDTO> genre = Optional.ofNullable(genreService.delete(id));
 
             if (genre.isPresent()) {
-                return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genre.get()));
+                return ResponseEntity.ok(new ResponseModel(200, "Genre num." + id + " has been deleted", null));
             } else {
                 return ResponseEntity.ok(new ResponseModel(400, "Genre not found", null));
             }
