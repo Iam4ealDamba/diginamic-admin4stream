@@ -1,4 +1,4 @@
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
@@ -12,6 +12,13 @@ export const routes: Routes = [
       import('../pages/movies/movies.component').then((m) => m.MoviesComponent),
   },
   {
+    path: 'movies/:id',
+    loadComponent: () =>
+      import('../pages/movies/one/movies.one.component').then(
+        (m) => m.MoviesOneComponent
+      ),
+  },
+  {
     path: 'shows',
     loadComponent: () =>
       import('../pages/shows/shows.component').then((m) => m.ShowsComponent),
@@ -19,11 +26,15 @@ export const routes: Routes = [
   {
     path: 'members',
     loadComponent: () =>
-      import('../pages/members/members.component').then((m) => m.MembersComponent),
+      import('../pages/members/members.component').then(
+        (m) => m.MembersComponent
+      ),
   },
   {
     path: 'subscribers',
     loadComponent: () =>
-      import('../pages/subscribers/subscribers.component').then((m) => m.SubscribersComponent),
+      import('../pages/subscribers/subscribers.component').then(
+        (m) => m.SubscribersComponent
+      ),
   },
 ];

@@ -30,7 +30,7 @@ public class AuthController {
             JSONObject json = new JSONObject();
             MemberOneDTO member = authService.getCurrentUser();
 
-            if (member == null) {
+            if (member != null) {
                 json.put("user", member);
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", json.toMap()));
             }
@@ -47,8 +47,20 @@ public class AuthController {
      * @return
      */
     @GetMapping("/refresh")
-    public String admin(@RequestHeader("Authorization") String token) {
-        return "Admin";
+    public String admin(@RequestHeader("Authorization") String oldToken) {
+        try {
+            JSONObject json = new JSONObject();
+            String token = authService.refreshToken(oldToken.substring(7));
+
+            if (token != null) {
+                json.put("token", token);
+                return json.toString();
+            }
+
+            return json.toString();
+        } catch (Exception e) {
+            return e.getMessage();
+        }
     }
 
     /**

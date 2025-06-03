@@ -54,12 +54,41 @@ public class MeiliSearchService {
         index.updateFilterableAttributesSettings(new String[]{"relatedGenres"});
     }
 
+    /**
+     * Reset all indexes
+     *
+     * @throws Exception
+     */
+    public void resetIndexes() throws Exception {
+        List<String> indexes = Arrays.asList("movies", "shows");
+        for (String indexName : indexes) {
+            client.deleteIndex(indexName);
+        }
+    }
 
+    /**
+     * Add a document to an index
+     *
+     * @param indexName
+     * @param serializeDoc
+     * @throws Exception
+     */
     public void addDocument(String indexName, String serializeDoc) throws Exception {
         Index index = client.index(indexName);
         index.addDocuments(serializeDoc);
     }
 
+    /**
+     * Search a document in an index
+     *
+     * @param indexName
+     * @param query
+     * @param genreToFilter
+     * @param limit
+     * @param offset
+     * @return
+     * @throws Exception
+     */
     public SearchResult searchDocument(String indexName, String query, String genreToFilter, int limit, int offset) throws Exception {
         Index index = client.index(indexName);
         SearchRequest searchRequest = SearchRequest
@@ -76,13 +105,26 @@ public class MeiliSearchService {
         return searchResult;
     }
 
-    public void resetIndexes() throws Exception {
-        List<String> indexes = Arrays.asList("movies", "shows");
-        for (String indexName : indexes) {
-            client.deleteIndex(indexName);
-        }
+    /**
+     * Update a document in an index
+     *
+     * @param indexName
+     * @param id
+     * @param serializeDoc
+     * @throws Exception
+     */
+    public void updateDocument(String indexName, String id, String serializeDoc) throws Exception {
+        Index index = client.index(indexName);
+        index.updateDocuments(id, serializeDoc);
     }
 
+    /**
+     * Delete a document from an index
+     *
+     * @param indexName
+     * @param id
+     * @throws Exception
+     */
     public void deleteDocument(String indexName, String id) throws Exception {
         Index index = client.index(indexName);
         index.deleteDocument(id);

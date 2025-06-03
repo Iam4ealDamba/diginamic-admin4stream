@@ -7,9 +7,19 @@ import { HttpClient } from '@angular/common/http';
 export class NetworkService {
   private http = inject(HttpClient);
 
-  executeGetRequest(url: string) {
-    this.http.get(url).subscribe((data: any) => {
-      console.log(data);
-    });
+  executeGetRequest(url: string, params?: any) {
+    return this.http.get(url, { params });
+  }
+
+  executePostRequest(url: string, body: any, params?: any) {
+    return this.http.post(url, body, { params });
+  }
+
+  executePutRequest(url: string, body: any, params?: any) {
+    return this.http.put(url, body, { params });
+  }
+
+  executeDeleteRequest(url: string, params?: any) {
+    return this.http.delete(url, { params });
   }
 }

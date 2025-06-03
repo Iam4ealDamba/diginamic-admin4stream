@@ -84,14 +84,12 @@ public class AuthService {
 
     /**
      * Refresh token by generating a new JWT
-     *
-     * @param oldToken - the token to refresh
      */
     public String refreshToken(String oldToken) {
-        Boolean isTokenValid = jwtService.isTokenExpirationValid(oldToken);
-        if (!isTokenValid) {
-            return null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()) {
+            return jwtService.refreshToken(oldToken);
         }
-        return jwtService.refreshToken(oldToken);
+        return "";
     }
 }

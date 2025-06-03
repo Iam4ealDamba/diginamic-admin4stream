@@ -12,7 +12,12 @@ import { heroBars3BottomLeft } from '@ng-icons/heroicons/outline';
   standalone: true,
 })
 export class NavbarComponent implements OnInit {
-  @ViewChild('icon') icon!: ElementRef<HTMLDivElement>; 
+  @ViewChild('icon') icon!: ElementRef<HTMLDivElement>;
+
+  // -------------------------
+  // BREADCRUMBS
+  // -------------------------
+  paths: string[] = [];
 
   /**
    * Constructor of navbar.componentComponent
@@ -23,7 +28,9 @@ export class NavbarComponent implements OnInit {
 
   toggleSidebar() {
     const sidebar = document.getElementById('sidebar') as HTMLDivElement;
-    const content = document.getElementById('sidebar-content') as HTMLDivElement;
+    const content = document.getElementById(
+      'sidebar-content'
+    ) as HTMLDivElement;
     let size = 15;
     let opacity = 1;
 

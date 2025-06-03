@@ -3,6 +3,7 @@ package fr.iamdamba.admin4stream.controller;
 import fr.iamdamba.admin4stream.controller.interfaces.ControllerInterface;
 import fr.iamdamba.admin4stream.dtos.genres.GenreCreateDTO;
 import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
+import fr.iamdamba.admin4stream.dtos.genres.GenreSearchDto;
 import fr.iamdamba.admin4stream.dtos.genres.GenreUpdateDTO;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.GenreService;
@@ -27,6 +28,7 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
      */
     @Override
     @GetMapping
+
     public ResponseEntity all() {
         try {
             List<GenreOneDTO> genres = genreService.findAll();
@@ -78,6 +80,16 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
             } else {
                 return ResponseEntity.ok(new ResponseModel(400, "Genre not found", null));
             }
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+        }
+    }
+
+    @PostMapping("/search")
+    public ResponseEntity search(@RequestBody GenreSearchDto search) {
+        try {
+            List<GenreOneDTO> genres = genreService.search(search.getName());
+            return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genres));
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
         }

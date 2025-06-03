@@ -27,6 +27,12 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 
+    /**
+     * Search movies in Meilisearch
+     *
+     * @param searchDto
+     * @return
+     */
     public JSONObject search(MovieSearchDto searchDto) {
         SearchResult searchResult = null;
         try {
@@ -51,6 +57,8 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
+     * Add a movie to the database and Meilisearch
+     *
      * @param newEntity
      * @return
      */
@@ -84,6 +92,8 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
+     * Find all movies
+     *
      * @return
      */
     @Override
@@ -94,6 +104,8 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
+     * Find a movie by id
+     *
      * @param id
      * @return
      */
@@ -108,6 +120,8 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
+     * Update a movie in the database and Meilisearch
+     *
      * @param id
      * @param newEntity
      * @return
@@ -126,6 +140,12 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             movieEntity.setImage(newEntity.getImage());
             movieRepository.save(movieEntity);
 
+            try {
+                meiliSearchService.updateDocument("movies", String.valueOf(id), MovieOneDTO.build(movieEntity).toString());
+            } catch (Exception e) {
+                logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
+            }
+
             return MovieOneDTO.build(movieEntity);
         } else {
             return null;
@@ -133,6 +153,8 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
+     * Delete a movie from the database and Meilisearch
+     *
      * @param id
      * @return
      */

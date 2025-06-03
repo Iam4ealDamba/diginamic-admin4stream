@@ -9,6 +9,7 @@ import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,6 +17,17 @@ import java.util.Optional;
 public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDTO, GenreUpdateDTO, Long> {
     @Autowired
     GenreRepository genreRepository;
+
+    public List<GenreOneDTO> search(String name) {
+        List<GenreEntity> genres = new ArrayList<>();
+
+        if (name == null) {
+            genres = genreRepository.findAll();
+            return genres.stream().map(GenreOneDTO::build).toList();
+        }
+        genres = genreRepository.findAll().stream().filter(g -> g.getName().toLowerCase().contains(name.toLowerCase())).toList();
+        return genres.stream().map(GenreOneDTO::build).toList();
+    }
 
     /**
      * @param newEntity

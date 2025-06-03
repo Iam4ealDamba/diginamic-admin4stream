@@ -4,13 +4,16 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroBars3BottomLeft } from '@ng-icons/heroicons/outline';
 import { heroHomeSolid } from '@ng-icons/heroicons/solid';
 import {
-  ActivatedRoute,
-  ActivatedRouteSnapshot,
+  faSolidAddressCard,
+  faSolidFilm,
+  faSolidTv,
+  faSolidUsers,
+} from '@ng-icons/font-awesome/solid';
+import {
   NavigationEnd,
   Router,
   RouterLink,
   RouterModule,
-  RouterStateSnapshot,
 } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -18,7 +21,16 @@ import { filter } from 'rxjs';
   selector: 'app-sidebar',
   imports: [NgIcon, CommonModule, RouterLink, RouterModule],
   providers: [],
-  viewProviders: [provideIcons({ heroBars3BottomLeft, heroHomeSolid })],
+  viewProviders: [
+    provideIcons({
+      heroBars3BottomLeft,
+      heroHomeSolid,
+      faSolidFilm,
+      faSolidTv,
+      faSolidUsers,
+      faSolidAddressCard,
+    }),
+  ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css',
   standalone: true,
@@ -28,31 +40,31 @@ export class SidebarComponent implements OnInit {
     {
       name: 'Home',
       icon: 'heroHomeSolid',
-      route: '/',
+      route: '',
       isActive: false,
     },
     {
       name: 'Films',
-      icon: 'heroHomeSolid',
-      route: '/movies',
+      icon: 'faSolidFilm',
+      route: 'movies',
       isActive: false,
     },
     {
       name: 'Series TV',
-      icon: 'heroHomeSolid',
-      route: '/shows',
+      icon: 'faSolidTv',
+      route: 'shows',
       isActive: false,
     },
     {
       name: 'Membres',
-      icon: 'heroHomeSolid',
-      route: '/members',
+      icon: 'faSolidUsers',
+      route: 'members',
       isActive: false,
     },
     {
       name: 'Abonnés',
-      icon: 'heroHomeSolid',
-      route: '/subscribers',
+      icon: 'faSolidAddressCard',
+      route: 'subscribers',
       isActive: false,
     },
   ];
@@ -63,8 +75,10 @@ export class SidebarComponent implements OnInit {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
+        const route = event.urlAfterRedirects.split('/')[1];
+
         this.navigation.forEach((item) => {
-          item.isActive = event.url === item.route;
+          item.isActive = route === item.route;
         });
       });
   }

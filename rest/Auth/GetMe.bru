@@ -1,0 +1,15 @@
+meta {
+  name: GetMe
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{url}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc0ODkzNzM0MywiZXhwIjoxNzQ4OTM5MTQzfQ.sG4azGA36yAz1rlKmnEkKq9Ic66ZM7HqSJhpg3rtNn_zYI2CG7MT8YvPVf2wzQp_yzqN-eS4M1Rw3PVFRTTzOQ
+}

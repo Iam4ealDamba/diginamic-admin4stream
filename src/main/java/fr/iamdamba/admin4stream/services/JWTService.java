@@ -60,6 +60,10 @@ public class JWTService {
      * @param oldToken - the old JWT token
      */
     public String refreshToken(String oldToken) {
+        if (!isTokenExpirationValid(oldToken)) {
+            return "";
+        }
+
         Claims oldClaims = getClaims(oldToken);
         String username = oldClaims.getSubject();
         Map<String, String> roleClaim = new HashMap<>();

@@ -1,11 +1,16 @@
 package fr.iamdamba.admin4stream.services;
 
+import com.meilisearch.sdk.model.SearchResult;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeOneDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeUpdateDTO;
+import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.entities.EpisodeEntity;
 import fr.iamdamba.admin4stream.repositories.EpisodeRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +22,15 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
     @Autowired
     private EpisodeRepository episodeRepository;
 
+    protected final Log logger = LogFactory.getLog(this.getClass());
+
+
+    /**
+     * Save a new episode
+     *
+     * @param newEntity
+     * @return
+     */
     @Override
     public EpisodeOneDTO save(EpisodeCreateDTO newEntity) {
         if (episodeRepository.existsByTitle(newEntity.getTitle())) {
@@ -35,11 +49,22 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
         }
     }
 
+    /**
+     * Find all episodes
+     *
+     * @return
+     */
     @Override
     public List<EpisodeOneDTO> findAll() {
         return episodeRepository.findAll().stream().map(EpisodeOneDTO::build).toList();
     }
 
+    /**
+     * Find an episode by id
+     *
+     * @param id
+     * @return
+     */
     @Override
     public EpisodeOneDTO findById(Long id) {
         Optional<EpisodeEntity> episode = episodeRepository.findById(id);
@@ -51,6 +76,13 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
         }
     }
 
+    /**
+     * Update an episode
+     *
+     * @param id
+     * @param newEntity
+     * @return
+     */
     @Override
     public EpisodeOneDTO update(Long id, EpisodeUpdateDTO newEntity) {
         Optional<EpisodeEntity> episode = episodeRepository.findById(id);
@@ -71,6 +103,12 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
         }
     }
 
+    /**
+     * Delete an episode
+     *
+     * @param id
+     * @return
+     */
     @Override
     public EpisodeOneDTO delete(Long id) {
         Optional<EpisodeEntity> episode = episodeRepository.findById(id);

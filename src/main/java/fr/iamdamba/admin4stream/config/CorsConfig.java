@@ -15,7 +15,7 @@ public class CorsConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // Allow origin from specific routes
-        configuration.setAllowedOrigins(List.of("http://localhost:3000")); // frontend
+        configuration.setAllowedOrigins(List.of("http://localhost:4200")); // frontend
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH")); // CRUD
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true); // allow cookies, credentials, etc..

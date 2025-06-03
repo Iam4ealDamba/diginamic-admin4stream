@@ -1,0 +1,17 @@
+meta {
+  name: Search
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{url}}/genres/search
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": ""
+  }
+}
