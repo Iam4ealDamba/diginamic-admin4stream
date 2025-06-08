@@ -18,7 +18,10 @@
       </div>
     </div>
     <div aria-label="right" class="space-x-4">
-      <button class="btn text-tw-text-light bg-tw-error">
+      <button
+        class="btn text-tw-text-light bg-tw-error"
+        (click)="deleteMovie()"
+      >
         <ng-icon name="heroTrashSolid" class="text-2xl" />
         Supprimer
       </button>

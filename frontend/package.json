@@ -10,6 +10,7 @@
   },
   "private": true,
   "dependencies": {
+    "@angular/animations": "^19.2.12",
     "@angular/common": "^19.2.0",
     "@angular/compiler": "^19.2.0",
     "@angular/core": "^19.2.0",
@@ -23,6 +24,7 @@
     "@tailwindcss/postcss": "^4.1.7",
     "daisyui": "^5.0.37",
     "ngx-pagination": "^6.0.3",
+    "ngx-toastr": "^19.0.0",
     "postcss": "^8.5.3",
     "rxjs": "~7.8.0",
     "sass": "^1.89.0",

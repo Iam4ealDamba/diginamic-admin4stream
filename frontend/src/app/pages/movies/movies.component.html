@@ -22,7 +22,9 @@
     </div>
     <div aria-label="right" class="space-x-4">
       <button class="btn text-tw-text-light">Show published</button>
-      <button class="btn text-tw-text-light">Add new</button>
+      <a class="btn text-tw-text-light" routerLink="/movies/add">
+        <ng-icon name="heroPlusCircleSolid" class="text-2xl" />Add new
+      </a>
     </div>
   </section>
   <section class="flex flex-col gap-4">
@@ -70,7 +72,9 @@
               ></div>
             </td>
             <td class="underline font-semibold">
-              <a routerLink="/movies/{{ movie.id }}">{{ movie.title }}</a>
+              <a routerLink="/movies/details/{{ movie.id }}">{{
+                movie.title
+              }}</a>
             </td>
             <td class="text-ellipsis">{{ movie.description || "g" }}</td>
             <td>{{ movie.rating }}</td>

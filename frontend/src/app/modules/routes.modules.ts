@@ -12,10 +12,17 @@ export const routes: Routes = [
       import('../pages/movies/movies.component').then((m) => m.MoviesComponent),
   },
   {
-    path: 'movies/:id',
+    path: 'movies/details/:id',
     loadComponent: () =>
       import('../pages/movies/one/movies.one.component').then(
         (m) => m.MoviesOneComponent
+      ),
+  },
+  {
+    path: 'movies/add',
+    loadComponent: () =>
+      import('../pages/movies/add/movies.add.component').then(
+        (m) => m.MoviesAddComponent
       ),
   },
   {

@@ -14,6 +14,7 @@ import {
 import {
   heroCheckCircleSolid,
   heroHomeSolid,
+  heroPlusCircleSolid,
   heroStarSolid,
   heroTrashSolid,
   heroUserCircleSolid,
@@ -45,6 +46,7 @@ export const appConfig: ApplicationConfig = {
       heroTrashSolid,
       heroArrowPath,
       heroCheckCircleSolid,
+      heroPlusCircleSolid,
     }),
   ],
 };

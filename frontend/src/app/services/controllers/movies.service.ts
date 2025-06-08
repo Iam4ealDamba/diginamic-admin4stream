@@ -49,5 +49,13 @@ export class MoviesService {
 
   editMovie(id: number, movie: MovieOneModel) {}
 
-  deleteMovie(id: number) {}
+  deleteMovie(id: number) {
+    return this.network
+      .executeDeleteRequest(`${APIRoutes.movies.default}/${id}`)
+      .pipe(
+        map((response: any) => {
+          return response as ResponseApiModel<any>;
+        })
+      );
+  }
 }

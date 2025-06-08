@@ -16,7 +16,7 @@ import { MovieOneEditComponent } from './edit/movie.one.edit.component';
 @Component({
   selector: 'app-movies-one-component',
   templateUrl: './movies.one.component.html',
-  styleUrls: ['./movies.one.component.scss'],
+  styleUrls: ['./movies.one.component.css'],
   imports: [
     NgIcon,
     CommonModule,
@@ -42,7 +42,9 @@ export class MoviesOneComponent implements OnInit {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
-        const id = event.urlAfterRedirects.split('/')[2];
+        const id = event.urlAfterRedirects.split('/')[3];
+        console.log(id);
+
         this.movieId = Number(id);
       });
   }
@@ -73,5 +75,13 @@ export class MoviesOneComponent implements OnInit {
         this.tabsContent[key] = false;
       }
     });
+  }
+
+  deleteMovie() {
+    // this.moviesService.deleteMovie(this.movie.id).subscribe((res) => {
+    //   if (res.code === 200) {
+    //     this.router.navigate(['/movies']);
+    //   }
+    // });
   }
 }
