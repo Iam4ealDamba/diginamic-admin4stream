@@ -4,7 +4,7 @@ import { MoviesService } from '../../services/controllers/movies.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { faSolidFilm } from '@ng-icons/font-awesome/solid';
 import { heroChevronLeft, heroChevronRight } from '@ng-icons/heroicons/outline';
-import { CommonModule } from '@angular/common';
+
 import { MovieOneModel } from '../../models/movie/movie.model';
 import { RouterLink } from '@angular/router';
 
@@ -17,7 +17,7 @@ type FiltersToSendInterface = {
 
 @Component({
   selector: 'app-movies',
-  imports: [NgIcon, NgxPaginationModule, CommonModule, RouterLink],
+  imports: [NgIcon, NgxPaginationModule, RouterLink],
   providers: [MoviesService],
   viewProviders: [
     provideIcons({ faSolidFilm, heroChevronLeft, heroChevronRight }),

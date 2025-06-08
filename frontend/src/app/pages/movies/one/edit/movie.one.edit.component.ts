@@ -7,14 +7,14 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
-import { CommonModule } from '@angular/common';
+
 import { MoviesService } from '../../../../services/controllers/movies.service';
 
 @Component({
   selector: 'app-movie-one-edit-component',
   templateUrl: './movie.one.edit.component.html',
   styleUrls: ['./movie.one.edit.component.css'],
-  imports: [FormsModule, NgIcon, CommonModule, ReactiveFormsModule],
+  imports: [FormsModule, NgIcon, ReactiveFormsModule],
   providers: [MoviesService],
   standalone: true,
 })

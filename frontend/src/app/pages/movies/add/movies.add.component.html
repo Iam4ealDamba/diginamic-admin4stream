@@ -11,7 +11,7 @@
         <div
           aria-label="icon"
           class="flex items-center justify-center h-10 w-10 rounded-full bg-tw-secondary text-tw-text-light"
-        >
+          >
           <ng-icon name="faSolidFilm" class="text-2xl" />
         </div>
         <h1>{{ title }}</h1>
@@ -20,7 +20,7 @@
     <div aria-label="right" class="space-x-4">
       <button
         class="btn text-tw-text-light bg-tw-success border-tw-text-dark/20"
-      >
+        >
         <ng-icon name="heroCheckCircleSolid" class="text-2xl" />
         Enregistrer
       </button>
@@ -32,7 +32,7 @@
         class="flex flex-col gap-y-4"
         [formGroup]="form"
         (ngSubmit)="addMovie()"
-      >
+        >
         <div aria-label="title" class="form-group">
           <label for="title">Title</label>
           <input type="text" name="title" formControlName="title" />
@@ -45,7 +45,7 @@
             formControlName="description"
             cols="30"
             rows="5"
-          >
+            >
           </textarea>
         </div>
         <div aria-label="image" class="form-group">
@@ -61,66 +61,68 @@
               id=""
               multiple
               class="select-input"
-            >
-              <span
-                class="genre-tag"
-                *ngFor="let genre of form.controls['genres'].value"
-                (click)="removeGenreFromList(genre)"
-                >{{ genre }}</span
               >
+              @for (genre of form.controls['genres'].value; track genre) {
+                <span
+                  class="genre-tag"
+                  (click)="removeGenreFromList(genre)"
+                  >{{ genre }}</span
+                  >
+                }
+              </div>
+              <input
+                type="search"
+                class="select-search"
+                placeholder="Rechercher un genre"
+                [value]="searchGenreinput"
+                (input)="setSearch($event)"
+                />
+                <div
+                  aria-label="search-suggestion"
+                  class="absolute top-[90px] left-0 w-full bg-white border-2 border-tw-background/30 shadow-lg grid gap-y-2"
+                  [hidden]="!searchGenreinput.length"
+                  >
+                  @for (item of searchGenresByTitle(); track item) {
+                    <span
+                      class="cursor-pointer hover:backdrop-brightness-90 px-4 py-2"
+                      (click)="addGenreToList(item)"
+                      >{{ item }}</span
+                      >
+                  }
+                </div>
+              </section>
+              <!-- <input type="text" name="genres" [(ngModel)]="movie.relatedGenres" /> -->
             </div>
-            <input
-              type="search"
-              class="select-search"
-              placeholder="Rechercher un genre"
-              [value]="searchGenreinput"
-              (input)="setSearch($event)"
-            />
-            <div
-              aria-label="search-suggestion"
-              class="absolute top-[90px] left-0 w-full bg-white border-2 border-tw-background/30 shadow-lg grid gap-y-2"
-              [hidden]="!searchGenreinput.length"
-            >
-              <span
-                class="cursor-pointer hover:backdrop-brightness-90 px-4 py-2"
-                *ngFor="let item of searchGenresByTitle()"
-                (click)="addGenreToList(item)"
-                >{{ item }}</span
-              >
-            </div>
+            <div aria-label="year" class="form-group">
+              <label for="year">Year</label>
+              <input
+                type="number"
+                name="year"
+                formControlName="year"
+                min="1900"
+                [max]="getCurrentYear()"
+                />
+              </div>
+              <div aria-label="duration" class="form-group">
+                <label for="duration">Duration</label>
+                <input
+                  type="number"
+                  name="duration"
+                  formControlName="duration"
+                  min="0"
+                  />
+                </div>
+                <div aria-label="rating" class="form-group">
+                  <label for="rating">Rating</label>
+                  <input
+                    type="number"
+                    name="rating"
+                    formControlName="rating"
+                    min="0"
+                    max="10"
+                    />
+                  </div>
+                </form>
+              </section>
+            </section>
           </section>
-          <!-- <input type="text" name="genres" [(ngModel)]="movie.relatedGenres" /> -->
-        </div>
-        <div aria-label="year" class="form-group">
-          <label for="year">Year</label>
-          <input
-            type="number"
-            name="year"
-            formControlName="year"
-            min="1900"
-            [max]="getCurrentYear()"
-          />
-        </div>
-        <div aria-label="duration" class="form-group">
-          <label for="duration">Duration</label>
-          <input
-            type="number"
-            name="duration"
-            formControlName="duration"
-            min="0"
-          />
-        </div>
-        <div aria-label="rating" class="form-group">
-          <label for="rating">Rating</label>
-          <input
-            type="number"
-            name="rating"
-            formControlName="rating"
-            min="0"
-            max="10"
-          />
-        </div>
-      </form>
-    </section>
-  </section>
-</section>

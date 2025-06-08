@@ -1,27 +1,29 @@
 <aside
   id="sidebar"
   class="relative flex-1 h-full w-60 transition-all duration-300 bg-tw-primary"
->
+  >
   <div id="sidebar-content">
     <div
       aria-label="logo"
       class="flex items-center justify-center h-[72px]"
-    >
+      >
       <img src="/Logo.svg" alt="image" class="w-[150px]" />
     </div>
     <div class="p-4 space-y-3">
       <h3 class="text-sm font-semibold text-tw-text-light">Menu Navigation</h3>
       <ul>
-        <li *ngFor="let item of navigation" class="py-2">
-          <a
-            routerLink="{{ item.route }}"
-            class="flex items-center gap-x-2 px-4 py-2 text-tw-text-light hover:bg-tw-secondary hover:text-white"
-            [ngClass]="item.isActive ? 'bg-tw-secondary text-white' : ''"
-          >
-            <ng-icon [name]="item.icon" class="text-xl"></ng-icon>
-            <p class="text-sm font-semibold">{{ item.name }}</p>
-          </a>
-        </li>
+        @for (item of navigation; track item) {
+          <li class="py-2">
+            <a
+              routerLink="{{ item.route }}"
+              class="flex items-center gap-x-2 px-4 py-2 text-tw-text-light hover:bg-tw-secondary hover:text-white"
+              [ngClass]="item.isActive ? 'bg-tw-secondary text-white' : ''"
+              >
+              <ng-icon [name]="item.icon" class="text-xl"></ng-icon>
+              <p class="text-sm font-semibold">{{ item.name }}</p>
+            </a>
+          </li>
+        }
       </ul>
     </div>
   </div>

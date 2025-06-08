@@ -1,13 +1,13 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { MovieOneModel } from '../../../../models/movie/movie.model';
-import { CommonModule } from '@angular/common';
+
 import { NgIcon } from '@ng-icons/core';
 
 @Component({
   selector: 'app-movie-one-details-component',
   templateUrl: './movie.one.details.component.html',
   styleUrls: ['./movie.one.details.component.scss'],
-  imports: [CommonModule, NgIcon],
+  imports: [NgIcon],
   standalone: true,
 })
 export class MovieOneDetailsComponent implements OnInit {

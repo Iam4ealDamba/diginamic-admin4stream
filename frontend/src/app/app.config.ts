@@ -25,12 +25,14 @@ import {
   faSolidTv,
   faSolidUsers,
 } from '@ng-icons/font-awesome/solid';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(),
+    provideAnimationsAsync(),
     provideIcons({
       heroChevronLeft,
       heroChevronRight,

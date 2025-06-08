@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { MoviesService } from '../../../services/controllers/movies.service';
 import { NgIcon } from '@ng-icons/core';
 import { MovieOneModel } from '../../../models/movie/movie.model';
-import { CommonModule } from '@angular/common';
+
 import {
   NavigationEnd,
   Router,
@@ -19,12 +19,11 @@ import { MovieOneEditComponent } from './edit/movie.one.edit.component';
   styleUrls: ['./movies.one.component.css'],
   imports: [
     NgIcon,
-    CommonModule,
     RouterLink,
     MovieOneDetailsComponent,
     RouterModule,
-    MovieOneEditComponent,
-  ],
+    MovieOneEditComponent
+],
   standalone: true,
 })
 export class MoviesOneComponent implements OnInit {

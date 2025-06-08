@@ -11,7 +11,7 @@
         <div
           aria-label="icon"
           class="flex items-center justify-center h-10 w-10 rounded-full bg-tw-secondary text-tw-text-light"
-        >
+          >
           <ng-icon name="faSolidFilm" class="text-2xl" />
         </div>
         <h1>{{ movie.title }}</h1>
@@ -21,7 +21,7 @@
       <button
         class="btn text-tw-text-light bg-tw-error"
         (click)="deleteMovie()"
-      >
+        >
         <ng-icon name="heroTrashSolid" class="text-2xl" />
         Supprimer
       </button>
@@ -30,13 +30,13 @@
   <section
     aria-label="tabs"
     class="flex items-center mt-4 gap-x-6 w-full h-12 border-b-2 border-tw-text-dark/30"
-  >
+    >
     <button
       class="text-sm font-semibold {{
         !tabsContent['details'] ? 'text-tw-text-dark/50' : ''
       }}"
       (click)="changeTab('details')"
-    >
+      >
       Détails du film
     </button>
     <button
@@ -44,27 +44,31 @@
         !tabsContent['edit'] ? 'text-tw-text-dark/50' : ''
       }}"
       (click)="changeTab('edit')"
-    >
+      >
       Editer le film
     </button>
   </section>
   <section aria-label="tabs content">
-    <section *ngIf="!isLoaded">
-      <div
-        aria-label="loading"
-        class="flex justify-center items-center gap-x-2"
-      >
-        <p>Chargement...</p>
-        <ng-icon name="heroArrowPath" class="animate-spin text-xl" />
-      </div>
-    </section>
+    @if (!isLoaded) {
+      <section>
+        <div
+          aria-label="loading"
+          class="flex justify-center items-center gap-x-2"
+          >
+          <p>Chargement...</p>
+          <ng-icon name="heroArrowPath" class="animate-spin text-xl" />
+        </div>
+      </section>
+    }
   </section>
-  <app-movie-one-details-component
-    [movie]="movie"
-    *ngIf="isLoaded && tabsContent['details']"
-  ></app-movie-one-details-component>
-  <app-movie-one-edit-component
-    [movie]="movie"
-    *ngIf="isLoaded && tabsContent['edit']"
-  ></app-movie-one-edit-component>
+  @if (isLoaded && tabsContent['details']) {
+    <app-movie-one-details-component
+      [movie]="movie"
+    ></app-movie-one-details-component>
+  }
+  @if (isLoaded && tabsContent['edit']) {
+    <app-movie-one-edit-component
+      [movie]="movie"
+    ></app-movie-one-edit-component>
+  }
 </section>

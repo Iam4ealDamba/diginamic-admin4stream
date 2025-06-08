@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit } from '@angular/core';
 import {
   FormControl,
@@ -13,7 +13,7 @@ import { NgIcon } from '@ng-icons/core';
   selector: 'app-movie-add-component',
   templateUrl: './movies.add.component.html',
   styleUrls: ['./movies.add.component.css'],
-  imports: [NgIcon, CommonModule, RouterLink, ReactiveFormsModule, FormsModule],
+  imports: [NgIcon, RouterLink, ReactiveFormsModule, FormsModule],
   standalone: true,
 })
 export class MoviesAddComponent implements OnInit {
