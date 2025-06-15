@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{url}}/movies/1
+  url: {{url}}/movies/15
   body: json
   auth: none
 }
@@ -17,6 +17,16 @@ body:json {
     "duration":"60",
     "year":"2025",
     "rating":"4.5",
-    "image":""
+    "image":"",
+    "relatedGenres": [
+      {
+        "id": 1,
+        "name": "Action"
+      },
+      {
+        "id": 2,
+        "name": "Adventure"
+      }
+    ]
   }
 }

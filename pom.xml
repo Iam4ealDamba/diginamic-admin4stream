@@ -118,11 +118,18 @@
         <!-- |||||||||||||||||||||||   -->
         <!-- |||   MeiliSearch   |||   -->
         <!-- |||||||||||||||||||||||   -->
-        <!-- https://mvnrepository.com/artifact/com.meilisearch.sdk/meilisearch-java -->
+        <!-- MeiliSearch Java Client -->
         <dependency>
             <groupId>com.meilisearch.sdk</groupId>
             <artifactId>meilisearch-java</artifactId>
             <version>0.14.4</version>
+        </dependency>
+
+        <!-- OkHttp (required by MeiliSearch) -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.12.0</version>
         </dependency>
 
     </dependencies>

@@ -53,8 +53,6 @@ const WrapperSidebar: FC<IWrapperSidebarProps> = ({}) => {
   // Functions
   const handleNavigation = () => {
     let navOcc = navigation.map((item) => {
-      console.log(item.route);
-
       if (item.route === pathname) {
         item.isActive = true;
       }

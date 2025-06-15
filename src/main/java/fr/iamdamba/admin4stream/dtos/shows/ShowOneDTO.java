@@ -7,9 +7,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -39,7 +41,7 @@ public class ShowOneDTO {
         json.put("year", year);
         json.put("rating", rating);
         json.put("image", image);
-        json.put("relatedGenres", relatedGenres);
+        json.put("relatedGenres", relatedGenres != null ? relatedGenres : new JSONArray());
         return json.toString();
     }
 
@@ -56,7 +58,13 @@ public class ShowOneDTO {
         dto.setRating(showEntity.getRating());
         dto.setImage(showEntity.getImage());
         dto.setRelatedGenres(showEntity.getRelatedGenreEntities().stream().map(GenreEntity::getName).toList());
-        dto.setSeasons(showEntity.getSeasonEntities().stream().map(SeasonOneDto::build).toList());
+
+
+        if (showEntity.getRelatedGenreEntities() != null) {
+            dto.setRelatedGenres(showEntity.getRelatedGenreEntities().stream()
+                    .map(genre -> genre.getName())
+                    .collect(Collectors.toList()));
+        }
         return dto;
     }
 }

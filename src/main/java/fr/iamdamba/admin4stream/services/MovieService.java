@@ -1,10 +1,9 @@
 package fr.iamdamba.admin4stream.services;
 
 import com.meilisearch.sdk.model.SearchResult;
-import fr.iamdamba.admin4stream.dtos.movies.MovieCreateDTO;
-import fr.iamdamba.admin4stream.dtos.movies.MovieOneDTO;
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
-import fr.iamdamba.admin4stream.dtos.movies.MovieUpdateDTO;
+import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
+import fr.iamdamba.admin4stream.dtos.movies.*;
+import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.entities.MovieEntity;
 import fr.iamdamba.admin4stream.repositories.MovieRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
@@ -14,8 +13,10 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDTO, MovieUpdateDTO, Long> {
@@ -130,7 +131,6 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     public MovieOneDTO update(Long id, MovieUpdateDTO newEntity) {
         Optional<MovieEntity> movie = movieRepository.findById(id);
         if (movie.isPresent()) {
-            System.out.println(newEntity.getTitle());
             MovieEntity movieEntity = movie.get();
             movieEntity.setTitle(newEntity.getTitle());
             movieEntity.setDescription(newEntity.getDescription());
@@ -138,15 +138,25 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             movieEntity.setYear(newEntity.getYear());
             movieEntity.setRating(newEntity.getRating());
             movieEntity.setImage(newEntity.getImage());
-            movieRepository.save(movieEntity);
+
+            if (newEntity.getRelatedGenres() != null) {
+                movieEntity.setRelatedGenreEntities(
+                        newEntity.getRelatedGenres().stream()
+                                .map(e -> GenreEntity.builder().id(e.getId()).name(e.getName()).build())
+                                .collect(Collectors.toList())
+                );
+            }
+
+            MovieEntity updatedMovie = movieRepository.save(movieEntity);
+            MovieOneDTO movieDTO = MovieOneDTO.build(updatedMovie);
 
             try {
-                meiliSearchService.updateDocument("movies", String.valueOf(id), MovieOneDTO.build(movieEntity).toString());
+                meiliSearchService.updateDocument("movies",  movieDTO.toString());
             } catch (Exception e) {
                 logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
             }
 
-            return MovieOneDTO.build(movieEntity);
+            return movieDTO;
         } else {
             return null;
         }
@@ -162,13 +172,16 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     public MovieOneDTO delete(Long id) {
         Optional<MovieEntity> movie = movieRepository.findById(id);
         if (movie.isPresent()) {
-            movieRepository.delete(movie.get());
+            MovieEntity movieEntity = movie.get();
+            movieEntity.getRelatedGenreEntities().clear();
+            movieRepository.saveAndFlush(movieEntity);
+            movieRepository.delete(movieEntity);
             try {
                 meiliSearchService.deleteDocument("movies", String.valueOf(id));
             } catch (Exception e) {
                 logger.error("Error while deleting document from MeiliSearch: " + e.getMessage());
             }
-            return MovieOneDTO.build(movie.get());
+            return MovieOneDTO.build(movieEntity);
         } else {
             return null;
         }

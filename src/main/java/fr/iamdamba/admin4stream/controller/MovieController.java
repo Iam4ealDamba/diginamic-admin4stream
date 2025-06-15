@@ -1,12 +1,12 @@
 package fr.iamdamba.admin4stream.controller;
 
 import fr.iamdamba.admin4stream.controller.interfaces.ControllerInterface;
-import fr.iamdamba.admin4stream.dtos.movies.MovieCreateDTO;
-import fr.iamdamba.admin4stream.dtos.movies.MovieOneDTO;
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
-import fr.iamdamba.admin4stream.dtos.movies.MovieUpdateDTO;
+import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
+import fr.iamdamba.admin4stream.dtos.movies.*;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.MovieService;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +20,8 @@ import java.util.Optional;
 public class MovieController implements ControllerInterface<MovieCreateDTO, MovieUpdateDTO> {
     @Autowired
     private MovieService movieService;
+
+    protected final Log logger = LogFactory.getLog(this.getClass());
 
     @PostMapping("/search")
     public ResponseEntity search(@RequestBody MovieSearchDto searchDto) {
@@ -126,6 +128,7 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
                 return ResponseEntity.ok(new ResponseModel(400, "Movie not found", null));
             }
         } catch (Exception e) {
+            logger.error(e.getMessage());
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
         }
     }

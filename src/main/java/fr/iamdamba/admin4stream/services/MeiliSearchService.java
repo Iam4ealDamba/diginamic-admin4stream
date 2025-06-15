@@ -3,8 +3,12 @@ package fr.iamdamba.admin4stream.services;
 import com.meilisearch.sdk.Client;
 import com.meilisearch.sdk.Config;
 import com.meilisearch.sdk.Index;
+import com.meilisearch.sdk.model.DocumentQuery;
 import com.meilisearch.sdk.SearchRequest;
 import com.meilisearch.sdk.model.SearchResult;
+import com.meilisearch.sdk.model.TaskInfo;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Service;
@@ -17,7 +21,6 @@ import java.util.List;
 public class MeiliSearchService {
     private String host;
     private String masterKey;
-
     private Client client;
 
     /**
@@ -27,9 +30,14 @@ public class MeiliSearchService {
         this.host = host;
         this.masterKey = masterKey;
 
-        // Initialize the MeiliSearch client
-        Config config = new Config(host, masterKey);
-        client = new Client(config);
+        try {
+            Config config = new Config(host, masterKey);
+            this.client = new Client(config);
+            // Test the connection
+            this.client.health();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to initialize MeiliSearch client: " + e.getMessage(), e);
+        }
     }
 
     /**
@@ -109,13 +117,14 @@ public class MeiliSearchService {
      * Update a document in an index
      *
      * @param indexName
-     * @param id
      * @param serializeDoc
      * @throws Exception
      */
-    public void updateDocument(String indexName, String id, String serializeDoc) throws Exception {
+    public void updateDocument(String indexName, String serializeDoc) throws Exception {
         Index index = client.index(indexName);
-        index.updateDocuments(id, serializeDoc);
+        JSONArray jsonArray = new JSONArray();
+        jsonArray.put(new JSONObject(serializeDoc));
+        index.updateDocuments(jsonArray.toString());
     }
 
     /**

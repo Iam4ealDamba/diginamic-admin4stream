@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+  import { Component, Input, OnInit } from '@angular/core';
 import { MovieOneModel } from '../../../../models/movie/movie.model';
 import {
   FormControl,

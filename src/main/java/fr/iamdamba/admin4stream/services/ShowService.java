@@ -6,6 +6,7 @@ import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowUpdateDTO;
+import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.entities.ShowEntity;
 import fr.iamdamba.admin4stream.repositories.ShowRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, ShowUpdateDTO, Long> {
@@ -77,29 +79,23 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
             showEntity.setImage(newEntity.getImage());
 
             if (newEntity.getRelatedGenres() != null) {
-                showEntity.setRelatedGenreEntities(newEntity.getRelatedGenres());
+                showEntity.setRelatedGenreEntities(
+                        newEntity.getRelatedGenres().stream()
+                                .map(e -> GenreEntity.builder().id(e.getId()).name(e.getName()).build())
+                                .collect(Collectors.toList())
+                );
             }
 
-            showRepository.save(showEntity);
+            ShowEntity savedShow = showRepository.save(showEntity);
+            ShowOneDTO showDTO = ShowOneDTO.build(savedShow);
 
             try {
-                // Create a new index in MeiliSearch
-                meiliSearchService.addDocument("shows", ShowOneDTO.builder()
-                        .id(showEntity.getId())
-                        .title(showEntity.getTitle())
-                        .description(showEntity.getDescription())
-                        .duration(showEntity.getDuration())
-                        .year(showEntity.getYear())
-                        .rating(showEntity.getRating())
-                        .image(showEntity.getImage())
-                        .relatedGenres(showEntity.getRelatedGenreEntities().stream().map(genre -> genre.getName()).toList())
-                        .build().toString());
+                meiliSearchService.addDocument("shows", showDTO.toString());
             } catch (Exception e) {
-                logger.error("Error while adding document to MeiliSearch");
-                throw new RuntimeException(e);
+                logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
             }
 
-            return ShowOneDTO.build(showEntity);
+            return showDTO;
         }
     }
 
@@ -147,26 +143,24 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
             showEntity.setYear(newEntity.getYear());
             showEntity.setRating(newEntity.getRating());
             showEntity.setImage(newEntity.getImage());
-            showRepository.save(showEntity);
+
+            if (newEntity.getRelatedGenres() != null) {
+                showEntity.setRelatedGenreEntities(
+                        newEntity.getRelatedGenres().stream()
+                                .map(e -> GenreEntity.builder().id(e.getId()).name(e.getName()).build())
+                                .collect(Collectors.toList())
+                );
+            }
+            ShowEntity updatedShow = showRepository.save(showEntity);
+            ShowOneDTO showDTO = ShowOneDTO.build(updatedShow);
 
             try {
-                // Update the document in MeiliSearch
-                meiliSearchService.updateDocument("shows", String.valueOf(id), ShowOneDTO.builder()
-                        .id(showEntity.getId())
-                        .title(showEntity.getTitle())
-                        .description(showEntity.getDescription())
-                        .duration(showEntity.getDuration())
-                        .year(showEntity.getYear())
-                        .rating(showEntity.getRating())
-                        .image(showEntity.getImage())
-                        .relatedGenres(showEntity.getRelatedGenreEntities().stream().map(genre -> genre.getName()).toList())
-                        .build().toString());
+                meiliSearchService.updateDocument("shows", showDTO.toString());
             } catch (Exception e) {
-                logger.error("Error while updating document in MeiliSearch");
-                throw new RuntimeException(e);
+                logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
             }
 
-            return ShowOneDTO.build(showEntity);
+            return showDTO;
         } else {
             return null;
         }

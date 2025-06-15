@@ -7,7 +7,7 @@ export class MovieOneModel {
   rating: number;
   image: string;
   trailer: string;
-  relatedGenres: any[];
+  relatedGenres: string[];
 
   constructor(
     id: number,

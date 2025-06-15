@@ -1,0 +1,11 @@
+.pagniation-ref {
+  @apply flex justify-end items-center gap-x-3 py-4;
+}
+
+.pagniation-ref-tab-active a {
+  @apply h-6 w-6 flex items-center justify-center p-1 rounded-full bg-tw-secondary !text-tw-text-light;
+}
+
+.pagniation-ref-tab a {
+  @apply h-6 w-6 flex items-center justify-center p-1 rounded-full border-2 cursor-pointer text-xs font-semibold border-tw-secondary text-tw-secondary;
+}

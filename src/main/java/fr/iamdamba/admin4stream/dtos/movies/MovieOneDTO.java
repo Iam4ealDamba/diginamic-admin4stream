@@ -1,5 +1,6 @@
 package fr.iamdamba.admin4stream.dtos.movies;
 
+import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
 import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.entities.MovieEntity;
 import lombok.AllArgsConstructor;
@@ -7,7 +8,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 @AllArgsConstructor
@@ -53,7 +56,15 @@ public class MovieOneDTO {
         dto.setYear(movieEntity.getYear());
         dto.setRating(movieEntity.getRating());
         dto.setImage(movieEntity.getImage());
-        dto.setRelatedGenres(movieEntity.getRelatedGenreEntities().stream().map(GenreEntity::getName).toList());
+
+        // Convert List<GenreEntity> to List<String> of genre names
+        if (movieEntity.getRelatedGenreEntities() != null) {
+            dto.setRelatedGenres(movieEntity.getRelatedGenreEntities().stream()
+                    .map(genre -> genre.getName())  // or any other property that contains the genre name
+                    .collect(Collectors.toList()));
+        } else {
+            dto.setRelatedGenres(new ArrayList<>());
+        }
         return dto;
     }
 }
