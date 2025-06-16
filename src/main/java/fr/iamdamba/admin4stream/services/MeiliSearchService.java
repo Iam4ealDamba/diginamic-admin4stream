@@ -59,6 +59,7 @@ public class MeiliSearchService {
 
         // Set the index settings
         Index index = client.index(indexName);
+        index.updateSortableAttributesSettings(new String[]{"id", "title", "year", "rating"});
         index.updateFilterableAttributesSettings(new String[]{"relatedGenres"});
     }
 

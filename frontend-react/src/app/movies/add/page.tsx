@@ -1,10 +1,5 @@
 "use client";
 
-import RegularModalComponent from "@/components/modals/regular-modal/page";
-import TabsDetailsComponent from "@/components/tabs/details/page";
-import TabsEditComponent from "@/components/tabs/edit/page";
-import { MovieOneModel } from "@/models/movie/movie.model";
-import ResponseModel from "@/models/response/response.model";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
 import Link from "next/link";
@@ -29,6 +24,7 @@ interface FormDataType {
 
 const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
   const title = "Ajouter un film";
+
   // ||||||| Hooks |||||||
   const {
     register,
@@ -52,7 +48,6 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // ||||||| Functions |||||||
-
   /**
    * Initialize form
    */
@@ -106,11 +101,17 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
     const genresToAdd = allGenresList.filter((genre) =>
       genresFromMovie.includes(genre.name)
     );
+    const image =
+      data.image.length > 0
+        ? data.image
+        : `https://placehold.co/600x400?text=${data.title
+            .replaceAll(" ", "+")
+            .replaceAll(":", "+")}`;
     const response = await axios
-      .put(`/api/movies/add`, {
+      .post(`/api/movies/create`, {
         title: data.title,
         description: data.description,
-        image: data.image,
+        image: image,
         year: data.year,
         duration: data.duration,
         rating: data.rating,
@@ -191,7 +192,6 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
                     id="description"
                     cols={30}
                     rows={5}
-                    value={""}
                     {...register("description")}
                   ></textarea>
                 </div>
