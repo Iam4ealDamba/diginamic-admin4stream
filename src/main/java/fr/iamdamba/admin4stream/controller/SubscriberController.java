@@ -3,9 +3,11 @@ package fr.iamdamba.admin4stream.controller;
 import fr.iamdamba.admin4stream.controller.interfaces.ControllerInterface;
 import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberCreateDto;
 import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberOneDto;
+import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberSearchDto;
 import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberUpdateDto;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.SubscriberService;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +24,20 @@ public class SubscriberController implements ControllerInterface<SubscriberCreat
     @GetMapping
     public ResponseEntity all() {
         return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", subscriberService.findAll()));
+    }
+
+    @PostMapping("/search")
+    public ResponseEntity search(@RequestBody SubscriberSearchDto searchDto) {
+        try {
+            JSONObject result = subscriberService.search(searchDto);
+            if (result != null) {
+                return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result.toMap()));
+            } else {
+                return ResponseEntity.ok(new ResponseModel(400, "Subscriber not found", null));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+        }
     }
 
     @Override

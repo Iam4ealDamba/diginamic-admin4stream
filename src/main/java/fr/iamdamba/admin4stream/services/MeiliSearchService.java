@@ -45,7 +45,7 @@ public class MeiliSearchService {
      *
      * @param indexName the name of the index
      */
-    public void createIndex(String indexName) throws Exception {
+    public void createIndex(String indexName, String[] sortable, String[] filterable) throws Exception {
         Arrays.stream(client.getIndexes().getResults()).filter(index -> index.getUid().equals(indexName)).findFirst().ifPresentOrElse(
                 index -> {
                     // Index already exists
@@ -68,8 +68,7 @@ public class MeiliSearchService {
      *
      * @throws Exception
      */
-    public void resetIndexes() throws Exception {
-        List<String> indexes = Arrays.asList("movies", "shows");
+    public void resetIndexes(List<String> indexes) throws Exception {
         for (String indexName : indexes) {
             client.deleteIndex(indexName);
         }
@@ -103,6 +102,7 @@ public class MeiliSearchService {
         SearchRequest searchRequest = SearchRequest
                 .builder()
                 .q(query)
+                .sort(new String[]{"id:desc"})
                 .offset(offset).limit(limit)
                 .build();
 

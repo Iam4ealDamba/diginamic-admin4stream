@@ -31,7 +31,7 @@ services:
     volumes:
       - admin4stream-meilisearch-data:/meili_data
     environment:
-      MEILI_MASTER_KEY: ${MEILISEARCH_KEY}
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
     networks:
       - admin4stream
 

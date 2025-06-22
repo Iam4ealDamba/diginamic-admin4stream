@@ -1,5 +1,9 @@
 package fr.iamdamba.admin4stream.initializer.mock;
 
+import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
+import fr.iamdamba.admin4stream.dtos.seasons.SeasonCreateDto;
+import fr.iamdamba.admin4stream.dtos.seasons.SeasonOneDto;
+import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
 import fr.iamdamba.admin4stream.entities.*;
 import fr.iamdamba.admin4stream.enums.RoleEnum;
 import fr.iamdamba.admin4stream.utils.DataUtils;
@@ -20,7 +24,7 @@ public class MockDataFactory {
     }
 
     public static SubscriberEntity subscriber(String username) {
-        return SubscriberEntity.builder().username(username).email(username + "@user.com").password("userpassword").avatar("https://placehold.co/100x100").role(RoleEnum.SUBSCRIBER).build();
+        return SubscriberEntity.builder().username(username).email(username + "@user.com").password("userpassword").avatar("https://placehold.co/100x100?text=" + username).firstName("John").lastName("Doe").role(RoleEnum.SUBSCRIBER).build();
     }
 
     public static List<GenreEntity> genreList() throws IOException {
@@ -63,17 +67,27 @@ public class MockDataFactory {
         return shows;
     }
 
-    public static List<SeasonEntity> seasonsForShow(ShowEntity show) throws IOException {
+    public static List<SeasonCreateDto> seasonsForShow(ShowOneDTO show) throws IOException {
+        // Get all show from mock file
         JSONArray showJson = DataUtils.getJsonArrayFromResource("/medias/mock-tvshows.json");
 
-        List<SeasonEntity> seasons = new ArrayList<>();
+        // Create season list
+        List<SeasonCreateDto> seasons = new ArrayList<>();
+
         for (int i = 0; i < showJson.length(); i++) {
             JSONObject s = showJson.getJSONObject(i);
             if (s.getString("title").equals(show.getTitle())) {
                 JSONArray seasonsJson = s.getJSONArray("seasons");
                 for (int j = 0; j < seasonsJson.length(); j++) {
                     JSONObject seasonJson = seasonsJson.getJSONObject(j);
-                    seasons.add(SeasonEntity.builder().number(seasonJson.getInt("number")).title(seasonJson.getString("title")).description(seasonJson.getString("description")).showEntity(show).build());
+                    SeasonCreateDto season = new SeasonCreateDto();
+                    season.setTitle(seasonJson.getString("title"));
+                    season.setDescription(seasonJson.getString("description"));
+                    season.setNumber(seasonJson.getInt("number"));
+                    season.setShow(show);
+
+                    // add season to list
+                    seasons.add(season);
                 }
             }
         }
@@ -81,20 +95,25 @@ public class MockDataFactory {
         return seasons;
     }
 
-    public static List<EpisodeEntity> episodesForSeason(SeasonEntity season) throws IOException {
+    public static List<EpisodeCreateDTO> episodesForSeason(SeasonOneDto season, String showTitle) throws IOException {
+        // Get all show from mock file
         JSONArray showJson = DataUtils.getJsonArrayFromResource("/medias/mock-tvshows.json");
 
-        List<EpisodeEntity> episodes = new ArrayList<>();
+        // Create episode list
+        List<EpisodeCreateDTO> episodes = new ArrayList<>();
+
         for (int i = 0; i < showJson.length(); i++) {
             JSONObject s = showJson.getJSONObject(i);
             JSONArray seasonsJson = s.getJSONArray("seasons");
+
             for (int j = 0; j < seasonsJson.length(); j++) {
                 JSONObject seasonJson = seasonsJson.getJSONObject(j);
-                if (seasonJson.getInt("number") == season.getNumber() && s.getString("title").equals(season.getShowEntity().getTitle())) {
+                if (seasonJson.getInt("number") == season.getNumber() && s.getString("title").equals(showTitle)) {
                     JSONArray episodesJson = seasonJson.getJSONArray("episodes");
+
                     for (int k = 0; k < episodesJson.length(); k++) {
                         JSONObject episodeJson = episodesJson.getJSONObject(k);
-                        episodes.add(EpisodeEntity.builder().title(episodeJson.getString("title")).description(episodeJson.getString("description")).duration(episodeJson.getInt("duration")).year(episodeJson.getInt("year")).rating(episodeJson.getDouble("rating")).image(episodeJson.getString("image")).seasonEntity(season).build());
+                        episodes.add(EpisodeCreateDTO.builder().number(k + 1).title(episodeJson.getString("title")).description(episodeJson.getString("description")).duration(episodeJson.getInt("duration")).year(episodeJson.getInt("year")).rating(episodeJson.getDouble("rating")).image(episodeJson.getString("image")).season(season).build());
                     }
                 }
             }

@@ -82,6 +82,10 @@ public class SecureConfig {
     private static final String[] SUB_MATCHERS_POST = {
             "/api/movies/search",
             "/api/shows/search",
+            "/api/members/search",
+            "/api/subscribers/search",
+            "/api/seasons/search",
+            "/api/episodes/search",
     };
 
     private static final String[] SUB_MATCHERS_PUT = {};

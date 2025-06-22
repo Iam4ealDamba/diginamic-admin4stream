@@ -13,9 +13,11 @@ import { HiOutlinePlusCircle } from "react-icons/hi";
 import ReactPaginate from "react-paginate";
 import { customAxios } from "@/services/axios.service";
 import ResponseModel from "@/models/response/response.model";
-import { MeiliResponseModel } from "@/models/meili/meili.model";
+import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
 import RegularModalComponent from "@/components/modals/regular-modal/page";
 import axios from "axios";
+import TableDefaultComponent from "@/components/tables/default/page";
+import RatingComponent from "@/components/rating/page";
 
 // ||||||||||||||||||||||||||||| MoviesPage Component ||||||||||||||||||||||||||||||||||||
 
@@ -23,7 +25,7 @@ interface IMoviesPageProps {}
 
 const MoviesPage: FC<IMoviesPageProps> = ({}) => {
   // ||||||| Variables |||||||
-  const title = "Films";
+  const title = "Liste de films";
 
   // ||||||| States |||||||
   const [movies, setMovies] = useState<MovieOneModel[]>();
@@ -47,7 +49,7 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
         limit: limit,
         offset: (currentPage - 1) * limit,
       })
-      .then((res) => res.data as ResponseModel<MeiliResponseModel<any>>);
+      .then((res) => res.data as ResponseModel<MeiliResponseMovieModel<any>>);
 
     if (results.code === 200) {
       setMovies(results.data.hits);
@@ -86,9 +88,6 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
       selectAllRef.current.checked = false;
     }
   };
-  const handleGoTo = (id: number) => {
-    window.location.href = `/movies/${id}`;
-  };
 
   // ||||||| UseEffects |||||||
   useEffect(() => {
@@ -98,41 +97,6 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
   // Return
   return (
     <WrapperComponent>
-      <RegularModalComponent showModal={showModal}>
-        <section className="h-full flex flex-col gap-y-4">
-          <div
-            aria-label="modal-title"
-            className="flex items-center justify-between pb-2 border-b-2 border-b-black/20"
-          >
-            <h3 className="text-xl font-semibold">Supprimer films</h3>
-            <FaTrash className="text-2xl" />
-          </div>
-          <div aria-label="modal-content" className="flex-1 flex flex-col">
-            <p className="flex-1 text-sm">
-              Êtes-vous sûr de vouloir supprimer ces films ?
-            </p>
-            <div
-              aria-label="actions"
-              className="flex items-center justify-end gap-x-4"
-            >
-              <button
-                aria-label="cancel"
-                className="btn btn-secondary"
-                onClick={() => setShowModal(false)}
-              >
-                Annuler
-              </button>
-              <button
-                aria-label="confirm"
-                className="btn bg-tw-error text-tw-text-light"
-                onClick={() => deleteMovies()}
-              >
-                Supprimer
-              </button>
-            </div>
-          </div>
-        </section>
-      </RegularModalComponent>
       <section aria-label="movies-page" className="flex flex-col gap-y-8">
         <section
           aria-label="title"
@@ -170,86 +134,105 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
             </Link>
           </div>
         </section>
-        <section className="flex flex-col gap-4">
-          <div className="overflow-x-auto">
-            <table className="table table-sm">
-              <thead>
-                <tr>
-                  <th>
+        <TableDefaultComponent
+          pageCount={pageCount}
+          handlePageChange={handlePageChange}
+        >
+          <table className="table table-sm">
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    id=""
+                    onClick={selectAll}
+                    ref={selectAllRef}
+                  />
+                </th>
+                <th>Id</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Rating</th>
+              </tr>
+            </thead>
+            <tbody>
+              {movies?.map((movie) => (
+                <tr key={movie.id}>
+                  <td>
                     <input
                       type="checkbox"
-                      id=""
-                      onClick={selectAll}
-                      ref={selectAllRef}
+                      value={movie.id}
+                      checked={selectedMovies.includes(movie.id)}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedMovies((prev) => [...prev, movie.id]);
+                        } else {
+                          setSelectedMovies((prev) =>
+                            prev.filter((id) => id !== movie.id)
+                          );
+                        }
+                      }}
                     />
-                  </th>
-                  <th>Id</th>
-                  <th>Poster</th>
-                  <th>Title</th>
-                  <th>Description</th>
-                  <th>Rating</th>
+                  </td>
+                  <td>{movie.id}</td>
+                  <td>
+                    <Link
+                      href={`/movies/${movie.id}`}
+                      className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
+                      title={movie.title}
+                    >
+                      {movie.title}
+                    </Link>
+                  </td>
+                  <td>
+                    <p className="max-w-[300px] truncate">
+                      {movie.description}
+                    </p>
+                  </td>
+                  <td>
+                    <RatingComponent rating={movie.rating} size="" />
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {movies?.map((movie) => (
-                  <tr key={movie.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        value={movie.id}
-                        checked={selectedMovies.includes(movie.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedMovies((prev) => [...prev, movie.id]);
-                          } else {
-                            setSelectedMovies((prev) =>
-                              prev.filter((id) => id !== movie.id)
-                            );
-                          }
-                        }}
-                      />
-                    </td>
-                    <td>{movie.id}</td>
-                    <td>
-                      <img
-                        src={movie.image}
-                        alt={movie.title}
-                        className="w-12"
-                      />
-                    </td>
-                    <td>
-                      <Link
-                        href={`/movies/${movie.id}`}
-                        className="cursor-pointer font-semibold underline hover:text-tw-primary"
-                      >
-                        {movie.title}
-                      </Link>
-                    </td>
-                    <td>{movie.description}</td>
-                    <td>{movie.rating}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <ReactPaginate
-              breakLabel="..."
-              nextLabel={
-                <FaChevronRight className="cursor-pointer h-6 w-6 p-1 rounded-full bg-tw-secondary text-tw-text-light" />
-              }
-              previousLabel={
-                <FaChevronLeft className="cursor-pointer h-6 w-6 p-1 rounded-full bg-tw-secondary text-tw-text-light" />
-              }
-              onPageChange={(event) => handlePageChange(event)}
-              marginPagesDisplayed={1}
-              pageRangeDisplayed={3}
-              pageCount={pageCount}
-              containerClassName="pagniation-ref"
-              pageClassName="pagniation-ref-tab"
-              activeClassName="pagniation-ref-tab-active"
-            />
+              ))}
+            </tbody>
+          </table>
+        </TableDefaultComponent>
+      </section>
+      <RegularModalComponent showModal={showModal}>
+        <section className="h-full flex flex-col gap-y-4">
+          <div
+            aria-label="modal-title"
+            className="flex items-center justify-between pb-2 border-b-2 border-b-black/20"
+          >
+            <h3 className="text-xl font-semibold">Supprimer films</h3>
+            <FaTrash className="text-2xl" />
+          </div>
+          <div aria-label="modal-content" className="flex-1 flex flex-col">
+            <p className="flex-1 text-sm">
+              Êtes-vous sûr de vouloir supprimer ces films ?
+            </p>
+            <div
+              aria-label="actions"
+              className="flex items-center justify-end gap-x-4"
+            >
+              <button
+                aria-label="cancel"
+                className="btn btn-secondary"
+                onClick={() => setShowModal(false)}
+              >
+                Annuler
+              </button>
+              <button
+                aria-label="confirm"
+                className="btn bg-tw-error text-tw-text-light"
+                onClick={() => deleteMovies()}
+              >
+                Supprimer
+              </button>
+            </div>
           </div>
         </section>
-      </section>
+      </RegularModalComponent>
     </WrapperComponent>
   );
 };

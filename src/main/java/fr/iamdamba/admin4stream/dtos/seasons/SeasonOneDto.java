@@ -1,13 +1,16 @@
 package fr.iamdamba.admin4stream.dtos.seasons;
 
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeOneDTO;
+import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
 import fr.iamdamba.admin4stream.entities.SeasonEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.json.JSONObject;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @AllArgsConstructor
@@ -25,6 +28,8 @@ public class SeasonOneDto {
     @Override
     public String toString() {
         JSONObject json = new JSONObject();
+
+
         json.put("id", id);
         json.put("number", number);
         json.put("title", title);

@@ -20,8 +20,10 @@ public class EpisodeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "ep_title", nullable = false, unique = true)
+    @Column(name = "ep_title", nullable = false)
     private String title;
+    @Column(name = "ep_number", nullable = false)
+    private Integer number;
     @Column(name = "ep_description")
     private String description;
     @Column(name = "ep_duration")

@@ -91,14 +91,14 @@ public class AuthController {
     public ResponseEntity register(@RequestBody AuthRegisterDto register) {
         try {
             JSONObject json = new JSONObject();
-            String token = authService.register(register);
+            String result = authService.register(register);
 
-            if (token == null) {
-                json.put("token", StringUtils.EMPTY);
+            if (result == null) {
+                json.put("result", "Erreur: la requête a échoué");
                 return ResponseEntity.status(401).body(new ResponseModel(401, "Unauthorized", json.toMap()));
             }
 
-            json.put("token", token);
+            json.put("result", result);
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", json.toMap()));
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));

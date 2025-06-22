@@ -14,10 +14,14 @@ public class SubscriberOneDto {
     private String username;
     private String email;
     private String role;
+    private String avatar;
+    private String firstName;
+    private String lastName;
 
     // ----------------------
     // ToString
     // ----------------------
+
     /**
      * return json object of subscriber
      *
@@ -26,8 +30,12 @@ public class SubscriberOneDto {
     @Override
     public String toString() {
         JSONObject json = new JSONObject();
+        json.put("id", id);
         json.put("username", username);
         json.put("email", email);
+        json.put("avatar", avatar);
+        json.put("firstName", firstName);
+        json.put("lastName", lastName);
         json.put("role", role);
         return json.toString();
     }
@@ -35,6 +43,7 @@ public class SubscriberOneDto {
     // ----------------------
     // Build
     // ----------------------
+
     /**
      * build subscriber one dto from subscriber entity
      *
@@ -42,6 +51,6 @@ public class SubscriberOneDto {
      * @return
      */
     public static SubscriberOneDto build(SubscriberEntity subscriber) {
-        return new SubscriberOneDto(subscriber.getId(), subscriber.getUsername(), subscriber.getEmail(), subscriber.getRole().getName());
+        return new SubscriberOneDto(subscriber.getId(), subscriber.getUsername(), subscriber.getEmail(), subscriber.getRole().getName(), subscriber.getAvatar(), subscriber.getFirstName(), subscriber.getLastName());
     }
 }

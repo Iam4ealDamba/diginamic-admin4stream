@@ -1,12 +1,17 @@
 package fr.iamdamba.admin4stream.services;
 
+import com.meilisearch.sdk.model.SearchResult;
 import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberCreateDto;
 import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberOneDto;
+import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberSearchDto;
 import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberUpdateDto;
 import fr.iamdamba.admin4stream.entities.SubscriberEntity;
 import fr.iamdamba.admin4stream.enums.RoleEnum;
 import fr.iamdamba.admin4stream.repositories.SubscriberRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +22,33 @@ public class SubscriberService implements ServiceInterface<SubscriberOneDto, Sub
     @Autowired
     private SubscriberRepository subscriberRepository;
 
+    @Autowired
+    private MeiliSearchService meiliSearchService;
+
+    protected final Log logger = LogFactory.getLog(this.getClass());
+
+    public JSONObject search(SubscriberSearchDto searchDto) {
+        SearchResult searchResult = null;
+        try {
+            searchResult = meiliSearchService.searchDocument("subscribers", searchDto.getQuery(), "", searchDto.getLimit(), searchDto.getOffset());
+        } catch (Exception e) {
+            logger.error("Error while searching in MeiliSearch: " + e.getMessage());
+            return null;
+        }
+        if (searchResult == null) {
+            return null;
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("hits", searchResult.getHits());
+        result.put("query", searchDto.getQuery());
+        result.put("timeTookInMs", searchResult.getProcessingTimeMs());
+        result.put("limit", searchDto.getLimit());
+        result.put("offset", searchDto.getOffset());
+        result.put("total", searchResult.getEstimatedTotalHits());
+        return result;
+    }
+
     @Override
     public SubscriberOneDto save(SubscriberCreateDto newEntity) {
         if (subscriberRepository.existsByUsername(newEntity.getUsername())) {
@@ -25,9 +57,20 @@ public class SubscriberService implements ServiceInterface<SubscriberOneDto, Sub
             SubscriberEntity subscriberEntity = new SubscriberEntity();
             subscriberEntity.setUsername(newEntity.getUsername());
             subscriberEntity.setEmail(newEntity.getEmail());
+            subscriberEntity.setFirstName(newEntity.getFirstName());
+            subscriberEntity.setLastName(newEntity.getLastName());
+            subscriberEntity.setAvatar(newEntity.getAvatar());
             subscriberEntity.setPassword(newEntity.getPassword());
             subscriberEntity.setRole(RoleEnum.SUBSCRIBER);
-            subscriberRepository.save(subscriberEntity);
+
+            SubscriberEntity subscriberEntitySaved = subscriberRepository.save(subscriberEntity);
+            SubscriberOneDto subscriberOneDto = SubscriberOneDto.build(subscriberEntitySaved);
+
+            try {
+                meiliSearchService.addDocument("subscribers", subscriberOneDto.toString());
+            } catch (Exception e) {
+                logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
+            }
 
             return SubscriberOneDto.build(subscriberEntity);
         }
@@ -56,19 +99,33 @@ public class SubscriberService implements ServiceInterface<SubscriberOneDto, Sub
             subscriberEntity.setUsername(newEntity.getUsername());
             subscriberEntity.setEmail(newEntity.getEmail());
             subscriberEntity.setPassword(newEntity.getPassword());
-            subscriberRepository.save(subscriberEntity);
+
+            SubscriberEntity subscriberEntitySaved = subscriberRepository.save(subscriberEntity);
+            SubscriberOneDto subscriberOneDto = SubscriberOneDto.build(subscriberEntitySaved);
+
+            try {
+                meiliSearchService.updateDocument("subscribers", subscriberOneDto.toString());
+            } catch (Exception e) {
+                logger.error("Error while updating document to MeiliSearch: " + e.getMessage());
+            }
 
             return SubscriberOneDto.build(subscriberEntity);
         }
     }
 
     @Override
-    public SubscriberOneDto delete(Long aLong) {
-        if (subscriberRepository.findById(aLong).isEmpty()) {
+    public SubscriberOneDto delete(Long id) {
+        if (subscriberRepository.findById(id).isEmpty()) {
             return null;
         } else {
-            SubscriberEntity subscriberEntity = subscriberRepository.findById(aLong).get();
+            SubscriberEntity subscriberEntity = subscriberRepository.findById(id).get();
             subscriberRepository.delete(subscriberEntity);
+
+            try {
+                meiliSearchService.deleteDocument("subscribers", id.toString());
+            } catch (Exception e) {
+                logger.error("Error while deleting document to MeiliSearch: " + e.getMessage());
+            }
 
             return SubscriberOneDto.build(subscriberEntity);
         }

@@ -20,6 +20,10 @@ public class SubscriberEntity {
     private long id;
     @Column(name = "sub_username", nullable = false, unique = true)
     private String username;
+    @Column(name = "sub_firstName")
+    private String firstName;
+    @Column(name = "sub_lastName")
+    private String lastName;
     @Column(name = "sub_email", nullable = false, unique = true)
     private String email;
     @Column(name = "sub_password", nullable = false)
@@ -41,6 +45,9 @@ public class SubscriberEntity {
         json.put("email", email);
         json.put("password", password);
         json.put("role", role);
+        json.put("avatar", avatar);
+        json.put("firstName", firstName);
+        json.put("lastName", lastName);
         return json.toString();
     }
 }

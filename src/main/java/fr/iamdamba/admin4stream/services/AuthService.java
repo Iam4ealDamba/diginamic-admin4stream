@@ -78,7 +78,11 @@ public class AuthService {
         newUser.setEmail(register.getEmail());
         newUser.setPassword(passwordEncoder.encode(register.getPassword()));
         newUser.setRole(RoleEnum.valueOf(register.getRole()));
-        memberRepository.save(newUser);
+
+        MemberEntity savedUser = memberRepository.save(newUser);
+        MemberOneDTO memberOneDTO = MemberOneDTO.build(savedUser);
+        memberService.saveToMeiliSearch(memberOneDTO);
+
         return "Successfully register";
     }
 

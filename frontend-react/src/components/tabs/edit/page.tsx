@@ -1,17 +1,16 @@
 "use client";
 
-import { MovieOneModel } from "@/models/movie/movie.model";
 import axios from "axios";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
-import { FC, use, useEffect, useRef, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { FaCheckCircle, FaRegStar, FaStar } from "react-icons/fa";
+import { FaCheckCircle } from "react-icons/fa";
 
 // ||||||||||||||||||||||||||||| TabsDetailsComponent Component ||||||||||||||||||||||||||||||||||||
 
 interface ITabsEditComponentProps {
-  movie: MovieOneModel;
+  media: any;
 }
 
 type FormDataType = {
@@ -23,7 +22,7 @@ type FormDataType = {
   rating: number;
 };
 
-const TabsEditComponent: FC<ITabsEditComponentProps> = ({ movie }) => {
+const MediaTabsEditComponent: FC<ITabsEditComponentProps> = ({ media }) => {
   // ||||||| Hooks |||||||
   const {
     register,
@@ -49,15 +48,15 @@ const TabsEditComponent: FC<ITabsEditComponentProps> = ({ movie }) => {
    */
   const initializeForm = () => {
     // Set form values
-    setValue("title", movie.title);
-    setValue("description", movie.description);
-    setValue("image", movie.image);
-    setValue("year", movie.year);
-    setValue("duration", movie.duration);
-    setValue("rating", movie.rating);
+    setValue("title", media.title);
+    setValue("description", media.description);
+    setValue("image", media.image);
+    setValue("year", media.year);
+    setValue("duration", media.duration);
+    setValue("rating", media.rating);
 
-    // Set genres from movie
-    setGenresFromMovie(movie.relatedGenres);
+    // Set genres from media
+    setGenresFromMovie(media.relatedGenres);
 
     // Set genres from DB
     fetchGenres();
@@ -96,12 +95,12 @@ const TabsEditComponent: FC<ITabsEditComponentProps> = ({ movie }) => {
     setGenresFromMovie(genresFromMovie.filter((g) => g !== genre));
   };
   const onSubmit: SubmitHandler<FormDataType> = async (data) => {
-    if (movie.id) {
+    if (media.id) {
       const genresToUpdate = allGenresList.filter((genre) =>
         genresFromMovie.includes(genre.name)
       );
       const response = await axios
-        .put(`/api/movies/update?id=${movie.id}`, {
+        .put(`/api/medias/update?id=${media.id}`, {
           title: data.title,
           description: data.description,
           image: data.image,
@@ -146,10 +145,10 @@ const TabsEditComponent: FC<ITabsEditComponentProps> = ({ movie }) => {
             id="description"
             cols={30}
             rows={5}
-            value={movie.description}
+            value={media.description}
             {...register("description")}
           >
-            {movie.description}
+            {media.description}
           </textarea>
         </div>
         <div aria-label="image" className="form-group">
@@ -235,4 +234,4 @@ const TabsEditComponent: FC<ITabsEditComponentProps> = ({ movie }) => {
     </section>
   );
 };
-export default TabsEditComponent;
+export default MediaTabsEditComponent;

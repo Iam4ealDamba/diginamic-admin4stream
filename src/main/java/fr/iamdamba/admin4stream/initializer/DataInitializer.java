@@ -1,16 +1,18 @@
 package fr.iamdamba.admin4stream.initializer;
 
 import fr.iamdamba.admin4stream.dtos.auth.AuthRegisterDto;
+import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
 import fr.iamdamba.admin4stream.dtos.movies.MovieCreateDTO;
+import fr.iamdamba.admin4stream.dtos.seasons.SeasonCreateDto;
+import fr.iamdamba.admin4stream.dtos.seasons.SeasonOneDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
+import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
+import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberCreateDto;
 import fr.iamdamba.admin4stream.entities.*;
 import fr.iamdamba.admin4stream.enums.RoleEnum;
 import fr.iamdamba.admin4stream.initializer.mock.MockDataFactory;
 import fr.iamdamba.admin4stream.repositories.*;
-import fr.iamdamba.admin4stream.services.AuthService;
-import fr.iamdamba.admin4stream.services.MeiliSearchService;
-import fr.iamdamba.admin4stream.services.MovieService;
-import fr.iamdamba.admin4stream.services.ShowService;
+import fr.iamdamba.admin4stream.services.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -49,21 +51,44 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     private final ShowService showService;
     @Autowired
+    private final SeasonService seasonService;
+    @Autowired
+    private final EpisodeService episodeService;
+    @Autowired
+    private final SubscriberService subscriberService;
+    @Autowired
     private MeiliSearchService meiliSearchService;
 
     @Override
     public void run(String... args) throws Exception {
+        logger.info("Initializing data...");
+
         // -------------------------
         // 0. Reset Database
         // -------------------------
 
         // Uncomment the following line to reset MeiliSearch
         if (movieRepository.count() == 0 && showRepository.count() == 0) {
-            List<String> indexes = List.of("movies", "shows");
-            meiliSearchService.resetIndexes();
+            List<String> indexes = List.of("movies", "shows", "members", "episodes", "seasons", "subscribers");
+            meiliSearchService.resetIndexes(indexes);
             for (String index : indexes) {
                 try {
-                    meiliSearchService.createIndex(index);
+                    switch (index) {
+                        case "members":
+                            meiliSearchService.createIndex(index, new String[]{"id", "email", "username"}, new String[]{"email", "username"});
+                            break;
+                        case "subscribers":
+                            meiliSearchService.createIndex(index, new String[]{"id", "email", "username"}, new String[]{"email", "username"});
+                            break;
+                        case "episodes":
+                            meiliSearchService.createIndex(index, new String[]{"id", "title", "rating"}, new String[]{"title"});
+                            break;
+                        case "seasons":
+                            meiliSearchService.createIndex(index, new String[]{"id", "title"}, new String[]{"title"});
+                            break;
+                        default:
+                            meiliSearchService.createIndex(index, new String[]{"id", "title", "year", "rating"}, new String[]{"relatedGenres"});
+                    }
                 } catch (Exception e) {
                     logger.error("Error creating index: " + index);
                     logger.error(e.getMessage());
@@ -111,7 +136,7 @@ public class DataInitializer implements CommandLineRunner {
         // -------------------------
         if (showRepository.count() == 0) {
 
-            List<ShowCreateDTO> showCreateDTOs = MockDataFactory.
+            List<ShowCreateDTO> showsToCreate = MockDataFactory.
                     showList(savedGenres).stream().map(show -> ShowCreateDTO.builder()
                             .title(show.getTitle())
                             .description(show.getDescription())
@@ -122,28 +147,47 @@ public class DataInitializer implements CommandLineRunner {
                             .relatedGenres(show.getRelatedGenreEntities())
                             .build()).toList();
 
-            for (ShowCreateDTO showCreateDTO : showCreateDTOs) {
+            List<ShowOneDTO> showsDtos = new ArrayList<>();
+
+            // Create shows
+            for (ShowCreateDTO showToCreate : showsToCreate) {
                 try {
-                    showService.save(showCreateDTO);
+                    showsDtos.add(showService.save(showToCreate));
                 } catch (Exception e) {
-                    logger.error("Error creating show: " + showCreateDTO.getTitle());
+                    logger.error("Error creating show: " + showToCreate.getTitle());
                     logger.error(e.getMessage());
                 }
             }
 
-            List<ShowEntity> shows = showRepository.findAll();
-            List<SeasonEntity> allSeasons = new ArrayList<>();
-            List<EpisodeEntity> allEpisodes = new ArrayList<>();
 
-            for (ShowEntity show : shows) {
-                List<SeasonEntity> seasons = MockDataFactory.seasonsForShow(show);
-                seasonRepository.saveAll(seasons);
-                allSeasons.addAll(seasons);
+            for (ShowOneDTO showOne : showsDtos) {
+                List<SeasonCreateDto> seasonsToCreate = MockDataFactory.seasonsForShow(showOne);
 
-                for (SeasonEntity season : seasons) {
-                    List<EpisodeEntity> episodes = MockDataFactory.episodesForSeason(season);
-                    episodeRepository.saveAll(episodes);
-                    allEpisodes.addAll(episodes);
+                List<SeasonOneDto> seasonsDtos = new ArrayList<>();
+
+                // Create seasons
+                for (SeasonCreateDto season : seasonsToCreate) {
+                    try {
+                        seasonsDtos.add(seasonService.save(season));
+                    } catch (Exception e) {
+                        logger.error("Error creating show: " + season.getTitle());
+                        logger.error(e.getMessage());
+                    }
+                }
+
+
+                for (SeasonOneDto seasonOne : seasonsDtos) {
+                    List<EpisodeCreateDTO> episodesToCreate = MockDataFactory.episodesForSeason(seasonOne, showOne.getTitle());
+
+                    // Create episodes
+                    for (EpisodeCreateDTO episode : episodesToCreate) {
+                        try {
+                            episodeService.save(episode);
+                        } catch (Exception e) {
+                            logger.error("Error creating show: " + episode.getTitle());
+                            logger.error(e.getMessage());
+                        }
+                    }
                 }
             }
         }
@@ -157,7 +201,6 @@ public class DataInitializer implements CommandLineRunner {
                     MockDataFactory.member("manager", RoleEnum.MANAGER),
                     MockDataFactory.member("member", RoleEnum.MEMBER)
             );
-//            memberRepository.saveAll(members);
 
             for (MemberEntity member : members) {
                 AuthRegisterDto registerDto = new AuthRegisterDto();
@@ -181,9 +224,22 @@ public class DataInitializer implements CommandLineRunner {
         if (subscriberRepository.count() == 0) {
             List<SubscriberEntity> subscribers = List.of(
                     MockDataFactory.subscriber("user1"),
-                    MockDataFactory.subscriber("user2")
+                    MockDataFactory.subscriber("user2"),
+                    MockDataFactory.subscriber("user3"),
+                    MockDataFactory.subscriber("user4"),
+                    MockDataFactory.subscriber("user5")
             );
-            subscriberRepository.saveAll(subscribers);
+
+            for (SubscriberEntity subscriber : subscribers) {
+                try {
+                    SubscriberCreateDto subscriberCreateDto = SubscriberCreateDto.builder().username(subscriber.getUsername()).email(subscriber.getEmail()).password(subscriber.getPassword()).avatar(subscriber.getAvatar()).firstName(subscriber.getFirstName()).lastName(subscriber.getLastName()).lastName(subscriber.getLastName()).build();
+                    subscriberService.save(subscriberCreateDto);
+                } catch (Exception e) {
+                    System.out.println("Error registering subscriber: " + subscriber.getUsername());
+                }
+            }
         }
+
+        logger.info("Data initialization completed.");
     }
 }

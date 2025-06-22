@@ -2,7 +2,7 @@
 
 import RegularModalComponent from "@/components/modals/regular-modal/page";
 import TabsDetailsComponent from "@/components/tabs/details/page";
-import TabsEditComponent from "@/components/tabs/edit/page";
+import MediaTabsEditComponent from "@/components/tabs/edit/page";
 import { MovieOneModel } from "@/models/movie/movie.model";
 import ResponseModel from "@/models/response/response.model";
 import WrapperComponent from "@/wrapper/wrapper";
@@ -188,9 +188,9 @@ const MovieDetailsPage: FC<IMovieDetailsPageProps> = ({}) => {
           </section>
           <section className="mt-6">
             {tabsContent.details ? (
-              <TabsDetailsComponent movie={movie as MovieOneModel} />
+              <TabsDetailsComponent data={movie as MovieOneModel} />
             ) : (
-              <TabsEditComponent movie={movie as MovieOneModel} />
+              <MediaTabsEditComponent media={movie as MovieOneModel} />
             )}
           </section>
         </>

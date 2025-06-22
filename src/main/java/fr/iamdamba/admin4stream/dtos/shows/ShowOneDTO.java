@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,8 +26,8 @@ public class ShowOneDTO {
     private Integer year;
     private Double rating;
     private String image;
-    private List<String> relatedGenres;
-    private List<SeasonOneDto> seasons;
+    private List<String> relatedGenres = new ArrayList<>();
+    private List<SeasonOneDto> seasons = new ArrayList<>();
 
     // ----------------------
     // ToString
@@ -57,13 +58,13 @@ public class ShowOneDTO {
         dto.setYear(showEntity.getYear());
         dto.setRating(showEntity.getRating());
         dto.setImage(showEntity.getImage());
-        dto.setRelatedGenres(showEntity.getRelatedGenreEntities().stream().map(GenreEntity::getName).toList());
-
 
         if (showEntity.getRelatedGenreEntities() != null) {
             dto.setRelatedGenres(showEntity.getRelatedGenreEntities().stream()
-                    .map(genre -> genre.getName())
-                    .collect(Collectors.toList()));
+                    .map(GenreEntity::getName).toList());
+        }
+        if (showEntity.getSeasonEntities() != null) {
+            dto.setSeasons(showEntity.getSeasonEntities().stream().map(SeasonOneDto::build).collect(Collectors.toList()));
         }
         return dto;
     }

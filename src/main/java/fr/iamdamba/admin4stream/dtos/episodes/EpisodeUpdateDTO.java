@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 public class EpisodeUpdateDTO {
     private String title;
     private String description;
+    private Integer number;
     private Integer duration;
     private Integer year;
     private Double rating;
