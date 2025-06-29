@@ -5,7 +5,7 @@ import MemberTabsDetailsComponent from "@/components/tabs/details/member/page";
 import TabsDetailsComponent from "@/components/tabs/details/page";
 import MemberTabsEditComponent from "@/components/tabs/edit/member/page";
 import MediaTabsEditComponent from "@/components/tabs/edit/page";
-import { MemberOneModel } from "@/models/member/member.model";
+import { MemberOneModel } from "@/models/entities/member/member.model";
 import ResponseModel from "@/models/response/response.model";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";

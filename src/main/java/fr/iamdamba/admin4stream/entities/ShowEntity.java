@@ -48,7 +48,7 @@ public class ShowEntity {
     )
     private List<GenreEntity> relatedGenreEntities;
 
-    @OneToMany(mappedBy = "showEntity")
+    @OneToMany(mappedBy = "showEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SeasonEntity> seasonEntities;
 
     // ----------------------

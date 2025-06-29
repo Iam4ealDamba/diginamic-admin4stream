@@ -13,6 +13,14 @@ export const apiRoutes = {
     base: "/shows",
     search: "/shows/search",
   },
+  seasons: {
+    base: "/seasons",
+    search: "/seasons/search",
+  },
+  episodes: {
+    base: "/episodes",
+    search: "/episodes/search",
+  },
   members: {
     base: "/members",
     search: "/members/search",

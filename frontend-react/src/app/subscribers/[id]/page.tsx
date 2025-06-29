@@ -1,11 +1,9 @@
 "use client";
 
 import RegularModalComponent from "@/components/modals/regular-modal/page";
-import MemberTabsDetailsComponent from "@/components/tabs/details/member/page";
-import TabsDetailsComponent from "@/components/tabs/details/page";
-import MemberTabsEditComponent from "@/components/tabs/edit/member/page";
-import MediaTabsEditComponent from "@/components/tabs/edit/page";
-import { MemberOneModel } from "@/models/member/member.model";
+import SubscriberTabsDetailsComponent from "@/components/tabs/details/subscriber/page";
+import SubscriberTabsEditComponent from "@/components/tabs/edit/subscriber/page";
+import { SubscriberOneModel } from "@/models/entities/subscriber/subscriber.model";
 import ResponseModel from "@/models/response/response.model";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
@@ -14,21 +12,21 @@ import { useParams } from "next/navigation";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
 import { FC, useEffect, useState } from "react";
-import { FaChevronLeft, FaUser, FaTrash } from "react-icons/fa";
+import { FaChevronLeft, FaUser, FaTrash, FaAddressBook } from "react-icons/fa";
 
-// ||||||||||||||||||||||||||||| MemberDetailsPage Component ||||||||||||||||||||||||||||||||||||
+// ||||||||||||||||||||||||||||| SubscriberDetailsPage Component ||||||||||||||||||||||||||||||||||||
 
-interface IMemberDetailsPageProps {}
+interface ISubscriberDetailsPageProps {}
 
-const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
+const SubscriberDetailsPage: FC<ISubscriberDetailsPageProps> = ({}) => {
   // ||||||| Variables |||||||
-  const title = "Détails du Membre";
+  const title = "Détails de l'abonné";
 
   // ||||||| States |||||||
   const params = useParams();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [showModal, setShowModal] = useState<boolean>(false);
-  const [member, setMember] = useState<MemberOneModel>();
+  const [subscriber, setSubscriber] = useState<SubscriberOneModel>();
   const [tabsContent, setTabsContent] = useState<{
     details: boolean;
     edit: boolean;
@@ -38,25 +36,25 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
   });
 
   // ||||||| Functions |||||||
-  const fetchMember = async () => {
+  const fetchSubscriber = async () => {
     if (params.id) {
       let results = await axios
-        .get(`/api/members/one/${params.id}`)
-        .then((res) => res.data as ResponseModel<MemberOneModel>);
+        .get(`/api/subscribers/one/${params.id}`)
+        .then((res) => res.data as ResponseModel<SubscriberOneModel>);
       if (results.code === 200) {
-        setMember(results.data);
+        setSubscriber(results.data);
       }
 
       setIsLoading(false);
     }
   };
-  const deleteMember = async () => {
+  const deleteSubscriber = async () => {
     if (params.id) {
       let results = await axios
-        .delete(`/api/members/delete?id=${params.id}`)
+        .delete(`/api/subscribers/delete?id=${params.id}`)
         .then((res) => res.data);
       if (results.code === 200) {
-        window.location.href = "/members";
+        window.location.href = "/subscribers";
       } else {
         console.log(results.data.message);
       }
@@ -81,7 +79,7 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
 
   // ||||||| Effects |||||||
   useEffect(() => {
-    fetchMember();
+    fetchSubscriber();
   }, []);
 
   // Return
@@ -92,7 +90,7 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
       ) : (
         <>
           <section
-            aria-label="member-details-page"
+            aria-label="subscriber-details-page"
             className="flex flex-col gap-y-8"
           >
             <section
@@ -101,7 +99,10 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
             >
               <div aria-label="left" className="flex flex-col gap-y-4">
                 <div aria-label="go-back" className="flex">
-                  <Link href="/members" className="flex items-center gap-x-2">
+                  <Link
+                    href="/subscribers"
+                    className="flex items-center gap-x-2"
+                  >
                     <FaChevronLeft className="text-2xl" />
                     <span className="text-sm font-semibold">
                       Revenir à la liste
@@ -116,7 +117,7 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
                     aria-label="icon"
                     className="flex items-center justify-center h-10 w-10 rounded-full bg-tw-secondary text-tw-text-light"
                   >
-                    <FaUser className="text-2xl" />
+                    <FaAddressBook className="text-2xl" />
                   </div>
                   <h1>{title}</h1>
                 </div>
@@ -141,7 +142,7 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
                 }`}
                 onClick={() => changeTab("details")}
               >
-                Détails du membre
+                Détails de l'abonné
               </button>
               <button
                 className={`text-sm font-semibold ${
@@ -149,15 +150,19 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
                 }`}
                 onClick={() => changeTab("edit")}
               >
-                Editer le membre
+                Editer l'abonné
               </button>
             </section>
           </section>
           <section className="mt-6">
             {tabsContent.details ? (
-              <MemberTabsDetailsComponent data={member as MemberOneModel} />
+              <SubscriberTabsDetailsComponent
+                data={subscriber as SubscriberOneModel}
+              />
             ) : (
-              <MemberTabsEditComponent member={member as MemberOneModel} />
+              <SubscriberTabsEditComponent
+                data={subscriber as SubscriberOneModel}
+              />
             )}
           </section>
           <RegularModalComponent showModal={showModal}>
@@ -166,12 +171,12 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
                 aria-label="modal-title"
                 className="flex items-center justify-between pb-2 border-b-2 border-b-black/20"
               >
-                <h3 className="text-xl font-semibold">Supprimer membre</h3>
+                <h3 className="text-xl font-semibold">Supprimer l'abonné</h3>
                 <FaTrash className="text-2xl" />
               </div>
               <div aria-label="modal-content" className="flex-1 flex flex-col">
                 <p className="flex-1 text-sm">
-                  Êtes-vous sûr de vouloir supprimer ce membre ?
+                  Êtes-vous sûr de vouloir supprimer cet abonné ?
                 </p>
                 <div
                   aria-label="actions"
@@ -187,7 +192,7 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
                   <button
                     aria-label="confirm"
                     className="btn bg-tw-error text-tw-text-light"
-                    onClick={() => deleteMember()}
+                    onClick={() => deleteSubscriber()}
                   >
                     Supprimer
                   </button>
@@ -200,4 +205,4 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
     </WrapperComponent>
   );
 };
-export default MemberDetailsPage;
+export default SubscriberDetailsPage;

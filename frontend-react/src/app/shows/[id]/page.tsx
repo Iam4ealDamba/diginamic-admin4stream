@@ -2,8 +2,11 @@
 
 import RegularModalComponent from "@/components/modals/regular-modal/page";
 import TabsDetailsComponent from "@/components/tabs/details/page";
+import ShowTabsDetailsComponent from "@/components/tabs/details/show/page";
 import MediaTabsEditComponent from "@/components/tabs/edit/page";
-import { ShowOneModel } from "@/models/show/show.model";
+import ManageEpisodesComponent from "@/components/tabs/edit/show/manage-episode/page";
+import ManageSeasonsComponent from "@/components/tabs/edit/show/manage-seasons/page";
+import { ShowOneModel } from "@/models/entities/show/show.model";
 import ResponseModel from "@/models/response/response.model";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
@@ -30,9 +33,13 @@ const ShowDetailsPage: FC<IShowDetailsPageProps> = ({}) => {
   const [tabsContent, setTabsContent] = useState<{
     details: boolean;
     edit: boolean;
+    manageSeasons: boolean;
+    manageEpisodes: boolean;
   }>({
     details: true,
     edit: false,
+    manageSeasons: false,
+    manageEpisodes: false,
   });
 
   // ||||||| Functions |||||||
@@ -66,12 +73,32 @@ const ShowDetailsPage: FC<IShowDetailsPageProps> = ({}) => {
         setTabsContent({
           details: true,
           edit: false,
+          manageSeasons: false,
+          manageEpisodes: false,
         });
         break;
       case "edit":
         setTabsContent({
           details: false,
           edit: true,
+          manageSeasons: false,
+          manageEpisodes: false,
+        });
+        break;
+      case "manageSeasons":
+        setTabsContent({
+          details: false,
+          edit: false,
+          manageSeasons: true,
+          manageEpisodes: false,
+        });
+        break;
+      case "manageEpisodes":
+        setTabsContent({
+          details: false,
+          edit: false,
+          manageSeasons: false,
+          manageEpisodes: true,
         });
         break;
     }
@@ -160,7 +187,7 @@ const ShowDetailsPage: FC<IShowDetailsPageProps> = ({}) => {
                   onClick={() => setShowModal(true)}
                 >
                   <FaTrash className="text-2xl" />
-                  Supprimer
+                  Supprimer la série
                 </button>
               </div>
             </section>
@@ -184,13 +211,36 @@ const ShowDetailsPage: FC<IShowDetailsPageProps> = ({}) => {
               >
                 Editer la série TV
               </button>
+              <button
+                className={`text-sm font-semibold ${
+                  tabsContent.manageSeasons ? "" : "text-tw-text-dark/50"
+                }`}
+                onClick={() => changeTab("manageSeasons")}
+              >
+                Gérer les saisons
+              </button>
+              <button
+                className={`text-sm font-semibold ${
+                  tabsContent.manageEpisodes ? "" : "text-tw-text-dark/50"
+                }`}
+                onClick={() => changeTab("manageEpisodes")}
+              >
+                Gérer les episodes
+              </button>
             </section>
           </section>
           <section className="mt-6">
-            {tabsContent.details ? (
-              <TabsDetailsComponent data={show as ShowOneModel} />
-            ) : (
+            {tabsContent.details && (
+              <ShowTabsDetailsComponent data={show as ShowOneModel} />
+            )}
+            {tabsContent.edit && (
               <MediaTabsEditComponent media={show as ShowOneModel} />
+            )}
+            {tabsContent.manageSeasons && (
+              <ManageSeasonsComponent show={show as ShowOneModel} />
+            )}
+            {tabsContent.manageEpisodes && (
+              <ManageEpisodesComponent show={show as ShowOneModel} />
             )}
           </section>
         </>

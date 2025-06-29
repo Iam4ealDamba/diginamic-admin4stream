@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 
 import { FaAddressCard, FaFilm, FaHome, FaTv, FaUsers } from "react-icons/fa";
 import Link from "next/link";
+import { FaTags } from "react-icons/fa6";
 
 // ||||||||||||||||||||||||||||| WrapperSidebar Component ||||||||||||||||||||||||||||||||||||
 
@@ -34,6 +35,12 @@ const WrapperSidebar: FC<IWrapperSidebarProps> = ({}) => {
       name: "Series TV",
       icon: FaTv,
       route: "/shows",
+      isActive: false,
+    },
+    {
+      name: "Genres",
+      icon: FaTags,
+      route: "/genres",
       isActive: false,
     },
     {

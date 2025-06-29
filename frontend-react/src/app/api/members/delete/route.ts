@@ -8,7 +8,7 @@ export const DELETE = async (req: NextRequest) => {
   try {
     const id = req.nextUrl.searchParams.get("id");
     const route = apiRoutes.members.base + "/" + id;
-    const data = await customAxios.delete(route);
+    const data = (await customAxios.delete(route)).data;
     return NextResponse.json(data);
   } catch (e) {
     return NextResponse.error();

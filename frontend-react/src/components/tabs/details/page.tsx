@@ -18,7 +18,7 @@ const TabsDetailsComponent: FC<ITabsDetailsComponentProps> = ({ data }) => {
   return (
     <section
       aria-label="content"
-      className="flex items-center gap-x-6 bg-white py-4 px-6 rounded-lg"
+      className="flex items-start gap-x-6 bg-white py-4 px-6 rounded-lg"
     >
       <div aria-label="content-left" className="flex flex-col gap-y-6">
         <div aria-label="poster">

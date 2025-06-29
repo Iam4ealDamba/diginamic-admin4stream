@@ -1,11 +1,15 @@
 package fr.iamdamba.admin4stream.services;
 
+import com.meilisearch.sdk.model.SearchResult;
 import fr.iamdamba.admin4stream.dtos.genres.GenreCreateDTO;
 import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
+import fr.iamdamba.admin4stream.dtos.genres.GenreSearchDto;
 import fr.iamdamba.admin4stream.dtos.genres.GenreUpdateDTO;
 import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.repositories.GenreRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,16 +21,24 @@ import java.util.Optional;
 public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDTO, GenreUpdateDTO, Long> {
     @Autowired
     GenreRepository genreRepository;
+    @Autowired
+    MeiliSearchService meiliSearchService;
 
-    public List<GenreOneDTO> search(String name) {
-        List<GenreEntity> genres = new ArrayList<>();
+    protected final Log logger = LogFactory.getLog(this.getClass());
 
-        if (name == null) {
-            genres = genreRepository.findAll();
-            return genres.stream().map(GenreOneDTO::build).toList();
+    public List<GenreOneDTO> search(GenreSearchDto search) {
+        SearchResult searchResult = null;
+        try {
+            searchResult = meiliSearchService.searchDocument("genres", search.getQuery(), "", search.getLimit(), search.getOffset());
+        } catch (Exception e) {
+            logger.error("Error while searching in MeiliSearch: " + e.getMessage());
+            return new ArrayList<>();
         }
-        genres = genreRepository.findAll().stream().filter(g -> g.getName().toLowerCase().contains(name.toLowerCase())).toList();
-        return genres.stream().map(GenreOneDTO::build).toList();
+        if (searchResult == null) {
+            return new ArrayList<>();
+        }
+
+        return searchResult.getHits().stream().map(GenreOneDTO::build).toList();
     }
 
     /**
@@ -42,7 +54,16 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
         } else {
             GenreEntity genreEntity = new GenreEntity();
             genreEntity.setName(newEntity.getName());
-            genreRepository.save(genreEntity);
+
+            GenreEntity saved = genreRepository.save(genreEntity);
+            GenreOneDTO dto = GenreOneDTO.build(saved);
+
+            try {
+                meiliSearchService.addDocument("genres", dto.toString());
+            } catch (Exception e) {
+                logger.error("Error while searching in MeiliSearch: " + e.getMessage());
+            }
+
             return GenreOneDTO.build(genreEntity);
         }
     }

@@ -33,7 +33,7 @@ public class SeasonEntity {
     @JoinColumn(name = "show_id")
     private ShowEntity showEntity;
 
-    @OneToMany(mappedBy = "seasonEntity")
+    @OneToMany(mappedBy = "seasonEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EpisodeEntity> episodesList;
 
     // ----------------------

@@ -3,7 +3,7 @@
 import RegularModalComponent from "@/components/modals/regular-modal/page";
 import TableDefaultComponent from "@/components/tables/default/page";
 import { MeiliResponseShowsModel } from "@/models/meili/meili.model";
-import { ShowOneModel } from "@/models/show/show.model";
+import { ShowOneModel } from "@/models/entities/show/show.model";
 import ResponseModel from "@/models/response/response.model";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";

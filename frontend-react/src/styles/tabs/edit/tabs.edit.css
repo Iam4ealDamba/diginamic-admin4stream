@@ -12,11 +12,17 @@
   border-radius: 8px;
   background-color: white;
 }
+.form-group input:focus {
+  outline: none;
+}
 .form-group textarea {
   padding: 0.5rem 1rem;
   border: 2px solid #ccc;
   border-radius: 8px;
   background-color: white;
+}
+.form-group textarea:focus {
+  outline: none;
 }
 .form-group .custom-select {
   position: relative;

@@ -62,7 +62,7 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
     if (selectedSubscribers.length > 0) {
       for (let item in selectedSubscribers) {
         await axios
-          .delete(`/api/subscriber/delete?id=${selectedSubscribers[item]}`)
+          .delete(`/api/subscribers/delete?id=${selectedSubscribers[item]}`)
           .then((res) => res.data);
       }
       setSelectedSubscribers([]);
@@ -127,7 +127,7 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
               <FaTrash className="text-2xl" />
               Tout supprimer
             </button>
-            <Link className="btn text-tw-text-light" href="/subscriber/add">
+            <Link className="btn text-tw-text-light" href="/subscribers/add">
               <HiOutlinePlusCircle className="text-2xl" />
               Ajouter un abonné
             </Link>
@@ -180,7 +180,7 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
                   <td>{subscriber.id}</td>
                   <td>
                     <Link
-                      href={`/subscriber/${subscriber.id}`}
+                      href={`/subscribers/${subscriber.id}`}
                       className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
                       title={subscriber.username}
                     >

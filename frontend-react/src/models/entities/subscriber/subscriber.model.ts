@@ -25,3 +25,25 @@ export class SubscriberOneModel {
     this.lastName = lastName;
   }
 }
+
+export class SubscriberCreateModel {
+  public username: string;
+  public email: string;
+  public password: string;
+  public firstName: string;
+  public lastName: string;
+
+  constructor(
+    username: string,
+    firstName: string,
+    lastName: string,
+    email: string,
+    password: string
+  ) {
+    this.username = username;
+    this.email = email;
+    this.password = password;
+    this.firstName = firstName;
+    this.lastName = lastName;
+  }
+}

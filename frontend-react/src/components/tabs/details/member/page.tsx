@@ -2,7 +2,7 @@
 
 import RatingComponent from "@/components/rating/page";
 import { MediaOneModel } from "@/models/media/media.model";
-import { MemberOneModel } from "@/models/member/member.model";
+import { MemberOneModel } from "@/models/entities/member/member.model";
 
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
@@ -21,7 +21,7 @@ const MemberTabsDetailsComponent: FC<IMemberTabsDetailsComponentProps> = ({
   return (
     <section
       aria-label="content"
-      className="flex items-center gap-x-6 bg-white py-4 px-6 rounded-lg"
+      className="flex items-start gap-x-6 bg-white py-4 px-6 rounded-lg"
     >
       <div aria-label="content-right" className="space-y-3">
         <div aria-label="username" className="content-right-grid">

@@ -1,11 +1,15 @@
 "use client";
 
-import { MemberOneModel } from "@/models/member/member.model";
+import { executeToast } from "@/components/toast/toast.component";
+import {
+  MemberOneModel,
+  MemberUpdateModel,
+} from "@/models/entities/member/member.model";
 import { MovieOneModel } from "@/models/movie/movie.model";
 import axios from "axios";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
-import { FC, use, useEffect, useRef, useState } from "react";
+import { FC, useEffect } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { FaCheckCircle } from "react-icons/fa";
 
@@ -58,6 +62,7 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
     setValueMember("firstname", member.firstName);
     setValueMember("lastname", member.lastName);
     setValueMember("email", member.email);
+    setValueMember("role", member.role);
 
     // Set form values for password
     setValuePassword("oldPassword", "");
@@ -65,28 +70,25 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
     setValuePassword("confirmPassword", "");
   };
 
-  const onSubmit: SubmitHandler<MemberFormDataType> = async (data) => {
-    // if (member.id) {
-    //   const genresToUpdate = allGenresList.filter((genre) =>
-    //     genresFromMovie.includes(genre.name)
-    //   );
-    //   const response = await axios
-    //     .put(`/api/movies/update?id=${member.id}`, {
-    //       username: data.username,
-    //       firstname: data.firstname,
-    //       image: data.image,
-    //       year: data.year,
-    //       duration: data.duration,
-    //       rating: data.rating,
-    //       relatedGenres: genresToUpdate,
-    //     })
-    //     .then((res) => res.data);
-    //   if (response.code === 200) {
-    //     window.location.reload();
-    //   } else {
-    //     console.log(response.data.message);
-    //   }
-    // }
+  const onSubmitMember: SubmitHandler<MemberFormDataType> = async (data) => {
+    // Update member
+    const updatedMember = new MemberUpdateModel(
+      data.username,
+      data.firstname,
+      data.lastname,
+      data.email,
+      data.role
+    );
+
+    const res = await axios
+      .put(`/api/members/update?id=${member.id}`, updatedMember.get())
+      .then((res) => res.data);
+    if (res.code === 200) {
+      executeToast("Membre modifié", "success");
+      window.location.reload();
+    } else {
+      executeToast(res.data.message, "error");
+    }
   };
 
   // ||||||| Effects |||||||
@@ -101,11 +103,14 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
         <h4 className="font-semibold underline">Modifier un membre</h4>
         <form
           className="flex flex-col gap-y-4"
-          // onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmitMember(onSubmitMember)}
         >
           <div aria-label="username" className="form-group">
             <label htmlFor="username">Username</label>
-            <input type="text" {...registerMember("username")} />
+            <input
+              type="text"
+              {...registerMember("username", { required: true })}
+            />
           </div>
           <div aria-label="firstname" className="form-group">
             <label htmlFor="firstname">FirstName</label>
@@ -117,7 +122,20 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
           </div>
           <div aria-label="email" className="form-group">
             <label htmlFor="email">Email</label>
-            <input type="text" {...registerMember("email")} />
+            <input
+              type="email"
+              {...registerMember("email", { required: true })}
+            />
+          </div>
+          <div aria-label="role" className="form-group">
+            <label htmlFor="role">Role</label>
+            <select
+              className="py-2 px-4 border-2 rounded-lg border-black/20 bg-white"
+              {...registerMember("role", { required: true })}
+            >
+              <option value="ADMIN">Admin</option>
+              <option value="MEMBER">Membre</option>
+            </select>
           </div>
           <div aria-label="edit-button" className="flex justify-end mt-8">
             <button

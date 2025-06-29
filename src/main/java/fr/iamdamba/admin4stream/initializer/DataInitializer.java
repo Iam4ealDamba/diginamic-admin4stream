@@ -57,6 +57,8 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     private final SubscriberService subscriberService;
     @Autowired
+    private final GenreService genreService;
+    @Autowired
     private MeiliSearchService meiliSearchService;
 
     @Override
@@ -69,7 +71,7 @@ public class DataInitializer implements CommandLineRunner {
 
         // Uncomment the following line to reset MeiliSearch
         if (movieRepository.count() == 0 && showRepository.count() == 0) {
-            List<String> indexes = List.of("movies", "shows", "members", "episodes", "seasons", "subscribers");
+            List<String> indexes = List.of("movies", "shows", "members", "episodes", "seasons", "subscribers", "genres");
             meiliSearchService.resetIndexes(indexes);
             for (String index : indexes) {
                 try {
@@ -85,6 +87,9 @@ public class DataInitializer implements CommandLineRunner {
                             break;
                         case "seasons":
                             meiliSearchService.createIndex(index, new String[]{"id", "title"}, new String[]{"title"});
+                            break;
+                        case "genres":
+                            meiliSearchService.createIndex(index, new String[]{"id", "name"}, new String[]{"name"});
                             break;
                         default:
                             meiliSearchService.createIndex(index, new String[]{"id", "title", "year", "rating"}, new String[]{"relatedGenres"});
