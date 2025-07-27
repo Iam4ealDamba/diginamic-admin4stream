@@ -13,6 +13,9 @@ import Link from "next/link";
 import { FC, useEffect, useRef, useState } from "react";
 import { FaAddressCard, FaFilm, FaTrash } from "react-icons/fa";
 import { HiOutlinePlusCircle } from "react-icons/hi";
+import TableLoaderComponent from "@/components/loader/table-loader/page";
+import { customAxiosClient } from "@/services/axios.service";
+import { getCookie } from "cookies-next";
 
 // ||||||||||||||||||||||||||||| SubscriberPage Component ||||||||||||||||||||||||||||||||||||
 
@@ -37,13 +40,19 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
 
   // ||||||| Functions |||||||
   const fetchSubscribers = async () => {
-    let results = await axios
-      .post("/api/subscribers/search", {
-        query: query,
-        roleToFilter: roleToFilter,
-        limit: limit,
-        offset: (currentPage - 1) * limit,
-      })
+    let results = await customAxiosClient
+      .post(
+        "/api/subscribers/search",
+        {
+          query: query,
+          roleToFilter: roleToFilter,
+          limit: limit,
+          offset: (currentPage - 1) * limit,
+        },
+        {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        }
+      )
       .then(
         (res) => res.data as ResponseModel<MeiliResponseSubscribersModel<any>>
       );
@@ -61,8 +70,10 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
   const deleteSubscribers = async () => {
     if (selectedSubscribers.length > 0) {
       for (let item in selectedSubscribers) {
-        await axios
-          .delete(`/api/subscribers/delete?id=${selectedSubscribers[item]}`)
+        await customAxiosClient
+          .delete(`/api/subscribers/delete?id=${selectedSubscribers[item]}`, {
+            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+          })
           .then((res) => res.data);
       }
       setSelectedSubscribers([]);
@@ -137,73 +148,79 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
           pageCount={pageCount}
           handlePageChange={handlePageChange}
         >
-          <table className="table table-sm">
-            <thead>
-              <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    id=""
-                    onClick={selectAll}
-                    ref={selectAllRef}
-                  />
-                </th>
-                <th>Id</th>
-                <th>Username</th>
-                <th>Prénom</th>
-                <th>Nom</th>
-                <th>Email</th>
-              </tr>
-            </thead>
-            <tbody>
-              {subscriber?.map((subscriber) => (
-                <tr key={subscriber.id}>
-                  <td>
+          {isFetching ? (
+            <TableLoaderComponent></TableLoaderComponent>
+          ) : (
+            <table className="table table-sm">
+              <thead>
+                <tr>
+                  <th>
                     <input
                       type="checkbox"
-                      value={subscriber.id}
-                      checked={selectedSubscribers.includes(subscriber.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedSubscribers((prev) => [
-                            ...prev,
-                            subscriber.id,
-                          ]);
-                        } else {
-                          setSelectedSubscribers((prev) =>
-                            prev.filter((id) => id !== subscriber.id)
-                          );
-                        }
-                      }}
+                      id=""
+                      onClick={selectAll}
+                      ref={selectAllRef}
                     />
-                  </td>
-                  <td>{subscriber.id}</td>
-                  <td>
-                    <Link
-                      href={`/subscribers/${subscriber.id}`}
-                      className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                      title={subscriber.username}
-                    >
-                      {subscriber.username}
-                    </Link>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">
-                      {subscriber.firstName}
-                    </p>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">
-                      {subscriber.lastName}
-                    </p>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">{subscriber.email}</p>
-                  </td>
+                  </th>
+                  <th>Id</th>
+                  <th>Username</th>
+                  <th>Prénom</th>
+                  <th>Nom</th>
+                  <th>Email</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {subscriber?.map((subscriber) => (
+                  <tr key={subscriber.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        value={subscriber.id}
+                        checked={selectedSubscribers.includes(subscriber.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedSubscribers((prev) => [
+                              ...prev,
+                              subscriber.id,
+                            ]);
+                          } else {
+                            setSelectedSubscribers((prev) =>
+                              prev.filter((id) => id !== subscriber.id)
+                            );
+                          }
+                        }}
+                      />
+                    </td>
+                    <td>{subscriber.id}</td>
+                    <td>
+                      <Link
+                        href={`/subscribers/${subscriber.id}`}
+                        className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
+                        title={subscriber.username}
+                      >
+                        {subscriber.username}
+                      </Link>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">
+                        {subscriber.firstName}
+                      </p>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">
+                        {subscriber.lastName}
+                      </p>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">
+                        {subscriber.email}
+                      </p>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </TableDefaultComponent>
       </section>
       <RegularModalComponent showModal={showModal}>

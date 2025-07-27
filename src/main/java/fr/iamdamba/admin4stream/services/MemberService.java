@@ -1,10 +1,7 @@
 package fr.iamdamba.admin4stream.services;
 
 import com.meilisearch.sdk.model.SearchResult;
-import fr.iamdamba.admin4stream.dtos.members.MemberCreateDTO;
-import fr.iamdamba.admin4stream.dtos.members.MemberOneDTO;
-import fr.iamdamba.admin4stream.dtos.members.MemberSearchDto;
-import fr.iamdamba.admin4stream.dtos.members.MemberUpdateDTO;
+import fr.iamdamba.admin4stream.dtos.members.*;
 import fr.iamdamba.admin4stream.entities.MemberEntity;
 import fr.iamdamba.admin4stream.enums.RoleEnum;
 import fr.iamdamba.admin4stream.repositories.MemberRepository;

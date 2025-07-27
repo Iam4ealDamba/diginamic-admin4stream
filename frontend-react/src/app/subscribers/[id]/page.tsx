@@ -5,8 +5,10 @@ import SubscriberTabsDetailsComponent from "@/components/tabs/details/subscriber
 import SubscriberTabsEditComponent from "@/components/tabs/edit/subscriber/page";
 import { SubscriberOneModel } from "@/models/entities/subscriber/subscriber.model";
 import ResponseModel from "@/models/response/response.model";
+import { customAxiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -38,8 +40,10 @@ const SubscriberDetailsPage: FC<ISubscriberDetailsPageProps> = ({}) => {
   // ||||||| Functions |||||||
   const fetchSubscriber = async () => {
     if (params.id) {
-      let results = await axios
-        .get(`/api/subscribers/one/${params.id}`)
+      let results = await customAxiosClient
+        .get(`/api/subscribers/one/${params.id}`, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data as ResponseModel<SubscriberOneModel>);
       if (results.code === 200) {
         setSubscriber(results.data);
@@ -50,8 +54,10 @@ const SubscriberDetailsPage: FC<ISubscriberDetailsPageProps> = ({}) => {
   };
   const deleteSubscriber = async () => {
     if (params.id) {
-      let results = await axios
-        .delete(`/api/subscribers/delete?id=${params.id}`)
+      let results = await customAxiosClient
+        .delete(`/api/subscribers/delete?id=${params.id}`, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data);
       if (results.code === 200) {
         window.location.href = "/subscribers";

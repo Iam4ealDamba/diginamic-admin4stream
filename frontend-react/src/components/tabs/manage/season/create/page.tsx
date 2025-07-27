@@ -2,7 +2,9 @@
 
 import { executeToast } from "@/components/toast/toast.component";
 import { ShowOneModel } from "@/models/entities/show/show.model";
+import { customAxiosClient } from "@/services/axios.service";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
 import { FC } from "react";
@@ -33,8 +35,10 @@ const ManageSeasonCreatePage: FC<IManageSeasonCreatePageProps> = ({
   const onSubmitMember = async (data: IManageSeasonCreatePageFormValues) => {
     const newSeason = { ...data, show: show };
 
-    let response = await axios
-      .post(`/api/seasons/create`, newSeason)
+    let response = await customAxiosClient
+      .post(`/api/seasons/create`, newSeason, {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
       .then((response) => response.data);
 
     if (response.code === 200) {
@@ -64,13 +68,13 @@ const ManageSeasonCreatePage: FC<IManageSeasonCreatePageProps> = ({
         >
           <div aria-label="title" className="form-group">
             <label htmlFor="title">
-              Titre de la saison <b className="text-red-500">*</b>
+              Titre de la saison <b className="text-tw-error">*</b>
             </label>
             <input type="text" {...register("title", { required: true })} />
           </div>
           <div aria-label="number" className="form-group">
             <label htmlFor="number">
-              Numéro de la saison <b className="text-red-500">*</b>
+              Numéro de la saison <b className="text-tw-error">*</b>
             </label>
             <input
               type="text"

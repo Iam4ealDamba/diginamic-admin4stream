@@ -1,7 +1,10 @@
 "use client";
 
+import { executeToast } from "@/components/toast/toast.component";
+import { customAxiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 import Link from "next/link";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
@@ -67,7 +70,11 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
    * Fetch genres from DB
    */
   const fetchGenres = async () => {
-    const response = await axios.get("/api/genres/all").then((res) => res.data);
+    const response = await customAxiosClient
+      .get("/api/genres/all", {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
+      .then((res) => res.data);
     if (response.code === 200) {
       setAllGenresList(response.data);
       setIsLoading(false);
@@ -107,21 +114,28 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
         : `https://placehold.co/600x400?text=${data.title
             .replaceAll(" ", "+")
             .replaceAll(":", "+")}`;
-    const response = await axios
-      .post(`/api/movies/create`, {
-        title: data.title,
-        description: data.description,
-        image: image,
-        year: data.year,
-        duration: data.duration,
-        rating: data.rating,
-        relatedGenres: genresToAdd,
-      })
+    const response = await customAxiosClient
+      .post(
+        `/api/movies/create`,
+        {
+          title: data.title,
+          description: data.description,
+          image: image,
+          year: data.year,
+          duration: data.duration,
+          rating: data.rating,
+          relatedGenres: genresToAdd,
+        },
+        {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        }
+      )
       .then((res) => res.data);
     if (response.code === 200) {
-      window.location.reload();
+      executeToast("Film ajouté", "success");
+      window.location.href = "/movies";
     } else {
-      console.log(response.data.message);
+      executeToast(response.data.message, "error");
     }
   };
 
@@ -183,7 +197,7 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
                 onSubmit={handleSubmit(onSubmit)}
               >
                 <div aria-label="title" className="form-group">
-                  <label htmlFor="title">Title</label>
+                  <label htmlFor="title">Titre du film</label>
                   <input type="text" {...register("title")} />
                 </div>
                 <div aria-label="description" className="form-group">
@@ -243,7 +257,7 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
                   </section>
                 </div>
                 <div aria-label="year" className="form-group">
-                  <label htmlFor="year">Year</label>
+                  <label htmlFor="year">Année de sortie</label>
                   <input
                     type="number"
                     {...register("year")}
@@ -252,11 +266,11 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
                   />
                 </div>
                 <div aria-label="duration" className="form-group">
-                  <label htmlFor="duration">Duration</label>
+                  <label htmlFor="duration">Durée en minutes</label>
                   <input type="number" {...register("duration")} min="0" />
                 </div>
                 <div aria-label="rating" className="form-group">
-                  <label htmlFor="rating">Rating</label>
+                  <label htmlFor="rating">Note du film</label>
                   <input
                     type="number"
                     {...register("rating")}

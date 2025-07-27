@@ -14,6 +14,9 @@ import { FC, useEffect, useRef, useState } from "react";
 import { FaAddressCard, FaFilm, FaTrash, FaTv } from "react-icons/fa";
 import { HiOutlinePlusCircle } from "react-icons/hi";
 import RatingComponent from "@/components/rating/page";
+import TableLoaderComponent from "@/components/loader/table-loader/page";
+import { customAxiosClient } from "@/services/axios.service";
+import { getCookie } from "cookies-next";
 
 // ||||||||||||||||||||||||||||| ShowsPage Component ||||||||||||||||||||||||||||||||||||
 
@@ -38,13 +41,19 @@ const ShowsPage: FC<IShowsPageProps> = ({}) => {
 
   // ||||||| Functions |||||||
   const fetchShows = async () => {
-    let results = await axios
-      .post("/api/shows/search", {
-        query: query,
-        roleToFilter: roleToFilter,
-        limit: limit,
-        offset: (currentPage - 1) * limit,
-      })
+    let results = await customAxiosClient
+      .post(
+        "/api/shows/search",
+        {
+          query: query,
+          roleToFilter: roleToFilter,
+          limit: limit,
+          offset: (currentPage - 1) * limit,
+        },
+        {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        }
+      )
       .then((res) => res.data as ResponseModel<MeiliResponseShowsModel<any>>);
 
     if (results.code === 200) {
@@ -60,8 +69,10 @@ const ShowsPage: FC<IShowsPageProps> = ({}) => {
   const deleteShows = async () => {
     if (selectedShows.length > 0) {
       for (let item in selectedShows) {
-        await axios
-          .delete(`/api/shows/delete?id=${selectedShows[item]}`)
+        await customAxiosClient
+          .delete(`/api/shows/delete?id=${selectedShows[item]}`, {
+            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+          })
           .then((res) => res.data);
       }
       setSelectedShows([]);
@@ -134,74 +145,78 @@ const ShowsPage: FC<IShowsPageProps> = ({}) => {
           pageCount={pageCount}
           handlePageChange={handlePageChange}
         >
-          <table className="table table-sm">
-            <thead>
-              <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    id=""
-                    onClick={selectAll}
-                    ref={selectAllRef}
-                  />
-                </th>
-                <th>Id</th>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Année Sortie</th>
-                <th>Durée en minutes</th>
-                <th>Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shows?.map((shows) => (
-                <tr key={shows.id}>
-                  <td>
+          {isFetching ? (
+            <TableLoaderComponent></TableLoaderComponent>
+          ) : (
+            <table className="table table-sm">
+              <thead>
+                <tr>
+                  <th>
                     <input
                       type="checkbox"
-                      value={shows.id}
-                      checked={selectedShows.includes(shows.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedShows((prev) => [...prev, shows.id]);
-                        } else {
-                          setSelectedShows((prev) =>
-                            prev.filter((id) => id !== shows.id)
-                          );
-                        }
-                      }}
+                      id=""
+                      onClick={selectAll}
+                      ref={selectAllRef}
                     />
-                  </td>
-                  <td>{shows.id}</td>
-                  <td>
-                    <Link
-                      href={`/shows/${shows.id}`}
-                      className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                      title={shows.title}
-                    >
-                      {shows.title}
-                    </Link>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">
-                      {shows.description}
-                    </p>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">{shows.year}</p>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">
-                      {shows.duration + " minutes"}
-                    </p>
-                  </td>
-                  <td>
-                    <RatingComponent rating={Number(shows.rating)} />
-                  </td>
+                  </th>
+                  <th>Id</th>
+                  <th>Title</th>
+                  <th>Description</th>
+                  <th>Année Sortie</th>
+                  <th>Durée en minutes</th>
+                  <th>Notes</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {shows?.map((shows) => (
+                  <tr key={shows.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        value={shows.id}
+                        checked={selectedShows.includes(shows.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedShows((prev) => [...prev, shows.id]);
+                          } else {
+                            setSelectedShows((prev) =>
+                              prev.filter((id) => id !== shows.id)
+                            );
+                          }
+                        }}
+                      />
+                    </td>
+                    <td>{shows.id}</td>
+                    <td>
+                      <Link
+                        href={`/shows/${shows.id}`}
+                        className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
+                        title={shows.title}
+                      >
+                        {shows.title}
+                      </Link>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">
+                        {shows.description}
+                      </p>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">{shows.year}</p>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">
+                        {shows.duration + " minutes"}
+                      </p>
+                    </td>
+                    <td>
+                      <RatingComponent rating={Number(shows.rating)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </TableDefaultComponent>
       </section>
       <RegularModalComponent showModal={showModal}>

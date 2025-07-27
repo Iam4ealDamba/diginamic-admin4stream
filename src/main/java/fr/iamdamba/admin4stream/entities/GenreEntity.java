@@ -29,10 +29,10 @@ public class GenreEntity {
     // Relations
     // ----------------------
 
-    @ManyToMany(mappedBy = "relatedGenreEntities")
+    @ManyToMany(mappedBy = "relatedGenreEntities", cascade = CascadeType.ALL)
     private List<MovieEntity> movieEntities;
 
-    @ManyToMany(mappedBy = "relatedGenreEntities")
+    @ManyToMany(mappedBy = "relatedGenreEntities", cascade = CascadeType.ALL)
     private List<ShowEntity> tvShowEntities;
 
     // ----------------------

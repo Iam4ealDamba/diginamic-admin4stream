@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
-import { ToastContainer } from "react-toastify";
 import "./globals.css";
+import type { Metadata } from "next";
+
+import { ToastContainer } from "react-toastify";
+
+import ClientProviderWrapper from "@/wrapper/client-provider-wrapper";
 
 export const metadata: Metadata = {
   title: "Admin4Stream",
@@ -15,16 +18,17 @@ export default function RootLayout({
   return (
     <html lang="fr" data-theme="mytheme">
       <body>
-        {children}
-        <ToastContainer
-          position="top-right"
-          autoClose={3000}
-          hideProgressBar
-          newestOnTop
-          closeOnClick
-          theme="light"
-          
-        />
+        <ClientProviderWrapper>
+          {children}
+          <ToastContainer
+            position="top-right"
+            autoClose={3000}
+            hideProgressBar
+            newestOnTop
+            closeOnClick
+            theme="light"
+          />
+        </ClientProviderWrapper>
       </body>
     </html>
   );

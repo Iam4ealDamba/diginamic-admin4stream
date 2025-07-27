@@ -11,13 +11,15 @@ import { MovieOneModel } from "@/models/movie/movie.model";
 import Link from "next/link";
 import { HiOutlinePlusCircle } from "react-icons/hi";
 import ReactPaginate from "react-paginate";
-import { customAxios } from "@/services/axios.service";
+import { customAxios, customAxiosClient } from "@/services/axios.service";
 import ResponseModel from "@/models/response/response.model";
 import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
 import RegularModalComponent from "@/components/modals/regular-modal/page";
 import axios from "axios";
 import TableDefaultComponent from "@/components/tables/default/page";
 import RatingComponent from "@/components/rating/page";
+import TableLoaderComponent from "@/components/loader/table-loader/page";
+import { getCookie } from "cookies-next";
 
 // ||||||||||||||||||||||||||||| MoviesPage Component ||||||||||||||||||||||||||||||||||||
 
@@ -42,13 +44,19 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
 
   // ||||||| Functions |||||||
   const fetchMovies = async () => {
-    let results = await customAxios
-      .post("/movies/search", {
-        query: query,
-        genreToFilter: genreToFilter,
-        limit: limit,
-        offset: (currentPage - 1) * limit,
-      })
+    let results = await customAxiosClient
+      .post(
+        "/api/movies/search",
+        {
+          query: query,
+          genreToFilter: genreToFilter,
+          limit: limit,
+          offset: (currentPage - 1) * limit,
+        },
+        {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        }
+      )
       .then((res) => res.data as ResponseModel<MeiliResponseMovieModel<any>>);
 
     if (results.code === 200) {
@@ -64,8 +72,10 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
   const deleteMovies = async () => {
     if (selectedMovies.length > 0) {
       for (let item in selectedMovies) {
-        await axios
-          .delete(`/api/movies/delete?id=${selectedMovies[item]}`)
+        await customAxiosClient
+          .delete(`/api/movies/delete?id=${selectedMovies[item]}`, {
+            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+          })
           .then((res) => res.data);
       }
       setSelectedMovies([]);
@@ -138,64 +148,68 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
           pageCount={pageCount}
           handlePageChange={handlePageChange}
         >
-          <table className="table table-sm">
-            <thead>
-              <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    id=""
-                    onClick={selectAll}
-                    ref={selectAllRef}
-                  />
-                </th>
-                <th>Id</th>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Rating</th>
-              </tr>
-            </thead>
-            <tbody>
-              {movies?.map((movie) => (
-                <tr key={movie.id}>
-                  <td>
+          {isFetching ? (
+            <TableLoaderComponent></TableLoaderComponent>
+          ) : (
+            <table className="table table-sm">
+              <thead>
+                <tr>
+                  <th>
                     <input
                       type="checkbox"
-                      value={movie.id}
-                      checked={selectedMovies.includes(movie.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedMovies((prev) => [...prev, movie.id]);
-                        } else {
-                          setSelectedMovies((prev) =>
-                            prev.filter((id) => id !== movie.id)
-                          );
-                        }
-                      }}
+                      id=""
+                      onClick={selectAll}
+                      ref={selectAllRef}
                     />
-                  </td>
-                  <td>{movie.id}</td>
-                  <td>
-                    <Link
-                      href={`/movies/${movie.id}`}
-                      className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                      title={movie.title}
-                    >
-                      {movie.title}
-                    </Link>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">
-                      {movie.description}
-                    </p>
-                  </td>
-                  <td>
-                    <RatingComponent rating={movie.rating} size="" />
-                  </td>
+                  </th>
+                  <th>Id</th>
+                  <th>Title</th>
+                  <th>Description</th>
+                  <th>Rating</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {movies?.map((movie) => (
+                  <tr key={movie.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        value={movie.id}
+                        checked={selectedMovies.includes(movie.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedMovies((prev) => [...prev, movie.id]);
+                          } else {
+                            setSelectedMovies((prev) =>
+                              prev.filter((id) => id !== movie.id)
+                            );
+                          }
+                        }}
+                      />
+                    </td>
+                    <td>{movie.id}</td>
+                    <td>
+                      <Link
+                        href={`/movies/${movie.id}`}
+                        className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
+                        title={movie.title}
+                      >
+                        {movie.title}
+                      </Link>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">
+                        {movie.description}
+                      </p>
+                    </td>
+                    <td>
+                      <RatingComponent rating={movie.rating} size="" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </TableDefaultComponent>
       </section>
       <RegularModalComponent showModal={showModal}>

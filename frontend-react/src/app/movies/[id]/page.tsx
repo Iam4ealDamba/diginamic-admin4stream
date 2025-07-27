@@ -5,8 +5,10 @@ import TabsDetailsComponent from "@/components/tabs/details/page";
 import MediaTabsEditComponent from "@/components/tabs/edit/page";
 import { MovieOneModel } from "@/models/movie/movie.model";
 import ResponseModel from "@/models/response/response.model";
+import { customAxiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -38,8 +40,10 @@ const MovieDetailsPage: FC<IMovieDetailsPageProps> = ({}) => {
   // ||||||| Functions |||||||
   const fetchMovie = async () => {
     if (params.id) {
-      let results = await axios
-        .get(`/api/movies/one/${params.id}`)
+      let results = await customAxiosClient
+        .get(`/api/movies/one/${params.id}`, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data as ResponseModel<MovieOneModel>);
       if (results.code === 200) {
         setMovie(results.data);
@@ -50,8 +54,10 @@ const MovieDetailsPage: FC<IMovieDetailsPageProps> = ({}) => {
   };
   const deleteMovie = async () => {
     if (params.id) {
-      let results = await axios
-        .delete(`/api/movies/delete?id=${params.id}`)
+      let results = await customAxiosClient
+        .delete(`/api/movies/delete?id=${params.id}`, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data);
       if (results.code === 200) {
         window.location.href = "/movies";

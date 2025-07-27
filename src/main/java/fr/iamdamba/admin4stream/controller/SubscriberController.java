@@ -1,10 +1,7 @@
 package fr.iamdamba.admin4stream.controller;
 
 import fr.iamdamba.admin4stream.controller.interfaces.ControllerInterface;
-import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberCreateDto;
-import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberOneDto;
-import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberSearchDto;
-import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberUpdateDto;
+import fr.iamdamba.admin4stream.dtos.subscribers.*;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.SubscriberService;
 import org.json.JSONObject;
@@ -68,6 +65,17 @@ public class SubscriberController implements ControllerInterface<SubscriberCreat
     @PutMapping("/{id}")
     public ResponseEntity update(@PathVariable Long id, @RequestBody SubscriberUpdateDto subscriberUpdateDto) {
         Optional<SubscriberOneDto> subscriber = Optional.ofNullable(subscriberService.update(id, subscriberUpdateDto));
+
+        if (subscriber.isPresent()) {
+            return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", subscriber.get()));
+        } else {
+            return ResponseEntity.status(400).body(new ResponseModel(400, "Subscriber not found", null));
+        }
+    }
+
+    @PutMapping("/update-password/{id}")
+    public ResponseEntity updatePassword(@PathVariable Long id, @RequestBody SubscriberPasswordUpdateDTO passwordDto) {
+        Optional<SubscriberOneDto> subscriber = Optional.ofNullable(subscriberService.updatePassword(id, passwordDto));
 
         if (subscriber.isPresent()) {
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", subscriber.get()));

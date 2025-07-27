@@ -13,6 +13,10 @@ import Link from "next/link";
 import { FC, useEffect, useRef, useState } from "react";
 import { FaFilm, FaTrash, FaUsers } from "react-icons/fa";
 import { HiOutlinePlusCircle } from "react-icons/hi";
+import TableLoaderComponent from "@/components/loader/table-loader/page";
+import { useAppSelector } from "@/store/store";
+import { customAxiosClient } from "@/services/axios.service";
+import { getCookie } from "cookies-next";
 
 // ||||||||||||||||||||||||||||| MembersPage Component ||||||||||||||||||||||||||||||||||||
 
@@ -21,6 +25,9 @@ interface IMembersPageProps {}
 const MembersPage: FC<IMembersPageProps> = ({}) => {
   // Variables
   const title = "Tout les membres";
+
+  // ||||||| Reducer |||||||
+  const currentSlice = useAppSelector((state) => state.current);
 
   // ||||||| States |||||||
   const [members, setMembers] = useState<MemberOneModel[]>();
@@ -32,18 +39,25 @@ const MembersPage: FC<IMembersPageProps> = ({}) => {
   const [pageCount, setPageCount] = useState<number>(0);
   const [isFetching, setIsFetching] = useState<boolean>(true);
   const [showModal, setShowModal] = useState<boolean>(false);
+  const [isCurrentUser, setIsCurrentUserSelectable] = useState<boolean>(false);
 
   const selectAllRef = useRef<HTMLInputElement>(null);
 
   // ||||||| Functions |||||||
   const fetchMembers = async () => {
-    let results = await axios
-      .post("/api/members/search", {
-        query: query,
-        roleToFilter: roleToFilter,
-        limit: limit,
-        offset: (currentPage - 1) * limit,
-      })
+    let results = await customAxiosClient
+      .post(
+        "/api/members/search",
+        {
+          query: query,
+          roleToFilter: roleToFilter,
+          limit: limit,
+          offset: (currentPage - 1) * limit,
+        },
+        {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        }
+      )
       .then((res) => res.data as ResponseModel<MeiliResponseMembersModel<any>>);
 
     if (results.code === 200) {
@@ -59,20 +73,59 @@ const MembersPage: FC<IMembersPageProps> = ({}) => {
   const deleteMembers = async () => {
     if (selectedMembers.length > 0) {
       for (let item in selectedMembers) {
-        await axios
-          .delete(`/api/members/delete?id=${selectedMembers[item]}`)
+        await customAxiosClient
+          .delete(`/api/members/delete?id=${selectedMembers[item]}`, {
+            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+          })
           .then((res) => res.data);
       }
       setSelectedMembers([]);
       location.reload();
     }
   };
-  const selectAll = () => {
-    if (selectedMembers.length === members?.length) {
+  const selectAll = (e: any) => {
+    if (e.target.checked) {
+      let memberList: number[] = [];
+
+      // reset selected members
       setSelectedMembers([]);
+
+      // add all members
+      members?.forEach((member) => {
+        if (currentSlice.user.id !== undefined) {
+          if (member.id !== currentSlice.user.id) {
+            memberList.push(member.id);
+          }
+        } else {
+          memberList.push(member.id);
+        }
+      });
+
+      // push all members to selected
+      setSelectedMembers(memberList);
     } else {
-      setSelectedMembers(members?.map((member) => member.id) || []);
+      setSelectedMembers([]);
     }
+
+    // if (currentSlice.user.id !== undefined) {
+    //   if (selectedMembers.length === (members?.length ?? 0) - 1) {
+    //     setSelectedMembers([]);
+    //   } else {
+    //     let memberList: number[] = [];
+    //     members?.forEach((member) => {
+    //       if (currentSlice.user.id !== undefined) {
+    //         if (member.id !== currentSlice.user.id) {
+    //           memberList.push(member.id);
+    //         }
+    //       } else {
+    //         memberList.push(member.id);
+    //       }
+    //     });
+
+    //     setSelectedMembers(memberList);
+    //   }
+    // } else {
+    // }
   };
   const handlePageChange = (event: { selected: number }) => {
     setCurrentPage(event.selected + 1);
@@ -84,10 +137,22 @@ const MembersPage: FC<IMembersPageProps> = ({}) => {
     }
   };
 
+  const handleIsMemberSelectable = (memberId: number) => {
+    if (currentSlice.user.id && currentSlice.user.id === memberId) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
   // ||||||| UseEffects |||||||
   useEffect(() => {
     fetchMembers();
   }, [isFetching]);
+
+  useEffect(() => {
+    console.log(selectedMembers);
+  }, [selectedMembers.length]);
 
   // Return
   return (
@@ -133,70 +198,79 @@ const MembersPage: FC<IMembersPageProps> = ({}) => {
           pageCount={pageCount}
           handlePageChange={handlePageChange}
         >
-          <table className="table table-sm">
-            <thead>
-              <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    id=""
-                    onClick={selectAll}
-                    ref={selectAllRef}
-                  />
-                </th>
-                <th>Id</th>
-                <th>Username</th>
-                <th>Prénom</th>
-                <th>Nom</th>
-                <th>Email</th>
-                <th>Rôle</th>
-              </tr>
-            </thead>
-            <tbody>
-              {members?.map((member) => (
-                <tr key={member.id}>
-                  <td>
+          {isFetching ? (
+            <TableLoaderComponent></TableLoaderComponent>
+          ) : (
+            <table className="table table-sm">
+              <thead>
+                <tr>
+                  <th>
                     <input
                       type="checkbox"
-                      value={member.id}
-                      checked={selectedMembers.includes(member.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedMembers((prev) => [...prev, member.id]);
-                        } else {
-                          setSelectedMembers((prev) =>
-                            prev.filter((id) => id !== member.id)
-                          );
-                        }
-                      }}
+                      id=""
+                      onClick={(e) => selectAll(e)}
+                      ref={selectAllRef}
                     />
-                  </td>
-                  <td>{member.id}</td>
-                  <td>
-                    <Link
-                      href={`/members/${member.id}`}
-                      className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                      title={member.username}
-                    >
-                      {member.username}
-                    </Link>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">{member.firstName}</p>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">{member.lastName}</p>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">{member.email}</p>
-                  </td>
-                  <td>
-                    <p className="max-w-[300px] truncate">{member.role}</p>
-                  </td>
+                  </th>
+                  <th>Id</th>
+                  <th>Username</th>
+                  <th>Prénom</th>
+                  <th>Nom</th>
+                  <th>Email</th>
+                  <th>Rôle</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {members?.map((member) => (
+                  <tr key={member.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        hidden={handleIsMemberSelectable(member.id)}
+                        value={member.id}
+                        checked={selectedMembers.includes(member.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedMembers((prev) => [...prev, member.id]);
+                          } else {
+                            setSelectedMembers((prev) =>
+                              prev.filter((id) => id !== member.id)
+                            );
+                          }
+                        }}
+                      />
+                    </td>
+                    <td>{member.id}</td>
+                    <td>
+                      <Link
+                        href={`/members/${member.id}`}
+                        className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
+                        title={member.username}
+                      >
+                        {member.username}
+                      </Link>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">
+                        {member.firstName}
+                      </p>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">
+                        {member.lastName}
+                      </p>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">{member.email}</p>
+                    </td>
+                    <td>
+                      <p className="max-w-[300px] truncate">{member.role}</p>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </TableDefaultComponent>
       </section>
       <RegularModalComponent showModal={showModal}>

@@ -1,9 +1,17 @@
 import ResponseModel from "@/models/response/response.model";
 import axios from "axios";
-import { getCookie } from "cookies-next";
+import { apiRoutes } from "@/models/routes/routes.model";
+
+export const customAxiosClient = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_ORIGIN_PATH,
+  headers: {
+    "Content-Type": "application/json",
+  },
+  withCredentials: true,
+});
 
 export const customAxios = axios.create({
-  baseURL: "http://localhost:8090/api",
+  baseURL: process.env.NEXT_PUBLIC_SERVER_PATH,
   headers: {
     "Content-Type": "application/json",
   },
@@ -11,11 +19,25 @@ export const customAxios = axios.create({
 });
 
 // Request Interceptor
-customAxios.interceptors.request.use((request) => {
-  const token = getCookie("admin4stream_token");
-  if (token) {
-    request.headers.Authorization = `Bearer ${token}`;
+customAxiosClient.interceptors.request.use(async (request) => {
+  const token = request.headers["Authorization"];
+
+  if (token && token !== "") {
+    await axios
+      .get(process.env.NEXT_PUBLIC_SERVER_PATH + apiRoutes.auth.refresh, {
+        headers: { Authorization: token },
+      })
+      .then((res) => {
+        if (res.data.code === 200) {
+          request.headers["Authorization"] = `${res.data.data.token}`;
+        } else request.headers["Authorization"] = "";
+      })
+      .catch((e) => {
+        console.error(e);
+        request.headers["Authorization"] = "";
+      });
   }
+
   return request;
 });
 
@@ -34,5 +56,10 @@ customAxios.interceptors.response.use(
       data: responseModel,
     };
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    if (axios.isCancel(error)) {
+      console.warn("Request was canceled:", error.message);
+    }
+    return Promise.reject(error);
+  }
 );

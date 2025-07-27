@@ -8,8 +8,10 @@ import ManageEpisodesComponent from "@/components/tabs/edit/show/manage-episode/
 import ManageSeasonsComponent from "@/components/tabs/edit/show/manage-seasons/page";
 import { ShowOneModel } from "@/models/entities/show/show.model";
 import ResponseModel from "@/models/response/response.model";
+import { customAxiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -45,8 +47,10 @@ const ShowDetailsPage: FC<IShowDetailsPageProps> = ({}) => {
   // ||||||| Functions |||||||
   const fetchShow = async () => {
     if (params.id) {
-      let results = await axios
-        .get(`/api/shows/one/${params.id}`)
+      let results = await customAxiosClient
+        .get(`/api/shows/one/${params.id}`, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data as ResponseModel<ShowOneModel>);
       if (results.code === 200) {
         setShow(results.data);
@@ -57,13 +61,15 @@ const ShowDetailsPage: FC<IShowDetailsPageProps> = ({}) => {
   };
   const deleteShow = async () => {
     if (params.id) {
-      let results = await axios
-        .delete(`/api/shows/delete?id=${params.id}`)
+      let results = await customAxiosClient
+        .delete(`/api/shows/delete?id=${params.id}`, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data);
       if (results.code === 200) {
         window.location.href = "/shows";
       } else {
-        console.log(results.data.message);
+        console.log(results.message);
       }
     }
   };

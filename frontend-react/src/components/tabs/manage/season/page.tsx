@@ -6,7 +6,9 @@ import {
   SeasonOneModel,
   ShowOneModel,
 } from "@/models/entities/show/show.model";
+import { customAxiosClient } from "@/services/axios.service";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
 import { FC, useEffect, useState } from "react";
@@ -45,8 +47,10 @@ const ManageSeasonEditPage: FC<IManageSeasonEditPageProps> = ({
   };
 
   const handleDeleteSeason = async () => {
-    let response = await axios
-      .delete(`/api/seasons/delete?id=${selectedSeason.id}`)
+    let response = await customAxiosClient
+      .delete(`/api/seasons/delete?id=${selectedSeason.id}`, {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
       .then((response) => response.data);
 
     if (response.code === 200) {
@@ -59,8 +63,10 @@ const ManageSeasonEditPage: FC<IManageSeasonEditPageProps> = ({
   };
 
   const onSubmitMember = async (data: IManageSeasonEditPageFormValues) => {
-    let response = await axios
-      .post(`/api/seasons/update?id=${selectedSeason.id}`, data)
+    let response = await customAxiosClient
+      .post(`/api/seasons/update?id=${selectedSeason.id}`, data, {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
       .then((response) => response.data);
 
     if (response.code === 200) {
@@ -96,13 +102,13 @@ const ManageSeasonEditPage: FC<IManageSeasonEditPageProps> = ({
           >
             <div aria-label="title" className="form-group">
               <label htmlFor="title">
-                Titre de la saison <b className="text-red-500">*</b>
+                Titre de la saison <b className="text-tw-error">*</b>
               </label>
               <input type="text" {...register("title", { required: true })} />
             </div>
             <div aria-label="number" className="form-group">
               <label htmlFor="number">
-                Numéro de la saison <b className="text-red-500">*</b>
+                Numéro de la saison <b className="text-tw-error">*</b>
               </label>
               <input type="text" {...register("number", { required: true })} />
             </div>

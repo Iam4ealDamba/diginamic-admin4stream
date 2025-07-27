@@ -2,6 +2,7 @@ package fr.iamdamba.admin4stream.initializer;
 
 import fr.iamdamba.admin4stream.dtos.auth.AuthRegisterDto;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
+import fr.iamdamba.admin4stream.dtos.genres.GenreCreateDTO;
 import fr.iamdamba.admin4stream.dtos.movies.MovieCreateDTO;
 import fr.iamdamba.admin4stream.dtos.seasons.SeasonCreateDto;
 import fr.iamdamba.admin4stream.dtos.seasons.SeasonOneDto;
@@ -90,6 +91,7 @@ public class DataInitializer implements CommandLineRunner {
                             break;
                         case "genres":
                             meiliSearchService.createIndex(index, new String[]{"id", "name"}, new String[]{"name"});
+                            break;
                         default:
                             meiliSearchService.createIndex(index, new String[]{"id", "title", "year", "rating"}, new String[]{"relatedGenres"});
                     }
@@ -105,7 +107,8 @@ public class DataInitializer implements CommandLineRunner {
         // -------------------------
         if (genreRepository.count() == 0) {
             List<GenreEntity> genres = MockDataFactory.genreList();
-            genreRepository.saveAll(genres);
+            List<GenreCreateDTO> genresToCreate = genres.stream().map(genre -> GenreCreateDTO.builder().name(genre.getName()).build()).toList();
+                    genreRepository.saveAll(genres);
         }
 
         List<GenreEntity> savedGenres = genreRepository.findAll();

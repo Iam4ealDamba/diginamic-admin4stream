@@ -6,7 +6,9 @@ import {
   EpisodeOneModel,
   SeasonOneModel,
 } from "@/models/entities/show/show.model";
+import { customAxiosClient } from "@/services/axios.service";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
 import { FC, useEffect, useState } from "react";
@@ -55,8 +57,10 @@ const ManageEpisodeEditPage: FC<IManageEpisodeEditPageProps> = ({
   };
 
   const handleDeleteEpisode = async () => {
-    const response = await axios
-      .delete(`/api/episodes/delete?id=${selectedEpisode.id}`)
+    const response = await customAxiosClient
+      .delete(`/api/episodes/delete?id=${selectedEpisode.id}`, {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
       .then((response) => response.data);
 
     if (response.code === 200) {
@@ -71,8 +75,10 @@ const ManageEpisodeEditPage: FC<IManageEpisodeEditPageProps> = ({
   const onSubmitEpisode = async (data: IManageEpisodeEditPageFormValues) => {
     const newEpisode = { ...data, season: season };
 
-    let response = await axios
-      .put(`/api/episodes/update?id=${selectedEpisode.id}`, newEpisode)
+    let response = await customAxiosClient
+      .put(`/api/episodes/update?id=${selectedEpisode.id}`, newEpisode, {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
       .then((response) => response.data);
 
     if (response.code === 200) {
@@ -103,7 +109,7 @@ const ManageEpisodeEditPage: FC<IManageEpisodeEditPageProps> = ({
           <form onSubmit={handleSubmit(onSubmitEpisode)} className="space-y-4">
             <div aria-label="title" className="form-group">
               <label htmlFor="title">
-                Titre de l&apos;épisode <b className="text-red-500">*</b>
+                Titre de l&apos;épisode <b className="text-tw-error">*</b>
               </label>
               <input type="text" {...register("title", { required: true })} />
             </div>

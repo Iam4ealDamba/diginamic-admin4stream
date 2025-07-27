@@ -39,58 +39,35 @@ public class SecureConfig {
 
     private static final String[] WHITELIST = {
             "/api/auth/login",
-            "/api/auth/register"
+            "/api/auth/register",
     };
 
     private static final String[] AUTH_MATCHERS = {
-            "/api/genres/**",
-            "/api/members/**",
-            "/api/movies/**",
-            "/api/shows/**",
-            "/api/subscribers/**",
-            "/api/seasons/**",
+            // ------ Auth ------
+            "/api/auth/me",
+            "/api/auth/refresh",
+            "/api/auth/update-profile/{id}",
+            "/api/auth/update-password/{id}",
+            // ------ Episode ------
             "/api/episodes/**",
-    };
-
-    private static final String[] MEMBER_MATCHERS = {
+            // ------ Genre ------
             "/api/genres/**",
+            // ------ Member ------
+            "/api/members",
+            "/api/members/search",
+            // ------ Movie ------
             "/api/movies/**",
-            "/api/shows/**",
-            "/api/subscribers/**",
+            // ------ Season ------
             "/api/seasons/**",
-            "/api/episodes/**",
+            // ------ Show ------
+            "/api/shows/**",
+            // ------ Subscriber ------
+            "/api/subscribers/**",
     };
 
     private static final String[] ADMIN_MATCHERS = {
-            "/api/genres/**",
-            "/api/members/**",
-            "/api/movies/**",
-            "/api/shows/**",
-            "/api/subscribers/**",
-            "/api/seasons/**",
-            "/api/episodes/**",
+            "/api/auth/update-password/{id}",
     };
-
-    private static final String[] SUB_MATCHERS_GET = {
-            "/api/movies",
-            "/api/movies/{id}",
-            "/api/shows",
-            "/api/shows/{id}",
-            "/api/genres",
-            "/api/genres/{id}",
-    };
-    private static final String[] SUB_MATCHERS_POST = {
-            "/api/movies/search",
-            "/api/shows/search",
-            "/api/members/search",
-            "/api/subscribers/search",
-            "/api/seasons/search",
-            "/api/episodes/search",
-    };
-
-    private static final String[] SUB_MATCHERS_PUT = {};
-
-    private static final String[] SUB_MATCHERS_DELETE = {};
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -100,22 +77,17 @@ public class SecureConfig {
                 .exceptionHandling((exception) -> exception.authenticationEntryPoint(jwtAuthEntrypoint))
                 .sessionManagement((session) -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // |||||| Allow route for all ||||||
                         .requestMatchers(WHITELIST).permitAll()
-                        .requestMatchers(AUTH_MATCHERS).permitAll()
-                        // |||||| Allow route for Admin ||||||
-                        .requestMatchers(ADMIN_MATCHERS).hasRole(ROLES.get("ADMIN"))
-                        // |||||| Allow route for member ||||||
-                        .requestMatchers(MEMBER_MATCHERS).hasRole(
-                                ROLES.get("MEMBER"))
-                        // |||||| Allow route for subscriber ||||||
-                        .requestMatchers(HttpMethod.GET, SUB_MATCHERS_GET).hasRole(
-                                ROLES.get("SUBSCRIBER"))
-                        .requestMatchers(HttpMethod.POST, SUB_MATCHERS_POST).hasRole(
-                                ROLES.get("SUBSCRIBER"))
-                        .requestMatchers(HttpMethod.PUT, SUB_MATCHERS_PUT).hasRole(
-                                ROLES.get("SUBSCRIBER"))
-                        .requestMatchers(HttpMethod.DELETE, SUB_MATCHERS_DELETE).hasRole(
-                                ROLES.get("SUBSCRIBER"))
+                        // |||||| Allow route for Admin and Member ||||||
+                        .requestMatchers(AUTH_MATCHERS).hasAnyRole(ROLES.get("ADMIN"), ROLES.get("MEMBER"))
+                        // |||||| Allow route for Admin only ||||||
+                        .requestMatchers(HttpMethod.GET, "/api/members/{id}").hasRole(ROLES.get("ADMIN"))
+                        .requestMatchers(HttpMethod.PUT, "/api/members/{id}").hasRole(ROLES.get("ADMIN"))
+                        .requestMatchers(HttpMethod.DELETE, "/api/members/{id}").hasRole(ROLES.get("ADMIN"))
+                        // |||||| Allow route for Member only ||||||
+                        .requestMatchers(HttpMethod.GET, "/api/members/{id}").hasRole(ROLES.get("MEMBER"))
+                        // |||||| Allow route for Auth ||||||
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter(), UsernamePasswordAuthenticationFilter.class)
                 .build();

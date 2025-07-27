@@ -1,6 +1,7 @@
 /* Tailwind */
 @import "tailwindcss";
-@import "./colors.css"; /* DaisyUI */
+@import "./theme.css"; /* DaisyUI */
+
 @plugin "daisyui";
 @plugin "daisyui/theme" {
   name: "mytheme";

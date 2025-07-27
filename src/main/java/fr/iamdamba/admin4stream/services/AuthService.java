@@ -4,6 +4,8 @@ import fr.iamdamba.admin4stream.config.jwt.JwtGenerator;
 import fr.iamdamba.admin4stream.dtos.auth.AuthLoginDto;
 import fr.iamdamba.admin4stream.dtos.auth.AuthRegisterDto;
 import fr.iamdamba.admin4stream.dtos.members.MemberOneDTO;
+import fr.iamdamba.admin4stream.dtos.members.MemberPasswordUpdateDTO;
+import fr.iamdamba.admin4stream.dtos.members.MemberUpdateDTO;
 import fr.iamdamba.admin4stream.entities.MemberEntity;
 import fr.iamdamba.admin4stream.enums.RoleEnum;
 import fr.iamdamba.admin4stream.repositories.MemberRepository;
@@ -84,6 +86,34 @@ public class AuthService {
         memberService.saveToMeiliSearch(memberOneDTO);
 
         return "Successfully register";
+    }
+
+    public MemberOneDTO updateProfile(Long id, MemberUpdateDTO memberOneDTO) {
+        if (memberRepository.findById(id).isEmpty()) {
+            return null;
+        } else {
+            MemberEntity memberEntity = memberRepository.findById(id).get();
+            memberEntity.setFirstName(memberOneDTO.getFirstName());
+            memberEntity.setLastName(memberOneDTO.getLastName());
+            memberEntity.setEmail(memberOneDTO.getEmail());
+            MemberEntity memberEntitySaved = memberRepository.save(memberEntity);
+            return MemberOneDTO.build(memberEntitySaved);
+        }
+    }
+
+    public MemberOneDTO updatePassword(Long id, MemberPasswordUpdateDTO passwordDTO) {
+        if (memberRepository.findById(id).isEmpty()) {
+            return null;
+        } else {
+            MemberEntity memberEntity = memberRepository.findById(id).get();
+            if (!passwordEncoder.matches(passwordDTO.getOldPassword(), memberEntity.getPassword())) {
+                return null;
+            }
+            memberEntity.setPassword(passwordEncoder.encode(passwordDTO.getPassword()));
+            MemberEntity memberEntitySaved = memberRepository.save(memberEntity);
+
+            return MemberOneDTO.build(memberEntitySaved);
+        }
     }
 
     /**

@@ -4,6 +4,7 @@ export const apiRoutes = {
     register: "/auth/register",
     me: "/auth/me",
     refresh: "/auth/refresh",
+    updatePassword: "/auth/update-password",
   },
   movies: {
     base: "/movies",

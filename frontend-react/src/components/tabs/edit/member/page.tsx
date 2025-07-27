@@ -6,12 +6,15 @@ import {
   MemberUpdateModel,
 } from "@/models/entities/member/member.model";
 import { MovieOneModel } from "@/models/movie/movie.model";
+import { customAxiosClient } from "@/services/axios.service";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
 import { FC, useEffect } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { FaCheckCircle } from "react-icons/fa";
+import validator from "validator";
 
 // ||||||||||||||||||||||||||||| TabsDetailsComponent Component ||||||||||||||||||||||||||||||||||||
 
@@ -80,14 +83,57 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
       data.role
     );
 
-    const res = await axios
-      .put(`/api/members/update?id=${member.id}`, updatedMember.get())
+    const res = await customAxiosClient
+      .put(`/api/members/update?id=${member.id}`, updatedMember.get(), {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
       .then((res) => res.data);
     if (res.code === 200) {
       executeToast("Membre modifié", "success");
       window.location.reload();
     } else {
       executeToast(res.data.message, "error");
+    }
+  };
+
+  const onSubmitPassword: SubmitHandler<PasswordFormDataType> = async (
+    formData
+  ) => {
+    if (formData.newPassword === formData.confirmPassword) {
+      const validatePassword = validator.isStrongPassword(
+        formData.newPassword,
+        {
+          minLength: 8,
+          minLowercase: 1,
+          minUppercase: 1,
+          minNumbers: 1,
+          minSymbols: 1,
+        }
+      );
+
+      if (!validatePassword) {
+        executeToast(
+          "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un symbole.",
+          "error"
+        );
+        return;
+      } else {
+        const query = {
+          oldPassword: formData.oldPassword,
+          password: formData.newPassword,
+        };
+        const res = await customAxiosClient
+          .put(`/api/auth/update-password?id=${member.id}`, query, {
+            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+          })
+          .then((res) => res.data);
+        if (res.code === 200) {
+          executeToast("Mot de passe modifié", "success");
+          window.location.reload();
+        } else {
+          executeToast(res.message, "error");
+        }
+      }
     }
   };
 
@@ -106,7 +152,9 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
           onSubmit={handleSubmitMember(onSubmitMember)}
         >
           <div aria-label="username" className="form-group">
-            <label htmlFor="username">Username</label>
+            <label htmlFor="username">
+              Username <b className="text-tw-error">*</b>
+            </label>
             <input
               type="text"
               {...registerMember("username", { required: true })}
@@ -121,14 +169,18 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
             <input type="text" {...registerMember("lastname")} />
           </div>
           <div aria-label="email" className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">
+              Email <b className="text-tw-error">*</b>
+            </label>
             <input
               type="email"
               {...registerMember("email", { required: true })}
             />
           </div>
           <div aria-label="role" className="form-group">
-            <label htmlFor="role">Role</label>
+            <label htmlFor="role">
+              Role <b className="text-tw-error">*</b>
+            </label>
             <select
               className="py-2 px-4 border-2 rounded-lg border-black/20 bg-white"
               {...registerMember("role", { required: true })}
@@ -151,18 +203,49 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
       <div className="divider" />
       <section className="flex flex-col gap-y-10">
         <h4 className="font-semibold underline">Modifier le mot de passe</h4>
-        <form action="" className="flex flex-col gap-y-4">
+        <form
+          action=""
+          className="flex flex-col gap-y-4"
+          onSubmit={handleSubmitPassword(onSubmitPassword)}
+        >
           <div aria-label="old-password" className="form-group">
-            <label htmlFor="old-password">Ancien mot de passe</label>
-            <input type="password" {...registerPassword("oldPassword")} />
+            <label htmlFor="old-password">
+              Ancien mot de passe <b className="text-tw-error">*</b>
+            </label>
+            <input
+              type="password"
+              {...registerPassword("oldPassword", {
+                required: true,
+                minLength: 8,
+                maxLength: 20,
+              })}
+            />
           </div>
           <div aria-label="new-password" className="form-group">
-            <label htmlFor="new-password">Nouveau mot de passe</label>
-            <input type="password" {...registerPassword("newPassword")} />
+            <label htmlFor="new-password">
+              Nouveau mot de passe <b className="text-tw-error">*</b>
+            </label>
+            <input
+              type="password"
+              {...registerPassword("newPassword", {
+                required: true,
+                minLength: 8,
+                maxLength: 20,
+              })}
+            />
           </div>
           <div aria-label="confirm-password" className="form-group">
-            <label htmlFor="confirm-password">Confirmer le mot de passe</label>
-            <input type="password" {...registerPassword("confirmPassword")} />
+            <label htmlFor="confirm-password">
+              Confirmer mot de passe <b className="text-tw-error">*</b>
+            </label>
+            <input
+              type="password"
+              {...registerPassword("confirmPassword", {
+                required: true,
+                minLength: 8,
+                maxLength: 20,
+              })}
+            />
           </div>
           <div aria-label="edit-button" className="flex justify-end mt-8">
             <button

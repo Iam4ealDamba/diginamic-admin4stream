@@ -2,6 +2,7 @@ package fr.iamdamba.admin4stream.initializer;
 
 import fr.iamdamba.admin4stream.dtos.auth.AuthRegisterDto;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
+import fr.iamdamba.admin4stream.dtos.genres.GenreCreateDTO;
 import fr.iamdamba.admin4stream.dtos.movies.MovieCreateDTO;
 import fr.iamdamba.admin4stream.dtos.seasons.SeasonCreateDto;
 import fr.iamdamba.admin4stream.dtos.seasons.SeasonOneDto;
@@ -106,7 +107,16 @@ public class DataInitializer implements CommandLineRunner {
         // -------------------------
         if (genreRepository.count() == 0) {
             List<GenreEntity> genres = MockDataFactory.genreList();
-            genreRepository.saveAll(genres);
+            List<GenreCreateDTO> genresToCreate = genres.stream().map(genre -> GenreCreateDTO.builder().name(genre.getName()).build()).toList();
+
+            for (GenreCreateDTO genreCreateDTO : genresToCreate) {
+                try {
+                    genreService.save(genreCreateDTO);
+                } catch (Exception e) {
+                    logger.error("Error creating genre: " + genreCreateDTO.getName());
+                    logger.error(e.getMessage());
+                }
+            }
         }
 
         List<GenreEntity> savedGenres = genreRepository.findAll();

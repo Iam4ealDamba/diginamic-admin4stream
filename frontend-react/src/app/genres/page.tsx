@@ -1,11 +1,15 @@
 "use client";
 
+import TableLoaderComponent from "@/components/loader/table-loader/page";
 import RegularModalComponent from "@/components/modals/regular-modal/page";
 import TableDefaultComponent from "@/components/tables/default/page";
+import { executeToast } from "@/components/toast/toast.component";
 import { GenreOneModel } from "@/models/entities/genre/genre.model";
 import ResponseModel from "@/models/response/response.model";
+import { customAxiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 import Link from "next/link";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
@@ -24,7 +28,7 @@ const GenresPage: FC<IGenresPageProps> = ({}) => {
 
   // |||||| Hooks |||||||
   const [genres, setGenres] = useState<GenreOneModel[]>([]);
-  const [selectedGenres, setSelectedGenres] = useState<GenreOneModel[]>([]);
+  const [selectedGenres, setSelectedGenres] = useState<number[]>([]);
   const [query, setQuery] = useState<string>("");
   const [limit, setLimit] = useState<number>(10);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -36,12 +40,18 @@ const GenresPage: FC<IGenresPageProps> = ({}) => {
 
   // ||||||| Functions ||||||
   const fetchGenres = async () => {
-    let results = await axios
-      .post("/api/genres/search", {
-        query: query,
-        limit: limit,
-        offset: (currentPage - 1) * limit,
-      })
+    let results = await customAxiosClient
+      .post(
+        "/api/genres/search",
+        {
+          query: query,
+          limit: limit,
+          offset: (currentPage - 1) * limit,
+        },
+        {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        }
+      )
       .then((res) => res.data);
 
     if (results.code === 200) {
@@ -54,12 +64,21 @@ const GenresPage: FC<IGenresPageProps> = ({}) => {
 
     setIsFetching(false);
   };
-  const deleteGenres = () => {
+  const deleteGenres = async () => {
+    console.log(selectedGenres);
     if (selectedGenres.length > 0) {
-      for (let item in selectedGenres) {
-        axios
-          .delete(`/api/genres/delete?id=${selectedGenres[item]}`)
+      for (let id in selectedGenres) {
+        let response = await customAxiosClient
+          .delete(`/api/genres/delete?id=${selectedGenres[id]}`, {
+            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+          })
           .then((res) => res.data);
+
+        if (response.code !== 200) {
+          executeToast("error", response.message);
+        } else {
+          executeToast("success", response.message);
+        }
       }
       setSelectedGenres([]);
       location.reload();
@@ -131,58 +150,58 @@ const GenresPage: FC<IGenresPageProps> = ({}) => {
           pageCount={pageCount}
           handlePageChange={handlePageChange}
         >
-          <table className="table table-sm">
-            <thead>
-              <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    id=""
-                    onClick={selectAll}
-                    ref={selectAllRef}
-                  />
-                </th>
-                <th>Id</th>
-                <th>Username</th>
-                <th>Prénom</th>
-                <th>Nom</th>
-                <th>Email</th>
-                <th>Rôle</th>
-              </tr>
-            </thead>
-            <tbody>
-              {genres?.map((genre) => (
-                <tr key={genre.id}>
-                  <td>
+          {isFetching ? (
+            <TableLoaderComponent></TableLoaderComponent>
+          ) : (
+            <table className="table table-sm">
+              <thead>
+                <tr>
+                  <th>
                     <input
                       type="checkbox"
-                      value={genre.id}
-                      checked={selectedGenres.includes(genre.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedGenres((prev) => [...prev, genre.id]);
-                        } else {
-                          setSelectedGenres((prev) =>
-                            prev.filter((id) => id !== genre.id)
-                          );
-                        }
-                      }}
+                      id=""
+                      onClick={selectAll}
+                      ref={selectAllRef}
                     />
-                  </td>
-                  <td>{genre.id}</td>
-                  <td>
-                    <Link
-                      href={`/genres/${genre.id}`}
-                      className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                      title={genre.name}
-                    >
-                      {genre.name}
-                    </Link>
-                  </td>
+                  </th>
+                  <th>Id</th>
+                  <th>Nom du genre</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {genres?.map((genre) => (
+                  <tr key={genre.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        value={genre.id}
+                        checked={selectedGenres.includes(genre.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedGenres((prev) => [...prev, genre.id]);
+                          } else {
+                            setSelectedGenres((prev) =>
+                              prev.filter((id) => id !== genre.id)
+                            );
+                          }
+                        }}
+                      />
+                    </td>
+                    <td>{genre.id}</td>
+                    <td>
+                      <Link
+                        href={`/genres/${genre.id}`}
+                        className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
+                        title={genre.name}
+                      >
+                        {genre.name}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </TableDefaultComponent>
       </section>
       <RegularModalComponent showModal={showModal}>

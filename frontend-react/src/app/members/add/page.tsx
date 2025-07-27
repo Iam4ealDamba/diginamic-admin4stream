@@ -12,6 +12,8 @@ import validator from "validator";
 import { MemberCreateModel } from "@/models/entities/member/member.model";
 import WrapperComponent from "@/wrapper/wrapper";
 import { executeToast } from "@/components/toast/toast.component";
+import { customAxiosClient } from "@/services/axios.service";
+import { getCookie } from "cookies-next";
 
 // ||||||||||||||||||||||||||||| MemberAddPage Component ||||||||||||||||||||||||||||||||||||
 
@@ -72,18 +74,20 @@ const MemberAddPage: FC<IMemberAddPageProps> = ({}) => {
       data.firstname,
       data.lastname,
       data.email,
-      data.password,
-      data.role
+      data.role,
+      data.password
     );
-    let results = await axios
-      .post(`/api/auth/register`, newMember.get())
+    let results = await customAxiosClient
+      .post(`/api/auth/register`, newMember.get(), {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
       .then((res) => res.data);
     if (results.code === 200) {
       reset();
-      executeToast(results.data.message, "success");
+      executeToast(results.message, "success");
       window.location.href = "/members";
     } else {
-      executeToast(results.data.message, "error");
+      executeToast(results.message, "error");
     }
   };
 

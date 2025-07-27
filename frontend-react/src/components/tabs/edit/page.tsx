@@ -1,6 +1,8 @@
 "use client";
 
+import { customAxiosClient } from "@/services/axios.service";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
 import { FC, useEffect, useState } from "react";
@@ -65,7 +67,11 @@ const MediaTabsEditComponent: FC<ITabsEditComponentProps> = ({ media }) => {
    * Fetch genres from DB
    */
   const fetchGenres = async () => {
-    const response = await axios.get("/api/genres/all").then((res) => res.data);
+    const response = await customAxiosClient
+      .get("/api/genres/all", {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
+      .then((res) => res.data);
     if (response.code === 200) {
       setAllGenresList(response.data);
     } else {
@@ -99,16 +105,22 @@ const MediaTabsEditComponent: FC<ITabsEditComponentProps> = ({ media }) => {
       const genresToUpdate = allGenresList.filter((genre) =>
         genresFromMovie.includes(genre.name)
       );
-      const response = await axios
-        .put(`/api/medias/update?id=${media.id}`, {
-          title: data.title,
-          description: data.description,
-          image: data.image,
-          year: data.year,
-          duration: data.duration,
-          rating: data.rating,
-          relatedGenres: genresToUpdate,
-        })
+      const response = await customAxiosClient
+        .put(
+          `/api/medias/update?id=${media.id}`,
+          {
+            title: data.title,
+            description: data.description,
+            image: data.image,
+            year: data.year,
+            duration: data.duration,
+            rating: data.rating,
+            relatedGenres: genresToUpdate,
+          },
+          {
+            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+          }
+        )
         .then((res) => res.data);
       if (response.code === 200) {
         window.location.reload();

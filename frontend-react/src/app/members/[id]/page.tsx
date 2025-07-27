@@ -6,9 +6,13 @@ import TabsDetailsComponent from "@/components/tabs/details/page";
 import MemberTabsEditComponent from "@/components/tabs/edit/member/page";
 import MediaTabsEditComponent from "@/components/tabs/edit/page";
 import { MemberOneModel } from "@/models/entities/member/member.model";
+import { UserOneModel } from "@/models/entities/user/user.model";
 import ResponseModel from "@/models/response/response.model";
+import { customAxiosClient } from "@/services/axios.service";
+import { useAppDispatch, useAppSelector } from "@/store/store";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -24,9 +28,13 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
   // ||||||| Variables |||||||
   const title = "Détails du Membre";
 
-  // ||||||| States |||||||
+  // ||||||| Reducer |||||||
+  const currentSlice = useAppSelector((state) => state.current);
+
+  // ||||||| Hooks |||||||
   const params = useParams();
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hideDeleteButton, setHideDeleteButton] = useState<boolean>(true);
   const [showModal, setShowModal] = useState<boolean>(false);
   const [member, setMember] = useState<MemberOneModel>();
   const [tabsContent, setTabsContent] = useState<{
@@ -40,8 +48,10 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
   // ||||||| Functions |||||||
   const fetchMember = async () => {
     if (params.id) {
-      let results = await axios
-        .get(`/api/members/one/${params.id}`)
+      let results = await customAxiosClient
+        .get(`/api/members/one/${params.id}`, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data as ResponseModel<MemberOneModel>);
       if (results.code === 200) {
         setMember(results.data);
@@ -52,8 +62,10 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
   };
   const deleteMember = async () => {
     if (params.id) {
-      let results = await axios
-        .delete(`/api/members/delete?id=${params.id}`)
+      let results = await customAxiosClient
+        .delete(`/api/members/delete?id=${params.id}`, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data);
       if (results.code === 200) {
         window.location.href = "/members";
@@ -83,6 +95,14 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
   useEffect(() => {
     fetchMember();
   }, []);
+  useEffect(() => {
+    let memberId: number = parseInt(params.id as string);
+    if (currentSlice.user.id) {
+      if (currentSlice.user.id !== (memberId as number)) {
+        setHideDeleteButton(false);
+      }
+    }
+  }, [currentSlice.user.id]);
 
   // Return
   return (
@@ -125,6 +145,7 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
                 <button
                   className="btn text-tw-text-light bg-tw-error"
                   onClick={() => setShowModal(true)}
+                  hidden={hideDeleteButton == true}
                 >
                   <FaTrash className="text-2xl" />
                   Supprimer

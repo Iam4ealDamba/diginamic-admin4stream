@@ -47,3 +47,35 @@ export class SubscriberCreateModel {
     this.lastName = lastName;
   }
 }
+
+export class SubscriberUpdateModel {
+  public username: string;
+  public email: string;
+  public firstName: string;
+  public lastName: string;
+  public avatar?: string;
+
+  constructor(
+    username: string,
+    email: string,
+    firstName: string,
+    lastName: string,
+    avatar?: string
+  ) {
+    this.email = email;
+    this.firstName = firstName;
+    this.username = username;
+    this.lastName = lastName;
+    this.avatar = avatar || `https://placehold.co/100x100?text=${username}`;
+  }
+
+  get() {
+    return {
+      username: this.username,
+      email: this.email,
+      firstName: this.firstName,
+      lastName: this.lastName,
+      avatar: this.avatar,
+    };
+  }
+}

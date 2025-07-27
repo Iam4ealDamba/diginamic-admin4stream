@@ -5,8 +5,10 @@ import {
   SubscriberCreateModel,
   SubscriberOneModel,
 } from "@/models/entities/subscriber/subscriber.model";
+import { customAxiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 import Link from "next/link";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
@@ -47,8 +49,10 @@ const SubscriberAddPage: FC<ISubscriberAddPageProps> = ({}) => {
         data.email,
         data.password
       );
-      let response = await axios
-        .post(`/api/subscribers/create`, newSub)
+      let response = await customAxiosClient
+        .post(`/api/subscribers/create`, newSub, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
         .then((res) => res.data);
       if (response.code === 200) {
         executeToast(response.data.message, "success");

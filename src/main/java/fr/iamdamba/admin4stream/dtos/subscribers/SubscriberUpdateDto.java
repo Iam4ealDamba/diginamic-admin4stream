@@ -13,9 +13,7 @@ import org.json.JSONObject;
 public class SubscriberUpdateDto {
     private String username;
     private String email;
-    private String password;
     private String firstName;
     private String lastName;
     private String avatar;
-    private String role;
 }

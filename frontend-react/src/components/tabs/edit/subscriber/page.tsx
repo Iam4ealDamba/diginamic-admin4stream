@@ -1,9 +1,13 @@
 "use client";
 
 import { executeToast } from "@/components/toast/toast.component";
-import { SubscriberOneModel } from "@/models/entities/subscriber/subscriber.model";
-import { MovieOneModel } from "@/models/movie/movie.model";
+import {
+  SubscriberOneModel,
+  SubscriberUpdateModel,
+} from "@/models/entities/subscriber/subscriber.model";
+import { customAxiosClient } from "@/services/axios.service";
 import axios from "axios";
+import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
 import { FC, useEffect } from "react";
@@ -20,8 +24,8 @@ type SubscriberFormDataType = {
   username: string;
   firstname: string;
   lastname: string;
+  avatar: string;
   email: string;
-  role: string;
 };
 
 type PasswordFormDataType = {
@@ -38,7 +42,6 @@ const SubscriberTabsEditComponent: FC<ISubscriberTabsEditComponentProps> = ({
     register: registerSubscriber,
     setValue: setValueSubscriber,
     handleSubmit: handleSubmitSubscriber,
-    watch: watchSubscriber,
     formState: { errors },
   } = useForm<SubscriberFormDataType>();
   const {
@@ -58,8 +61,8 @@ const SubscriberTabsEditComponent: FC<ISubscriberTabsEditComponentProps> = ({
     setValueSubscriber("username", data.username);
     setValueSubscriber("firstname", data.firstName);
     setValueSubscriber("lastname", data.lastName);
+    setValueSubscriber("avatar", data.avatar);
     setValueSubscriber("email", data.email);
-    setValueSubscriber("role", data.role);
 
     // Set form values for password
     setValuePassword("oldPassword", "");
@@ -68,28 +71,49 @@ const SubscriberTabsEditComponent: FC<ISubscriberTabsEditComponentProps> = ({
   };
 
   const onSubmitSubscriber: SubmitHandler<SubscriberFormDataType> = async (
-    data
+    formData
   ) => {
-    // // Update subscriber
-    // const updatedSubscriber = new SubscriberUpdateModel(
-    //   data.username,
-    //   data.firstname,
-    //   data.lastname,
-    //   data.email,
-    //   data.role
-    // );
-    // const res = await axios
-    //   .put(
-    //     `/api/subscribers/update?id=${subscriber.id}`,
-    //     updatedSubscriber.get()
-    //   )
-    //   .then((res) => res.data);
-    // if (res.code === 200) {
-    //   executeToast("Membre modifié", "success");
-    //   window.location.reload();
-    // } else {
-    //   executeToast(res.data.message, "error");
-    // }
+    // Update subscriber
+    const updatedSubscriber = new SubscriberUpdateModel(
+      formData.username,
+      formData.email,
+      formData.firstname,
+      formData.lastname,
+      formData.avatar
+    );
+    const res = await customAxiosClient
+      .put(`/api/subscribers/update?id=${data.id}`, updatedSubscriber.get(), {
+        headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+      })
+      .then((res) => res.data);
+    if (res.code === 200) {
+      executeToast("Membre modifié", "success");
+      window.location.reload();
+    } else {
+      executeToast(res.data.message, "error");
+    }
+  };
+
+  const onSubmitPassword: SubmitHandler<PasswordFormDataType> = async (
+    formData
+  ) => {
+    if (formData.newPassword === formData.confirmPassword) {
+      const query = {
+        oldPassword: formData.oldPassword,
+        password: formData.newPassword,
+      };
+      const res = await customAxiosClient
+        .put(`/api/subscribers/update-password?id=${data.id}`, query, {
+          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
+        })
+        .then((res) => res.data);
+      if (res.code === 200) {
+        executeToast("Mot de passe modifié", "success");
+        window.location.reload();
+      } else {
+        executeToast(res.data.message, "error");
+      }
+    }
   };
 
   // ||||||| Effects |||||||
@@ -106,6 +130,10 @@ const SubscriberTabsEditComponent: FC<ISubscriberTabsEditComponentProps> = ({
           className="flex flex-col gap-y-4"
           onSubmit={handleSubmitSubscriber(onSubmitSubscriber)}
         >
+          <div aria-label="avatar" className="form-group">
+            <label htmlFor="avatar">Avatar</label>
+            <input type="text" {...registerSubscriber("avatar")} />
+          </div>
           <div aria-label="username" className="form-group">
             <label htmlFor="username">Username</label>
             <input
@@ -142,18 +170,49 @@ const SubscriberTabsEditComponent: FC<ISubscriberTabsEditComponentProps> = ({
       <div className="divider" />
       <section className="flex flex-col gap-y-10">
         <h4 className="font-semibold underline">Modifier le mot de passe</h4>
-        <form action="" className="flex flex-col gap-y-4">
+        <form
+          action=""
+          className="flex flex-col gap-y-4"
+          onSubmit={handleSubmitPassword(onSubmitPassword)}
+        >
           <div aria-label="old-password" className="form-group">
-            <label htmlFor="old-password">Ancien mot de passe</label>
-            <input type="password" {...registerPassword("oldPassword")} />
+            <label htmlFor="old-password">
+              Ancien mot de passe <b className="text-tw-error">*</b>
+            </label>
+            <input
+              type="password"
+              {...registerPassword("oldPassword", {
+                required: true,
+                minLength: 8,
+                maxLength: 20,
+              })}
+            />
           </div>
           <div aria-label="new-password" className="form-group">
-            <label htmlFor="new-password">Nouveau mot de passe</label>
-            <input type="password" {...registerPassword("newPassword")} />
+            <label htmlFor="new-password">
+              Nouveau mot de passe <b className="text-tw-error">*</b>
+            </label>
+            <input
+              type="password"
+              {...registerPassword("newPassword", {
+                required: true,
+                minLength: 8,
+                maxLength: 20,
+              })}
+            />
           </div>
           <div aria-label="confirm-password" className="form-group">
-            <label htmlFor="confirm-password">Confirmer le mot de passe</label>
-            <input type="password" {...registerPassword("confirmPassword")} />
+            <label htmlFor="confirm-password">
+              Confirmer mot de passe <b className="text-tw-error">*</b>
+            </label>
+            <input
+              type="password"
+              {...registerPassword("confirmPassword", {
+                required: true,
+                minLength: 8,
+                maxLength: 20,
+              })}
+            />
           </div>
           <div aria-label="edit-button" className="flex justify-end mt-8">
             <button
