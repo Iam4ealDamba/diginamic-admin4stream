@@ -111,8 +111,15 @@ public class JWTService {
      * @param jwtToken - the JWT token
      */
     public boolean isTokenExpirationValid(String jwtToken) {
-        Claims claims = getClaims(jwtToken);
-        return claims.getExpiration().after(Date.from(Instant.now()));
-    }
+        try {
+            // Verify if the token is valid
+            Jwts.parser().verifyWith(getSecretKey()).build().parseSignedClaims(jwtToken);
 
+            Claims claims = getClaims(jwtToken);
+            return claims.getExpiration().after(Date.from(Instant.now()));
+        } catch (Exception e) {
+            // If the token is not valid
+            return false;
+        }
+    }
 }

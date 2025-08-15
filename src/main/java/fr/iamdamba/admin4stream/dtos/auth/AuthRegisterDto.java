@@ -1,6 +1,7 @@
 package fr.iamdamba.admin4stream.dtos.auth;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -10,6 +11,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class AuthRegisterDto {
     private String username;
     private String password;

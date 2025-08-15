@@ -1,10 +1,12 @@
 package fr.iamdamba.admin4stream.dtos.members;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class MemberCreateDTO {

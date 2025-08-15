@@ -7,7 +7,11 @@ meta {
 post {
   url: {{url}}/movies/search
   body: json
-  auth: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc1NTAwNTE0NSwiZXhwIjoxNzU1MDA2OTQ1fQ.4Cn_ZCm80kmCWbHMX9YChjdWW3pTNktBXUBMR6gwMMmVNbvkvR-cqTUmCR9ed00ygRKR3s1gkLzAJT_SCa30jw
 }
 
 body:json {

@@ -9,6 +9,7 @@ import org.json.JSONObject;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class AuthLoginDto {
     /**
      * username of the user

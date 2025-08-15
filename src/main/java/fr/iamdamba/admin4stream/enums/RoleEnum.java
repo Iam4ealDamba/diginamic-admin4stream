@@ -1,9 +1,8 @@
 package fr.iamdamba.admin4stream.enums;
 
 public enum RoleEnum {
-    SUBSCRIBER("SUB"),
+    SUBSCRIBER("SUB"), 
     MEMBER("MEMBER"),
-    MANAGER("MANAGER"),
     ADMIN("ADMIN");
 
     private final String name;

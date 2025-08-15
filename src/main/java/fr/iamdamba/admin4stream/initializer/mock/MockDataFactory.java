@@ -20,7 +20,7 @@ import java.util.stream.IntStream;
 public class MockDataFactory {
 
     public static MemberEntity member(String username, RoleEnum role) {
-        return MemberEntity.builder().username(username).firstName("John").lastName("Doe").email(username + "@admin.com").password("securepassword").role(role).build();
+        return MemberEntity.builder().username(username).firstName("John").lastName("Doe").email(username + "@admin.com").password("w").role(role).build();
     }
 
     public static SubscriberEntity subscriber(String username) {

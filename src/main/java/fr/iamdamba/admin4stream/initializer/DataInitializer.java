@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-@Profile({"dev"})
+@Profile({"test"})
 @Component
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
@@ -213,7 +213,6 @@ public class DataInitializer implements CommandLineRunner {
         if (memberRepository.count() == 0) {
             List<MemberEntity> members = List.of(
                     MockDataFactory.member("admin", RoleEnum.ADMIN),
-                    MockDataFactory.member("manager", RoleEnum.MANAGER),
                     MockDataFactory.member("member", RoleEnum.MEMBER)
             );
 

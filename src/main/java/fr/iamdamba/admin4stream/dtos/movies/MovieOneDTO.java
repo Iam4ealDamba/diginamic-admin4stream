@@ -6,6 +6,7 @@ import fr.iamdamba.admin4stream.entities.MovieEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -39,7 +40,7 @@ public class MovieOneDTO {
         json.put("year", year);
         json.put("rating", rating);
         json.put("image", image);
-        json.put("relatedGenres", relatedGenres);
+        json.put("relatedGenres", new JSONArray(relatedGenres));
         return json.toString();
     }
 
