@@ -9,6 +9,7 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Arrays;
@@ -20,6 +21,9 @@ import java.util.Optional;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Transactional
 public class MemberServiceTest {
+    @MockBean
+    private MeiliSearchService meiliSearchService;
+
     @Autowired
     private MemberService memberService;
 
@@ -115,9 +119,9 @@ public class MemberServiceTest {
         memberService.delete(memberEntity2.getId());
 
         // Get the deleted members
-        MemberEntity deletedMember = memberRepository.findByUsername("testRoleMember").get();
+        Optional<MemberEntity> deletedMember = memberRepository.findByUsername("testRoleMember");
 
-        // Assert that the deleted member is null
-        Assertions.assertNull(deletedMember);
+        // Assert that the deleted members are null
+        Assertions.assertFalse(deletedMember.isPresent());
     }
 }
