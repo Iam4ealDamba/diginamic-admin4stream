@@ -17,7 +17,7 @@ services:
     image: getmeili/meilisearch:v1.7
     restart: always
     environment:
-      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_MASTER_KEY: ${MEILISEARCH_KEY}
     ports:
       - "7700:7700"
     networks:
@@ -28,13 +28,15 @@ services:
     restart: always
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      DB_HOST: ${POSTGRES_HOST}
-      DB_PORT: ${POSTGRES_PORT
-      DB_NAME: ${POSTGRES_DB}
-      DB_USER: ${POSTGRES_USER}
-      DB_PASS: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
       MEILISEARCH_HOST: ${MEILISEARCH_HOST}
-      MEILISEARCH_KEY: ${MEILI_MASTER_KEY}
+      MEILISEARCH_KEY: ${MEILISEARCH_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      SPRING_SECURITY_USER_PASSWORD: ${SPRING_SECURITY_USER_PASSWORD}
+    ports:
+      - ${PORT}:8080
     depends_on:
       - postgres
       - meilisearch
