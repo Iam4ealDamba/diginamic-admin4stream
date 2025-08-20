@@ -61,6 +61,7 @@ jobs:
           host: ${{ secrets.DO_HOST }}
           username: ${{ secrets.DO_USER }}
           key: ${{ secrets.DO_SSH_KEY }}
+          port: 22
           script: |
             cd /home/${{ secrets.DO_USER }}/admin4stream
             docker-compose pull
