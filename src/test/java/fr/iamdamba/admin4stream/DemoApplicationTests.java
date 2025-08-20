@@ -6,8 +6,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
-@ActiveProfiles("test")
-@Import(TestConfig.class)
 class DemoApplicationTests {
 
     @Test
