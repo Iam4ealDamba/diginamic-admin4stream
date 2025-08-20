@@ -151,7 +151,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             MovieOneDTO movieDTO = MovieOneDTO.build(updatedMovie);
 
             try {
-                meiliSearchService.updateDocument("movies",  movieDTO.toString());
+                meiliSearchService.updateDocument("movies", movieDTO.toString());
             } catch (Exception e) {
                 logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
             }
@@ -173,7 +173,9 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
         Optional<MovieEntity> movie = movieRepository.findById(id);
         if (movie.isPresent()) {
             MovieEntity movieEntity = movie.get();
-            movieEntity.getRelatedGenreEntities().clear();
+            if (movieEntity.getRelatedGenreEntities() != null) {
+                movieEntity.getRelatedGenreEntities().clear();
+            }
             movieRepository.saveAndFlush(movieEntity);
             movieRepository.delete(movieEntity);
             try {

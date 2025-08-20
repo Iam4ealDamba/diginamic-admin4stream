@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-@Profile({"test"})
+@Profile({"dev"})
 @Component
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {

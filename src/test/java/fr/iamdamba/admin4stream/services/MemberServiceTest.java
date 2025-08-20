@@ -6,19 +6,17 @@ import fr.iamdamba.admin4stream.dtos.members.MemberOneDTO;
 import fr.iamdamba.admin4stream.entities.MemberEntity;
 import fr.iamdamba.admin4stream.repositories.MemberRepository;
 import jakarta.transaction.Transactional;
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
-import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@ActiveProfiles("test")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Transactional
 public class MemberServiceTest {
@@ -36,12 +34,11 @@ public class MemberServiceTest {
 
     @BeforeEach
     void setUp() {
-        // Reset the repository
-        memberRepository.deleteAll();
-
         // Create mock member
-        AuthRegisterDto dto = AuthRegisterDto.builder().username("testRoleAdmin").password("securepassword").role("ADMIN").firstName("John").lastName("Doe").email("testroleadmin@test.test").build();
-        AuthRegisterDto dto2 = AuthRegisterDto.builder().username("testRoleMember").password("securepassword").role("MEMBER").firstName("John").lastName("Doe").email("testrolemember@test.test").build();
+        AuthRegisterDto dto = AuthRegisterDto.builder().username("testRoleAdmin").password("securepassword")
+                .role("ADMIN").firstName("John").lastName("Doe").email("testroleadmin@test.test").build();
+        AuthRegisterDto dto2 = AuthRegisterDto.builder().username("testRoleMember").password("securepassword")
+                .role("MEMBER").firstName("John").lastName("Doe").email("testrolemember@test.test").build();
 
         // Save the member and get the saved member
         authService.register(dto);
@@ -111,10 +108,16 @@ public class MemberServiceTest {
     @Test
     @Order(5)
     void shouldDeleteAllMembers() {
-        // Delete all members
-        memberRepository.deleteAll();
+        // get all members previously created
+        MemberEntity memberEntity2 = memberRepository.findByUsername("testRoleMember").get();
 
-        // Verify the number of members
-        Assertions.assertEquals(0, memberRepository.count());
+        // Delete all members
+        memberService.delete(memberEntity2.getId());
+
+        // Get the deleted members
+        MemberEntity deletedMember = memberRepository.findByUsername("testRoleMember").get();
+
+        // Assert that the deleted member is null
+        Assertions.assertNull(deletedMember);
     }
 }

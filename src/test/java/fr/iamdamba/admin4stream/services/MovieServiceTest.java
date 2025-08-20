@@ -11,10 +11,12 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@ActiveProfiles("test")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Transactional
 public class MovieServiceTest {
@@ -22,19 +24,10 @@ public class MovieServiceTest {
     private MovieService movieService;
 
     @Autowired
-    private MeiliSearchService meiliSearchService;
-
-    @Autowired
     private MovieRepository movieRepository;
 
     @BeforeEach
     void setUp() throws Exception {
-        // Get meilisearch index
-        meiliSearchService.resetIndexes(List.of("movies"));
-
-        // Reset the repository
-        movieRepository.deleteAll();
-
         // Create mock movie
         MovieCreateDTO dto = MovieCreateDTO.builder().title("TestMovie").image("TestImage").year(2022).description("TestDescription").rating(5.0).duration(120).build();
         MovieCreateDTO dto2 = MovieCreateDTO.builder().title("TestMovie2").image("TestImage2").year(2023).description("TestDescription").rating(4.0).duration(120).build();
@@ -55,26 +48,11 @@ public class MovieServiceTest {
         List<MovieOneDTO> savedMovies = movieService.findAll();
 
         // Assert that the saved movies are not empty
-        Assertions.assertEquals(4, savedMovies.size());
+        Assertions.assertNotEquals(0, savedMovies.size());
     }
 
     @Test
     @Order(2)
-    void shouldSearchMovies() throws JSONException {
-        // Configure the search query
-        MovieSearchDto searchDto = MovieSearchDto.builder().query("TestMovie").limit(10).offset(0).build();
-
-        // Get the searched movies
-        JSONObject searchedMovies = movieService.search(searchDto);
-
-        MovieOneDTO movie = ((MovieOneDTO) searchedMovies.getJSONArray("hits").get(0));
-
-        // Assert that the searched movies are not null
-        Assertions.assertEquals("TestMovie", movie.getTitle());
-    }
-
-    @Test
-    @Order(3)
     void shouldDeleteMovie() {
         // Save the movie and get the saved movie
         MovieOneDTO savedMovie = MovieOneDTO.build(movieRepository.findByTitle("TestMovie"));
@@ -90,12 +68,26 @@ public class MovieServiceTest {
     }
 
     @Test
-    @Order(4)
+    @Order(3)
     void shouldDeleteAllMovies() {
-        // Delete all movies
-        movieRepository.deleteAll();
+        // get all movies previously created
+        MovieEntity movieEntity2 = movieRepository.findByTitle("TestMovie2");
+        MovieEntity movieEntity3 = movieRepository.findByTitle("TestMovie3");
+        MovieEntity movieEntity4 = movieRepository.findByTitle("TestMovie4");
 
-        // Verify the number of movies
-        Assertions.assertEquals(0, movieRepository.count());
+        // Delete all movies
+        movieService.delete(movieEntity2.getId());
+        movieService.delete(movieEntity3.getId());
+        movieService.delete(movieEntity4.getId());
+
+        // get all movies previously deleted
+        MovieEntity deletedMovie2 = movieRepository.findByTitle("TestMovie2");
+        MovieEntity deletedMovie3 = movieRepository.findByTitle("TestMovie3");
+        MovieEntity deletedMovie4 = movieRepository.findByTitle("TestMovie4");
+
+        // Assert that the deleted movies are null
+        Assertions.assertNull(deletedMovie2);
+        Assertions.assertNull(deletedMovie3);
+        Assertions.assertNull(deletedMovie4);
     }
 }

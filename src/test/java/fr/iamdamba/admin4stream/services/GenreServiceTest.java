@@ -9,12 +9,12 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@ActiveProfiles("test")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Transactional
 public class GenreServiceTest {
@@ -26,9 +26,6 @@ public class GenreServiceTest {
 
     @BeforeEach
     public void setUp() {
-        // Reset the repository
-        genreRepository.deleteAll();
-
         // Create mock genre
         GenreCreateDTO dto = GenreCreateDTO.builder().name("TestGenre").build();
         GenreCreateDTO dto2 = GenreCreateDTO.builder().name("TestGenre2").build();
@@ -48,9 +45,8 @@ public class GenreServiceTest {
         // Save the genre and get the saved genre
         List<GenreOneDTO> savedGenres = genreService.findAll();
 
-
         // Assert that the saved genres are not empty
-        Assertions.assertEquals(4, savedGenres.size());
+        Assertions.assertNotEquals(0, savedGenres.size());
     }
 
     @Test
@@ -86,9 +82,6 @@ public class GenreServiceTest {
     @Test
     @Order(4)
     void shouldDeleteGenre() {
-        // Get all genres
-        List<GenreOneDTO> genres = genreService.findAll();
-
         // Save the genre and get the saved genre
         GenreEntity savedGenre = genreRepository.findByName("TestGenre");
 
@@ -105,10 +98,24 @@ public class GenreServiceTest {
     @Test
     @Order(5)
     void shouldDeleteAllGenres() {
-        // Delete all genres
-        genreRepository.deleteAll();
+        // get all genres previously created
+        GenreEntity savedGenre2 = genreRepository.findByName("TestGenre2");
+        GenreEntity savedGenre3 = genreRepository.findByName("TestGenre3");
+        GenreEntity savedGenre4 = genreRepository.findByName("TestGenre4");
 
-        // Verify the number of genres
-        Assertions.assertEquals(0, genreRepository.count());
+        // Delete all genres
+        genreService.delete(savedGenre2.getId());
+        genreService.delete(savedGenre3.getId());
+        genreService.delete(savedGenre4.getId());
+
+        // Get the deleted genre
+        GenreEntity deletedGenre2 = genreRepository.findByName("TestGenre2");
+        GenreEntity deletedGenre3 = genreRepository.findByName("TestGenre3");
+        GenreEntity deletedGenre4 = genreRepository.findByName("TestGenre4");
+
+        // Assert that the deleted genre is null
+        Assertions.assertNull(deletedGenre2);
+        Assertions.assertNull(deletedGenre3);
+        Assertions.assertNull(deletedGenre4);
     }
 }

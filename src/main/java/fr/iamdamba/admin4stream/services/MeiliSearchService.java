@@ -3,10 +3,8 @@ package fr.iamdamba.admin4stream.services;
 import com.meilisearch.sdk.Client;
 import com.meilisearch.sdk.Config;
 import com.meilisearch.sdk.Index;
-import com.meilisearch.sdk.model.DocumentQuery;
 import com.meilisearch.sdk.SearchRequest;
 import com.meilisearch.sdk.model.SearchResult;
-import com.meilisearch.sdk.model.TaskInfo;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,7 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @Service
-@PropertySource("classpath:application.properties")
+@PropertySource("classpath:application-prod.properties")
 public class MeiliSearchService {
     private String host;
     private String masterKey;
