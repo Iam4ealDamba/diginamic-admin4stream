@@ -65,5 +65,6 @@ jobs:
           script: |
             echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ secrets.GHCR_USER }} --password-stdin
             cd /home/${{ secrets.USER }}/admin4stream
+            docker-compose down --remove-orphans
             docker-compose pull
             docker-compose up -d --remove-orphans
