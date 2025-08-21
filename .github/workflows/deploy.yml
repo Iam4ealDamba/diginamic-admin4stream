@@ -55,14 +55,14 @@ jobs:
         run: docker push ghcr.io/${{  vars.USERNAME_ACCOUNT_LOW }}/diginamic-admin4stream:latest
 
       # Étape 8 : Déploiement sur ton Droplet via SSH
-      - name: Deploy to DigitalOcean Droplet
+      - name: Deploy to DigitalOcean droplet
         uses: appleboy/ssh-action@v0.1.10
         with:
-          host: ${{ secrets.DO_HOST }}
-          username: ${{ secrets.DO_USER }}
-          key: ${{ secrets.DO_SSH_KEY }}
-          port: 22
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          port: ${{ secrets.PORT }}
+          key: ${{ secrets.KEY }}
           script: |
-            cd /home/${{ secrets.DO_USER }}/admin4stream
+            cd /home/${{ secrets.USER }}/admin4stream
             docker-compose pull
             docker-compose up -d --remove-orphans
