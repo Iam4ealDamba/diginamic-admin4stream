@@ -60,6 +60,10 @@ public class JWTService {
      * @param oldToken - the old JWT token
      */
     public String refreshToken(String oldToken) {
+        if (!isTokenExpirationValid(oldToken)) {
+            return "";
+        }
+
         Claims oldClaims = getClaims(oldToken);
         String username = oldClaims.getSubject();
         Map<String, String> roleClaim = new HashMap<>();
@@ -107,8 +111,15 @@ public class JWTService {
      * @param jwtToken - the JWT token
      */
     public boolean isTokenExpirationValid(String jwtToken) {
-        Claims claims = getClaims(jwtToken);
-        return claims.getExpiration().after(Date.from(Instant.now()));
-    }
+        try {
+            // Verify if the token is valid
+            Jwts.parser().verifyWith(getSecretKey()).build().parseSignedClaims(jwtToken);
 
+            Claims claims = getClaims(jwtToken);
+            return claims.getExpiration().after(Date.from(Instant.now()));
+        } catch (Exception e) {
+            // If the token is not valid
+            return false;
+        }
+    }
 }

@@ -1,8 +1,14 @@
 package fr.iamdamba.admin4stream.dtos.members;
 
-import fr.iamdamba.admin4stream.entities.Member;
+import fr.iamdamba.admin4stream.entities.MemberEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.json.JSONObject;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class MemberOneDTO {
     private Long id;
     private String username;
@@ -12,58 +18,8 @@ public class MemberOneDTO {
     private String role;
 
     // ----------------------
-    // Getters
+    // toString
     // ----------------------
-    public Long getId() {
-        return id;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    // ----------------------
-    // Setters
-    // ----------------------
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
 
     @Override
     public String toString() {
@@ -81,14 +37,14 @@ public class MemberOneDTO {
     // ----------------------
     // Builder
     // ----------------------
-    public static MemberOneDTO build(Member member) {
+    public static MemberOneDTO build(MemberEntity memberEntity) {
         MemberOneDTO memberOneDTOOut = new MemberOneDTO();
-        memberOneDTOOut.setId(member.getId());
-        memberOneDTOOut.setUsername(member.getUsername());
-        memberOneDTOOut.setFirstName(member.getFirstName());
-        memberOneDTOOut.setLastName(member.getLastName());
-        memberOneDTOOut.setEmail(member.getEmail());
-        memberOneDTOOut.setRole(member.getRole().getName());
+        memberOneDTOOut.setId(memberEntity.getId());
+        memberOneDTOOut.setUsername(memberEntity.getUsername());
+        memberOneDTOOut.setFirstName(memberEntity.getFirstName());
+        memberOneDTOOut.setLastName(memberEntity.getLastName());
+        memberOneDTOOut.setEmail(memberEntity.getEmail());
+        memberOneDTOOut.setRole(memberEntity.getRole().getName());
         return memberOneDTOOut;
     }
 }

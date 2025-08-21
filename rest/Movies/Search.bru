@@ -1,0 +1,20 @@
+meta {
+  name: Search
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{url}}/movies/search
+  body: json
+  auth: inherit 
+} 
+
+body:json {
+  {
+    "query": "",
+    "genreToFilter": "",
+    "limit": "10",
+    "offset": "0"
+  }
+}

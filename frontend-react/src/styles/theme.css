@@ -1,0 +1,17 @@
+@theme {
+  /* Colors */
+  --color-tw-primary: #404b8b;
+  --color-tw-secondary: #7f8bca;
+  --color-tw-background: #212744;
+  --color-tw-text-light: #f3f3f3;
+  --color-tw-text-dark: #1e1e1e;
+  --color-tw-error: #ca7f7f;
+  --color-tw-warning: #cac57f;
+  --color-tw-success: #8dca7f;
+  /* Containers */
+  --breakpoint-tw-media-2xl: 87.5rem;
+  --breakpoint-tw-media-xl: 72rem;
+  --breakpoint-tw-media-lg: 62rem;
+  --breakpoint-tw-media-md: 48rem;
+  --breakpoint-tw-media-sm: 36rem;
+}

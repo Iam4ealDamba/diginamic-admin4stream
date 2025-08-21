@@ -1,0 +1,19 @@
+meta {
+  name: Update
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{url}}/seasons/1
+  body: json
+  auth: inherit 
+}
+
+body:json {
+  {
+    "number": 2,
+    "title": "Season 2",
+    "description": "test description"
+  }
+}

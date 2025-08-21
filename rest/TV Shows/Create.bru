@@ -1,0 +1,22 @@
+meta {
+  name: Create
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{url}}/shows
+  body: json
+  auth: inherit 
+}
+
+body:json {
+  {
+    "title":"mov1",
+    "description":"just a description",
+    "duration":"60",
+    "year":"2025",
+    "rating":"4.5",
+    "image":""
+  }
+}

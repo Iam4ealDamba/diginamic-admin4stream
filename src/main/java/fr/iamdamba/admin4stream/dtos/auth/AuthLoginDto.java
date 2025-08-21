@@ -1,21 +1,24 @@
 package fr.iamdamba.admin4stream.dtos.auth;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.json.JSONObject;
 
 /**
  * Handle login request body
  */
-@Getter
-@Setter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class AuthLoginDto {
-
+    /**
+     * username of the user
+     */
     private String username;
+
+    /**
+     * password of the user
+     */
     private String password;
 
 
