@@ -24,7 +24,7 @@ services:
       - admin4stream
 
   backend:
-    image: ghcr.io/iamdamba/admin4stream:latest # (ou Docker Hub)
+    image: ghcr.io/iam4ealdamba/diginamic-admin4stream:latest
     restart: always
     environment:
       SPRING_PROFILES_ACTIVE: prod
