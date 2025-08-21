@@ -28,15 +28,14 @@ services:
       - admin4stream
 
   backend:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ${BACKEND_IMG}
     restart: always
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO}
       MEILISEARCH_HOST: ${MEILISEARCH_HOST}
       MEILISEARCH_KEY: ${MEILISEARCH_KEY}
       JWT_SECRET: ${JWT_SECRET}
