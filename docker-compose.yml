@@ -10,8 +10,15 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    ports:
+      - ${POSTGRES_PORT}:5432
     networks:
       - admin4stream
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   meilisearch:
     image: getmeili/meilisearch:v1.7
@@ -20,11 +27,15 @@ services:
       MEILI_MASTER_KEY: ${MEILISEARCH_KEY}
     ports:
       - "7700:7700"
+    volumes:
+      - meilisearch_data:/meili_data
     networks:
       - admin4stream
 
   backend:
-    image: ghcr.io/iam4ealdamba/diginamic-admin4stream:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
     restart: always
     environment:
       SPRING_PROFILES_ACTIVE: prod
@@ -38,10 +49,15 @@ services:
     ports:
       - ${PORT}:8080
     depends_on:
-      - postgres
-      - meilisearch
+      postgres:
+        condition: service_healthy
     networks:
       - admin4stream
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "http://localhost:8080/actuator/health || exit 1" ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   nginx:
     image: nginx:alpine
@@ -57,6 +73,7 @@ services:
 
 volumes:
   postgres_data:
+  meilisearch_data:
 
 networks:
   admin4stream:
