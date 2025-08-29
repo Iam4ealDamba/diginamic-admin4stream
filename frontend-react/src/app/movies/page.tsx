@@ -150,7 +150,7 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
         >
           {isFetching ? (
             <TableLoaderComponent></TableLoaderComponent>
-          ) : (
+          ) : movies!.length > 0 ? (
             <table className="table table-sm">
               <thead>
                 <tr>
@@ -209,6 +209,8 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
                 ))}
               </tbody>
             </table>
+          ) : (
+            <p className="text-center">Aucun film trouvé, ajoutez-en un pour afficher la liste.</p>
           )}
         </TableDefaultComponent>
       </section>

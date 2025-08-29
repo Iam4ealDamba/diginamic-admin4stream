@@ -9,6 +9,7 @@ import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.GenreService;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -55,7 +56,8 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
             if (genre.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genre.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Genre not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -79,7 +81,8 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
             if (genre.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genre.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Genre not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -98,7 +101,8 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
         try {
             JSONObject genres = genreService.search(search);
             if (genres == null) {
-                return ResponseEntity.ok(new ResponseModel(400, "Error: No genres found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Error: No genres found", null));
             }
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genres.toMap()));
         } catch (Exception e) {
@@ -128,7 +132,8 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
                  * @param id The id of the genre to delete.
                  * @return A {@link ResponseEntity} containing the deleted genre.
                  */
-                return ResponseEntity.ok(new ResponseModel(400, "Genre not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -150,7 +155,8 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
             if (genre.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Genre num." + id + " has been deleted", null));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Genre not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));

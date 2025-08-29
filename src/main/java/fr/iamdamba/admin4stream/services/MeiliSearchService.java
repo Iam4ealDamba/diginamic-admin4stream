@@ -105,7 +105,7 @@ public class MeiliSearchService {
                 .build();
 
         if (!genreToFilter.isEmpty() || !genreToFilter.isBlank()) {
-            searchRequest.setFilter(new String[]{"relatedGenres = " + genreToFilter});
+            searchRequest.setFilter(new String[]{"relatedGenres = \"" + genreToFilter + "\""});
         }
 
         SearchResult searchResult = (SearchResult) index.search(searchRequest);

@@ -57,16 +57,10 @@ const SignInPage: FC<ISignInPageProps> = ({}) => {
     }
 
     let response = await customAxiosClient
-      .post(
-        "/api/auth/signin",
-        {
-          username: data.username,
-          password: data.password,
-        },
-        {
-          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-        }
-      )
+      .post("/api/auth/signin", {
+        username: data.username,
+        password: data.password,
+      })
       .then((res) => res.data);
     if (response.code === 200) {
       setCookie("JTS", response.data.token, {

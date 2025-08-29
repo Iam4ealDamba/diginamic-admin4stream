@@ -9,6 +9,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +31,8 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
             if (result != null) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result.toMap()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Movie not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(404, "Movie not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -65,7 +67,8 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
             if (movie.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", movie.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Movie not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Movie not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -85,7 +88,8 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
             if (movie.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", movie.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Movie not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Movie not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -105,7 +109,8 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
             if (movie.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", movie.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Movie not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Movie not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -125,7 +130,8 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
             if (movie.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Movie num." + id + " has been deleted", null));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Movie not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Movie not found", null));
             }
         } catch (Exception e) {
             logger.error(e.getMessage());

@@ -11,6 +11,7 @@ import fr.iamdamba.admin4stream.services.EpisodeService;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,7 +55,8 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
             if (episode.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", episode.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Episode not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -76,7 +78,8 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
             if (episode.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", episode.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Episode not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -99,7 +102,8 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
             if (episode.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", episode.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Episode not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -121,7 +125,8 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
             if (episode.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Episode num." + id + " has been deleted", null));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Episode not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));

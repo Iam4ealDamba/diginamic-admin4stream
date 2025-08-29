@@ -37,9 +37,14 @@ public class SecureConfig {
             "SUBSCRIBER", "SUBSCRIBER"
     );
 
-    private static final String[] WHITELIST = {
+    private static final String[] WHITELIST =  {
+            "/swagger-ui.html",
+            "/swagger-ui/**",
+            "/v3/api-docs/**",
+            "/actuator/**",
             "/api/auth/login",
             "/api/auth/register",
+            "/api/auth/refresh"
     };
 
     private static final String[] AUTH_MATCHERS = {
