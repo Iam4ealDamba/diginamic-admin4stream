@@ -6,7 +6,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 import org.json.JSONObject;
+
+import java.time.LocalDateTime;
 
 /**
  * Represented a team member
@@ -57,6 +60,10 @@ public class MemberEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "mem_role", nullable = false)
     private RoleEnum role;
+
+    @CreationTimestamp
+    @Column(updatable = false, nullable = false)
+    private LocalDateTime createdAt;
 
     // ----------------------
     // To String

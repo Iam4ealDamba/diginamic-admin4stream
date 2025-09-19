@@ -5,8 +5,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 import org.json.JSONObject;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -36,6 +38,9 @@ public class ShowEntity {
     private String image;
     @Column(name = "show_status")
     private String status;
+    @CreationTimestamp
+    @Column(updatable = false, nullable = false)
+    private LocalDateTime createdAt;
 
     // ----------------------
     // Relations

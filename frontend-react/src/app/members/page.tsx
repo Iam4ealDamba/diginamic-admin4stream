@@ -1,314 +1,205 @@
 "use client";
 
-import RegularModalComponent from "@/components/modals/regular-modal/page";
-import TableDefaultComponent from "@/components/tables/default/page";
-import { MeiliResponseMembersModel } from "@/models/meili/meili.model";
-import { MemberOneModel } from "@/models/entities/member/member.model";
-import ResponseModel from "@/models/response/response.model";
-import WrapperComponent from "@/wrapper/wrapper";
-import axios from "axios";
-import Link from "next/link";
-// ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
-
 import { FC, useEffect, useRef, useState } from "react";
-import { FaFilm, FaTrash, FaUsers } from "react-icons/fa";
+import Link from "next/link";
 import { HiOutlinePlusCircle } from "react-icons/hi";
-import TableLoaderComponent from "@/components/loader/table-loader/page";
-import { useAppSelector } from "@/store/store";
+import {
+  FaChevronLeft,
+  FaChevronRight,
+  FaSearch,
+  FaTrash,
+  FaUserFriends,
+} from "react-icons/fa";
+import WrapperComponent from "@/wrapper/wrapper";
 import { customAxiosClient } from "@/services/axios.service";
+import ReactPaginate from "react-paginate";
 import { getCookie } from "cookies-next";
+import ResponseModel from "@/models/response/response.model";
+import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import { MemberOneModel } from "@/models/entities/member/member.model";
+import { useAppSelector } from "@/store/store";
 
-// ||||||||||||||||||||||||||||| MembersPage Component ||||||||||||||||||||||||||||||||||||
+const MembersPage: FC = () => {
+  const [members, setMembers] = useState<MemberOneModel[]>([]);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageCount, setPageCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-interface IMembersPageProps {}
+  const [currentMember, setCurrentMember] = useState<MemberOneModel | null>(
+    null
+  );
 
-const MembersPage: FC<IMembersPageProps> = ({}) => {
-  // Variables
-  const title = "Tout les membres";
+  const limit = 10;
 
-  // ||||||| Reducer |||||||
-  const currentSlice = useAppSelector((state) => state.current);
+  // Reducer
+  const memberSlice = useAppSelector((state) => state.current);
 
-  // ||||||| States |||||||
-  const [members, setMembers] = useState<MemberOneModel[]>();
-  const [selectedMembers, setSelectedMembers] = useState<number[]>([]);
-  const [query, setQuery] = useState<string>("");
-  const [roleToFilter, setRoleToFilter] = useState<string>("");
-  const [limit, setLimit] = useState<number>(10);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageCount, setPageCount] = useState<number>(0);
-  const [isFetching, setIsFetching] = useState<boolean>(true);
-  const [showModal, setShowModal] = useState<boolean>(false);
-  const [isCurrentUser, setIsCurrentUserSelectable] = useState<boolean>(false);
-
-  const selectAllRef = useRef<HTMLInputElement>(null);
-
-  // ||||||| Functions |||||||
   const fetchMembers = async () => {
-    let results = await customAxiosClient
-      .post(
-        "/api/members/search",
-        {
-          query: query,
-          roleToFilter: roleToFilter,
-          limit: limit,
-          offset: (currentPage - 1) * limit,
-        },
-        {
-          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-        }
-      )
-      .then((res) => res.data as ResponseModel<MeiliResponseMembersModel<any>>);
+    try {
+      setLoading(true);
 
-    if (results.code === 200) {
-      setMembers(results.data.hits);
-      setPageCount(Math.ceil(results.data.total / limit));
-    } else {
-      setMembers([]);
-      setPageCount(0);
-    }
+      const token = getCookie("JTS");
 
-    setIsFetching(false);
-  };
-  const deleteMembers = async () => {
-    if (selectedMembers.length > 0) {
-      for (let item in selectedMembers) {
-        await customAxiosClient
-          .delete(`/api/members/delete?id=${selectedMembers[item]}`, {
-            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-          })
-          .then((res) => res.data);
-      }
-      setSelectedMembers([]);
-      location.reload();
-    }
-  };
-  const selectAll = (e: any) => {
-    if (e.target.checked) {
-      let memberList: number[] = [];
-
-      // reset selected members
-      setSelectedMembers([]);
-
-      // add all members
-      members?.forEach((member) => {
-        if (currentSlice.user.id !== undefined) {
-          if (member.id !== currentSlice.user.id) {
-            memberList.push(member.id);
+      const res = await customAxiosClient
+        .post<ResponseModel<MeiliResponseMovieModel<any>>>(
+          "/api/members/search",
+          {
+            query,
+            limit,
+            offset: (page - 1) * limit,
+          },
+          {
+            headers: { Authorization: `Bearer ${token}` },
           }
-        } else {
-          memberList.push(member.id);
-        }
-      });
+        )
+        .then((res) => res.data);
 
-      // push all members to selected
-      setSelectedMembers(memberList);
-    } else {
-      setSelectedMembers([]);
-    }
-
-    // if (currentSlice.user.id !== undefined) {
-    //   if (selectedMembers.length === (members?.length ?? 0) - 1) {
-    //     setSelectedMembers([]);
-    //   } else {
-    //     let memberList: number[] = [];
-    //     members?.forEach((member) => {
-    //       if (currentSlice.user.id !== undefined) {
-    //         if (member.id !== currentSlice.user.id) {
-    //           memberList.push(member.id);
-    //         }
-    //       } else {
-    //         memberList.push(member.id);
-    //       }
-    //     });
-
-    //     setSelectedMembers(memberList);
-    //   }
-    // } else {
-    // }
-  };
-  const handlePageChange = (event: { selected: number }) => {
-    setCurrentPage(event.selected + 1);
-    setIsFetching(true);
-    setSelectedMembers([]);
-
-    if (selectAllRef.current) {
-      selectAllRef.current.checked = false;
+      if (res.code === 200) {
+        setMembers(res.data.hits);
+        setPageCount(Math.ceil(res.data.total / limit));
+      } else {
+        setMembers([]);
+        setPageCount(0);
+      }
+    } catch (err) {
+      console.error("Erreur API membres", err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleIsMemberSelectable = (memberId: number) => {
-    if (currentSlice.user.id && currentSlice.user.id === memberId) {
-      return true;
-    } else {
-      return false;
-    }
-  };
-
-  // ||||||| UseEffects |||||||
   useEffect(() => {
     fetchMembers();
-  }, [isFetching]);
+  }, [page]);
 
   useEffect(() => {
-    console.log(selectedMembers);
-  }, [selectedMembers.length]);
+    if (memberSlice.user) {
+      setCurrentMember(memberSlice.user);
+    }
+  }, [memberSlice.user]);
 
-  // Return
+  const handlePageChange = (selectedItem: { selected: number }) => {
+    setPage(selectedItem.selected + 1);
+  };
+
+  if (loading) {
+    return (
+      <WrapperComponent>
+        <p className="text-center p-6">Chargement des membres...</p>
+      </WrapperComponent>
+    );
+  }
+
   return (
     <WrapperComponent>
-      <section aria-label="members-page" className="flex flex-col gap-y-8">
-        <section
-          aria-label="title"
-          className="flex items-center justify-between"
-        >
-          <div
-            aria-label="left"
-            className="flex items-center justify-between gap-x-2"
+      <div className="p-6 space-y-8">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold flex items-center gap-2">
+            <FaUserFriends className="text-primary" /> Membres
+          </h1>
+          <Link href="/members/add" className="btn btn-primary gap-2">
+            <HiOutlinePlusCircle /> Ajouter un membre
+          </Link>
+        </div>
+
+        {/* Search */}
+        <div className="form-control">
+          <input
+            type="text"
+            placeholder="Rechercher un membre..."
+            className="input input-bordered w-full max-w-md"
+            value={query}
+            ref={searchInputRef}
+            onChange={(e) => {
+              setPage(1);
+              setQuery(e.target.value);
+            }}
+          />
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setPage(1);
+              fetchMembers();
+            }}
           >
-            <div
-              aria-label="text"
-              className="flex items-center justify-between gap-x-2"
-            >
+            <FaSearch />
+            Rechercher
+          </button>
+        </div>
+
+        {/* Members Grid */}
+        {members.length === 0 ? (
+          <p className="text-center text-gray-500">Aucun membre trouvé.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {members.map((member) => (
               <div
-                aria-label="icon"
-                className="flex items-center justify-center h-10 w-10 rounded-full bg-tw-secondary text-tw-text-light"
+                key={member.id}
+                className="card shadow-md bg-base-100 p-4 flex flex-col justify-between"
               >
-                <FaUsers className="text-2xl" />
+                <div>
+                  <h2 className="text-lg font-semibold">{member.username}</h2>
+                  <p className="text-sm text-gray-500">
+                    {member.email} <br />
+                    Rôle :{" "}
+                    <span className="badge badge-primary">{member.role}</span>
+                  </p>
+                </div>
+                <div className="card-actions justify-end mt-4">
+                  <Link
+                    href={`/members/${member.id}`}
+                    className="btn btn-sm btn-outline"
+                  >
+                    Détails
+                  </Link>
+                  {
+                    // @ts-ignore
+                    member.username !== currentMember?.username && (
+                      <button className="btn btn-sm btn-error">
+                        <FaTrash className="mr-2" />
+                        Supprimer
+                      </button>
+                    )
+                  }
+                </div>
               </div>
-              <h1>{title}</h1>
-            </div>
+            ))}
           </div>
-          <div aria-label="right" className="space-x-4">
-            <button
-              className="btn text-tw-text-light bg-tw-error"
-              hidden={!selectedMembers.length}
-              onClick={() => setShowModal(true)}
-            >
-              <FaTrash className="text-2xl" />
-              Tout supprimer
-            </button>
-            <Link className="btn text-tw-text-light" href="/members/add">
-              <HiOutlinePlusCircle className="text-2xl" />
-              Ajouter un membre
-            </Link>
+        )}
+
+        {/* Pagination */}
+        {pageCount > 1 && (
+          <div className="flex justify-center mt-8">
+            <ReactPaginate
+              breakLabel="..."
+              nextLabel={
+                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                  <FaChevronRight className="cursor-pointer h-6 w-6 text-tw-text-light" />
+                  <p>Suivant</p>
+                </button>
+              }
+              onPageChange={handlePageChange}
+              pageRangeDisplayed={3}
+              marginPagesDisplayed={2}
+              pageCount={pageCount}
+              previousLabel={
+                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                  <FaChevronLeft className="cursor-pointer h-6 w-6 text-tw-text-light" />
+                  <p>Précédent</p>
+                </button>
+              }
+              containerClassName="flex items-center gap-x-4"
+              pageClassName="btn text-white"
+              activeClassName="btn-active bg-tw-primary text-white"
+            />
           </div>
-        </section>
-        <TableDefaultComponent
-          pageCount={pageCount}
-          handlePageChange={handlePageChange}
-        >
-          {isFetching ? (
-            <TableLoaderComponent></TableLoaderComponent>
-          ) : (
-            <table className="table table-sm">
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      id=""
-                      onClick={(e) => selectAll(e)}
-                      ref={selectAllRef}
-                    />
-                  </th>
-                  <th>Id</th>
-                  <th>Username</th>
-                  <th>Prénom</th>
-                  <th>Nom</th>
-                  <th>Email</th>
-                  <th>Rôle</th>
-                </tr>
-              </thead>
-              <tbody>
-                {members?.map((member) => (
-                  <tr key={member.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        hidden={handleIsMemberSelectable(member.id)}
-                        value={member.id}
-                        checked={selectedMembers.includes(member.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedMembers((prev) => [...prev, member.id]);
-                          } else {
-                            setSelectedMembers((prev) =>
-                              prev.filter((id) => id !== member.id)
-                            );
-                          }
-                        }}
-                      />
-                    </td>
-                    <td>{member.id}</td>
-                    <td>
-                      <Link
-                        href={`/members/${member.id}`}
-                        className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                        title={member.username}
-                      >
-                        {member.username}
-                      </Link>
-                    </td>
-                    <td>
-                      <p className="max-w-[300px] truncate">
-                        {member.firstName}
-                      </p>
-                    </td>
-                    <td>
-                      <p className="max-w-[300px] truncate">
-                        {member.lastName}
-                      </p>
-                    </td>
-                    <td>
-                      <p className="max-w-[300px] truncate">{member.email}</p>
-                    </td>
-                    <td>
-                      <p className="max-w-[300px] truncate">{member.role}</p>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </TableDefaultComponent>
-      </section>
-      <RegularModalComponent showModal={showModal}>
-        <section className="h-full flex flex-col gap-y-4">
-          <div
-            aria-label="modal-title"
-            className="flex items-center justify-between pb-2 border-b-2 border-b-black/20"
-          >
-            <h3 className="text-xl font-semibold">Supprimer membres</h3>
-            <FaTrash className="text-2xl" />
-          </div>
-          <div aria-label="modal-content" className="flex-1 flex flex-col">
-            <p className="flex-1 text-sm">
-              Êtes-vous sûr de vouloir supprimer ces membres ?
-            </p>
-            <div
-              aria-label="actions"
-              className="flex items-center justify-end gap-x-4"
-            >
-              <button
-                aria-label="cancel"
-                className="btn btn-secondary"
-                onClick={() => setShowModal(false)}
-              >
-                Annuler
-              </button>
-              <button
-                aria-label="confirm"
-                className="btn bg-tw-error text-tw-text-light"
-                onClick={() => deleteMembers()}
-              >
-                Supprimer
-              </button>
-            </div>
-          </div>
-        </section>
-      </RegularModalComponent>
+        )}
+      </div>
     </WrapperComponent>
   );
 };
+
 export default MembersPage;

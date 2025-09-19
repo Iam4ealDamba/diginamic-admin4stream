@@ -8,18 +8,12 @@ import { NextRequest, NextResponse } from "next/server";
 // ||||||||||||||||||||||||||||| Route ||||||||||||||||||||||||||||||||||||
 export const GET = async (
   req: NextRequest,
-  {
-    params,
-  }: {
-    params: {
-      id: string;
-    };
-  }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
   try {
     const cookieList = await cookies();
     const token = req.headers.get("Authorization");
-    const id = params.id;
+    const id = (await params).id;
     console.log("id", id);
     const route = apiRoutes.shows.base + "/" + id;
 

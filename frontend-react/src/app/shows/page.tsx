@@ -1,260 +1,192 @@
 "use client";
 
-import RegularModalComponent from "@/components/modals/regular-modal/page";
-import TableDefaultComponent from "@/components/tables/default/page";
-import { MeiliResponseShowsModel } from "@/models/meili/meili.model";
-import { ShowOneModel } from "@/models/entities/show/show.model";
-import ResponseModel from "@/models/response/response.model";
-import WrapperComponent from "@/wrapper/wrapper";
-import axios from "axios";
-import Link from "next/link";
-// ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
-
 import { FC, useEffect, useRef, useState } from "react";
-import { FaAddressCard, FaFilm, FaTrash, FaTv } from "react-icons/fa";
+import Link from "next/link";
 import { HiOutlinePlusCircle } from "react-icons/hi";
-import RatingComponent from "@/components/rating/page";
-import TableLoaderComponent from "@/components/loader/table-loader/page";
+import {
+  FaChevronLeft,
+  FaChevronRight,
+  FaSearch,
+  FaTrash,
+} from "react-icons/fa";
+import WrapperComponent from "@/wrapper/wrapper";
 import { customAxiosClient } from "@/services/axios.service";
+import RatingComponent from "@/components/rating/page";
+import ReactPaginate from "react-paginate";
 import { getCookie } from "cookies-next";
+import ResponseModel from "@/models/response/response.model";
+import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import { ShowOneModel } from "@/models/entities/show/show.model";
 
-// ||||||||||||||||||||||||||||| ShowsPage Component ||||||||||||||||||||||||||||||||||||
+const ShowsPage: FC = () => {
+  const [shows, setShows] = useState<ShowOneModel[]>([]);
+  const [query, setQuery] = useState("");
+  const [genreToFilter, setGenreToFilter] = useState<string>("");
+  const [page, setPage] = useState(1);
+  const [pageCount, setPageCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-interface IShowsPageProps {}
+  // paramètres de pagination
+  const limit = 10;
 
-const ShowsPage: FC<IShowsPageProps> = ({}) => {
-  // Variables
-  const title = "Tout les séries TV";
-
-  // ||||||| States |||||||
-  const [shows, setShows] = useState<ShowOneModel[]>();
-  const [selectedShows, setSelectedShows] = useState<number[]>([]);
-  const [query, setQuery] = useState<string>("");
-  const [roleToFilter, setRoleToFilter] = useState<string>("");
-  const [limit, setLimit] = useState<number>(10);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageCount, setPageCount] = useState<number>(0);
-  const [isFetching, setIsFetching] = useState<boolean>(true);
-  const [showModal, setShowModal] = useState<boolean>(false);
-
-  const selectAllRef = useRef<HTMLInputElement>(null);
-
-  // ||||||| Functions |||||||
   const fetchShows = async () => {
-    let results = await customAxiosClient
-      .post(
-        "/api/shows/search",
-        {
-          query: query,
-          roleToFilter: roleToFilter,
-          limit: limit,
-          offset: (currentPage - 1) * limit,
-        },
-        {
-          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-        }
-      )
-      .then((res) => res.data as ResponseModel<MeiliResponseShowsModel<any>>);
+    try {
+      setLoading(true);
 
-    if (results.code === 200) {
-      setShows(results.data.hits);
-      setPageCount(Math.ceil(results.data.total / limit));
-    } else {
-      setShows([]);
-      setPageCount(0);
-    }
+      const token = getCookie("JTS");
 
-    setIsFetching(false);
-  };
-  const deleteShows = async () => {
-    if (selectedShows.length > 0) {
-      for (let item in selectedShows) {
-        await customAxiosClient
-          .delete(`/api/shows/delete?id=${selectedShows[item]}`, {
-            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-          })
-          .then((res) => res.data);
+      const res = await customAxiosClient
+        .post<ResponseModel<MeiliResponseMovieModel<any>>>(
+          "/api/shows/search",
+          {
+            query,
+            genreToFilter,
+            limit,
+            offset: (page - 1) * limit,
+          },
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        )
+        .then((res) => res.data);
+
+      if (res.code === 200) {
+        setShows(res.data.hits);
+        setPageCount(Math.ceil(res.data.total / limit));
+      } else {
+        setShows([]);
+        setPageCount(0);
       }
-      setSelectedShows([]);
-      location.reload();
-    }
-  };
-  const selectAll = () => {
-    if (selectedShows.length === shows?.length) {
-      setSelectedShows([]);
-    } else {
-      setSelectedShows(shows?.map((show) => show.id) || []);
-    }
-  };
-  const handlePageChange = (event: { selected: number }) => {
-    setCurrentPage(event.selected + 1);
-    setIsFetching(true);
-    setSelectedShows([]);
-
-    if (selectAllRef.current) {
-      selectAllRef.current.checked = false;
+    } catch (err) {
+      console.error("Erreur API séries", err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // ||||||| UseEffects |||||||
   useEffect(() => {
     fetchShows();
-  }, [isFetching]);
+  }, [page, genreToFilter]);
 
-  // Return
+  const handlePageChange = (selectedItem: { selected: number }) => {
+    setPage(selectedItem.selected + 1);
+  };
+
+  if (loading) {
+    return (
+      <WrapperComponent>
+        <p className="text-center p-6">Chargement des séries...</p>
+      </WrapperComponent>
+    );
+  }
+
   return (
     <WrapperComponent>
-      <section aria-label="shows-page" className="flex flex-col gap-y-8">
-        <section
-          aria-label="title"
-          className="flex items-center justify-between"
-        >
-          <div
-            aria-label="left"
-            className="flex items-center justify-between gap-x-2"
+      <div className="p-6 space-y-8">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold">Séries TV</h1>
+          <Link href="/shows/add" className="btn btn-primary gap-2">
+            <HiOutlinePlusCircle /> Ajouter une série
+          </Link>
+        </div>
+
+        {/* Search */}
+        <div className="form-control flex items-center">
+          <input
+            type="text"
+            placeholder="Rechercher une série..."
+            className="input input-bordered w-full max-w-md"
+            value={query}
+            ref={searchInputRef}
+            onChange={(e) => {
+              setPage(1);
+              setQuery(e.target.value);
+            }}
+          />
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setPage(1);
+              fetchShows();
+            }}
           >
-            <div
-              aria-label="text"
-              className="flex items-center justify-between gap-x-2"
-            >
+            <FaSearch />
+            Rechercher
+          </button>
+        </div>
+
+        {/* Shows Grid */}
+        {shows.length === 0 ? (
+          <p className="text-center text-gray-500">Aucune série trouvée.</p>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {shows.map((show) => (
               <div
-                aria-label="icon"
-                className="flex items-center justify-center h-10 w-10 rounded-full bg-tw-secondary text-tw-text-light"
+                key={show.id}
+                className="card shadow-lg bg-base-100 hover:scale-105 transition-transform"
               >
-                <FaTv className="text-2xl" />
+                <figure>
+                  <img
+                    src={
+                      show.image ||
+                      `https://placehold.co/600x400?text=${show.title}`
+                    }
+                    alt={show.title}
+                    className="h-64 w-full object-cover"
+                  />
+                </figure>
+                <div className="card-body p-4">
+                  <h2 className="card-title text-sm">{show.title}</h2>
+                  <RatingComponent rating={show.rating} />
+                  <div className="card-actions justify-end">
+                    <Link
+                      href={`/shows/${show.id}`}
+                      className="btn btn-sm btn-outline"
+                    >
+                      Détails
+                    </Link>
+                    <button className="btn btn-sm btn-error">
+                      <FaTrash />
+                    </button>
+                  </div>
+                </div>
               </div>
-              <h1>{title}</h1>
-            </div>
+            ))}
           </div>
-          <div aria-label="right" className="space-x-4">
-            <button
-              className="btn text-tw-text-light bg-tw-error"
-              hidden={!selectedShows.length}
-              onClick={() => setShowModal(true)}
-            >
-              <FaTrash className="text-2xl" />
-              Tout supprimer
-            </button>
-            <Link className="btn text-tw-text-light" href="/shows/add">
-              <HiOutlinePlusCircle className="text-2xl" />
-              Ajouter une série TV
-            </Link>
+        )}
+
+        {/* Pagination */}
+        {pageCount > 1 && (
+          <div className="flex justify-center mt-8">
+            <ReactPaginate
+              breakLabel="..."
+              nextLabel={
+                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                  <FaChevronRight className="cursor-pointer h-6 w-6 text-tw-text-light" />
+                  <p>Suivant</p>
+                </button>
+              }
+              onPageChange={handlePageChange}
+              pageRangeDisplayed={3}
+              marginPagesDisplayed={2}
+              pageCount={pageCount}
+              previousLabel={
+                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                  <FaChevronLeft className="cursor-pointer h-6 w-6 text-tw-text-light" />
+                  <p>Précédent</p>
+                </button>
+              }
+              containerClassName="flex items-center gap-x-4"
+              pageClassName="btn text-white"
+              activeClassName="btn-active bg-tw-primary text-white"
+            />
           </div>
-        </section>
-        <TableDefaultComponent
-          pageCount={pageCount}
-          handlePageChange={handlePageChange}
-        >
-          {isFetching ? (
-            <TableLoaderComponent></TableLoaderComponent>
-          ) : (
-            <table className="table table-sm">
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      id=""
-                      onClick={selectAll}
-                      ref={selectAllRef}
-                    />
-                  </th>
-                  <th>Id</th>
-                  <th>Title</th>
-                  <th>Description</th>
-                  <th>Année Sortie</th>
-                  <th>Durée en minutes</th>
-                  <th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shows?.map((shows) => (
-                  <tr key={shows.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        value={shows.id}
-                        checked={selectedShows.includes(shows.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedShows((prev) => [...prev, shows.id]);
-                          } else {
-                            setSelectedShows((prev) =>
-                              prev.filter((id) => id !== shows.id)
-                            );
-                          }
-                        }}
-                      />
-                    </td>
-                    <td>{shows.id}</td>
-                    <td>
-                      <Link
-                        href={`/shows/${shows.id}`}
-                        className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                        title={shows.title}
-                      >
-                        {shows.title}
-                      </Link>
-                    </td>
-                    <td>
-                      <p className="max-w-[300px] truncate">
-                        {shows.description}
-                      </p>
-                    </td>
-                    <td>
-                      <p className="max-w-[300px] truncate">{shows.year}</p>
-                    </td>
-                    <td>
-                      <p className="max-w-[300px] truncate">
-                        {shows.duration + " minutes"}
-                      </p>
-                    </td>
-                    <td>
-                      <RatingComponent rating={Number(shows.rating)} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </TableDefaultComponent>
-      </section>
-      <RegularModalComponent showModal={showModal}>
-        <section className="h-full flex flex-col gap-y-4">
-          <div
-            aria-label="modal-title"
-            className="flex items-center justify-between pb-2 border-b-2 border-b-black/20"
-          >
-            <h3 className="text-xl font-semibold">Supprimer abonées</h3>
-            <FaTrash className="text-2xl" />
-          </div>
-          <div aria-label="modal-content" className="flex-1 flex flex-col">
-            <p className="flex-1 text-sm">
-              Êtes-vous sûr de vouloir supprimer ces abonées ?
-            </p>
-            <div
-              aria-label="actions"
-              className="flex items-center justify-end gap-x-4"
-            >
-              <button
-                aria-label="cancel"
-                className="btn btn-secondary"
-                onClick={() => setShowModal(false)}
-              >
-                Annuler
-              </button>
-              <button
-                aria-label="confirm"
-                className="btn bg-tw-error text-tw-text-light"
-                onClick={() => deleteShows()}
-              >
-                Supprimer
-              </button>
-            </div>
-          </div>
-        </section>
-      </RegularModalComponent>
+        )}
+      </div>
     </WrapperComponent>
   );
 };
+
 export default ShowsPage;

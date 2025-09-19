@@ -6,14 +6,14 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 // ||||||||||||||||||||||||||||| Route ||||||||||||||||||||||||||||||||||||
-export const GET = async (
+export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
-) => {
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     const cookieList = await cookies();
     const token = req.headers.get("Authorization");
-    const id = params.id;
+    const id = (await params).id;
     const route = apiRoutes.movies.base + "/" + id;
 
     let data = {}; // Data to return
@@ -36,4 +36,4 @@ export const GET = async (
   } catch (e) {
     return NextResponse.error();
   }
-};
+}

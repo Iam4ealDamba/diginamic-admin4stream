@@ -1,20 +1,19 @@
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
+import { NextRequest, NextResponse } from "next/server";
 import { apiRoutes } from "@/models/routes/routes.model";
 import { customAxios } from "@/services/axios.service";
 import ms from "ms";
 import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
+import axios from "axios";
 
 // ||||||||||||||||||||||||||||| Route ||||||||||||||||||||||||||||||||||||
-export const PUT = async (req: NextRequest) => {
+export const GET = async (req: NextRequest) => {
   try {
     const cookieList = await cookies();
     const token = req.headers.get("Authorization");
-    const id = req.nextUrl.searchParams.get("id");
-    const route = apiRoutes.subscribers.base + "/" + id;
-    const body = await req.json();
+    const route = apiRoutes.dashboard.stats;
 
-    let data = {}; // Data to return
+    let data = {};
 
     if (token) {
       // Set token in cookie for 30 minutes
@@ -24,12 +23,14 @@ export const PUT = async (req: NextRequest) => {
 
       // Set data from response
       data = (
-        await customAxios.put(route, body, {
+        await customAxios.get(route, {
           headers: { Authorization: `Bearer ${token}` },
         })
-      ).data;
+      );
     }
-    // const data = (await customAxios.put(route, body)).data;
+
+    console.log(data);
+
     return NextResponse.json(data);
   } catch (e) {
     return NextResponse.error();

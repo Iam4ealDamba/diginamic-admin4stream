@@ -1,35 +1,39 @@
 "use client";
 
-import RegularModalComponent from "@/components/modals/regular-modal/page";
-import TableDefaultComponent from "@/components/tables/default/page";
-import { MeiliResponseSubscribersModel } from "@/models/meili/meili.model";
-import { SubscriberOneModel } from "@/models/entities/subscriber/subscriber.model";
-import ResponseModel from "@/models/response/response.model";
-import WrapperComponent from "@/wrapper/wrapper";
-import axios from "axios";
-import Link from "next/link";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 
-import { FC, useEffect, useRef, useState } from "react";
-import { FaAddressCard, FaFilm, FaTrash } from "react-icons/fa";
+import { FC, useEffect, useRef } from "react";
+import { useState } from "react";
+
+import { FaChevronLeft, FaChevronRight, FaFilm, FaTrash } from "react-icons/fa";
+import WrapperComponent from "@/wrapper/wrapper";
+import { MovieOneModel } from "@/models/movie/movie.model";
+import Link from "next/link";
 import { HiOutlinePlusCircle } from "react-icons/hi";
+import ReactPaginate from "react-paginate";
+import { customAxios, customAxiosClient } from "@/services/axios.service";
+import ResponseModel from "@/models/response/response.model";
+import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import RegularModalComponent from "@/components/modals/regular-modal/page";
+import axios from "axios";
+import TableDefaultComponent from "@/components/tables/default/page";
+import RatingComponent from "@/components/rating/page";
 import TableLoaderComponent from "@/components/loader/table-loader/page";
-import { customAxiosClient } from "@/services/axios.service";
 import { getCookie } from "cookies-next";
 
-// ||||||||||||||||||||||||||||| SubscriberPage Component ||||||||||||||||||||||||||||||||||||
+// ||||||||||||||||||||||||||||| MoviesPage Component ||||||||||||||||||||||||||||||||||||
 
-interface ISubscriberPageProps {}
+interface IMoviesPageProps {}
 
-const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
-  // Variables
-  const title = "Tout les abonnés";
+const MoviesPage: FC<IMoviesPageProps> = ({}) => {
+  // ||||||| Variables |||||||
+  const title = "Liste de films";
 
   // ||||||| States |||||||
-  const [subscriber, setSubscribers] = useState<SubscriberOneModel[]>();
-  const [selectedSubscribers, setSelectedSubscribers] = useState<number[]>([]);
+  const [movies, setMovies] = useState<MovieOneModel[]>();
+  const [selectedMovies, setSelectedMovies] = useState<number[]>([]);
   const [query, setQuery] = useState<string>("");
-  const [roleToFilter, setRoleToFilter] = useState<string>("");
+  const [genreToFilter, setGenreToFilter] = useState<string>("");
   const [limit, setLimit] = useState<number>(10);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageCount, setPageCount] = useState<number>(0);
@@ -39,13 +43,13 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
   const selectAllRef = useRef<HTMLInputElement>(null);
 
   // ||||||| Functions |||||||
-  const fetchSubscribers = async () => {
+  const fetchMovies = async () => {
     let results = await customAxiosClient
       .post(
-        "/api/subscribers/search",
+        "/api/movies/search",
         {
           query: query,
-          roleToFilter: roleToFilter,
+          genreToFilter: genreToFilter,
           limit: limit,
           offset: (currentPage - 1) * limit,
         },
@@ -53,46 +57,42 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
           headers: { Authorization: `Bearer ${getCookie("JTS")}` },
         }
       )
-      .then(
-        (res) => res.data as ResponseModel<MeiliResponseSubscribersModel<any>>
-      );
+      .then((res) => res.data as ResponseModel<MeiliResponseMovieModel<any>>);
 
     if (results.code === 200) {
-      setSubscribers(results.data.hits);
+      setMovies(results.data.hits);
       setPageCount(Math.ceil(results.data.total / limit));
     } else {
-      setSubscribers([]);
+      setMovies([]);
       setPageCount(0);
     }
 
     setIsFetching(false);
   };
-  const deleteSubscribers = async () => {
-    if (selectedSubscribers.length > 0) {
-      for (let item in selectedSubscribers) {
+  const deleteMovies = async () => {
+    if (selectedMovies.length > 0) {
+      for (let item in selectedMovies) {
         await customAxiosClient
-          .delete(`/api/subscribers/delete?id=${selectedSubscribers[item]}`, {
+          .delete(`/api/movies/delete?id=${selectedMovies[item]}`, {
             headers: { Authorization: `Bearer ${getCookie("JTS")}` },
           })
           .then((res) => res.data);
       }
-      setSelectedSubscribers([]);
+      setSelectedMovies([]);
       location.reload();
     }
   };
   const selectAll = () => {
-    if (selectedSubscribers.length === subscriber?.length) {
-      setSelectedSubscribers([]);
+    if (selectedMovies.length === movies?.length) {
+      setSelectedMovies([]);
     } else {
-      setSelectedSubscribers(
-        subscriber?.map((subbscriber) => subbscriber.id) || []
-      );
+      setSelectedMovies(movies?.map((movie) => movie.id) || []);
     }
   };
   const handlePageChange = (event: { selected: number }) => {
     setCurrentPage(event.selected + 1);
     setIsFetching(true);
-    setSelectedSubscribers([]);
+    setSelectedMovies([]);
 
     if (selectAllRef.current) {
       selectAllRef.current.checked = false;
@@ -101,13 +101,13 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
 
   // ||||||| UseEffects |||||||
   useEffect(() => {
-    fetchSubscribers();
+    fetchMovies();
   }, [isFetching]);
 
   // Return
   return (
     <WrapperComponent>
-      <section aria-label="subscriber-page" className="flex flex-col gap-y-8">
+      <section aria-label="movies-page" className="flex flex-col gap-y-8">
         <section
           aria-label="title"
           className="flex items-center justify-between"
@@ -124,7 +124,7 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
                 aria-label="icon"
                 className="flex items-center justify-center h-10 w-10 rounded-full bg-tw-secondary text-tw-text-light"
               >
-                <FaAddressCard className="text-2xl" />
+                <FaFilm className="text-2xl" />
               </div>
               <h1>{title}</h1>
             </div>
@@ -132,15 +132,15 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
           <div aria-label="right" className="space-x-4">
             <button
               className="btn text-tw-text-light bg-tw-error"
-              hidden={!selectedSubscribers.length}
+              hidden={!selectedMovies.length}
               onClick={() => setShowModal(true)}
             >
               <FaTrash className="text-2xl" />
               Tout supprimer
             </button>
-            <Link className="btn text-tw-text-light" href="/subscribers/add">
+            <Link className="btn text-tw-text-light" href="/movies/add">
               <HiOutlinePlusCircle className="text-2xl" />
-              Ajouter un abonné
+              Ajouter un film
             </Link>
           </div>
         </section>
@@ -150,7 +150,7 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
         >
           {isFetching ? (
             <TableLoaderComponent></TableLoaderComponent>
-          ) : (
+          ) : movies!.length > 0 ? (
             <table className="table table-sm">
               <thead>
                 <tr>
@@ -163,63 +163,54 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
                     />
                   </th>
                   <th>Id</th>
-                  <th>Username</th>
-                  <th>Prénom</th>
-                  <th>Nom</th>
-                  <th>Email</th>
+                  <th>Title</th>
+                  <th>Description</th>
+                  <th>Rating</th>
                 </tr>
               </thead>
               <tbody>
-                {subscriber?.map((subscriber) => (
-                  <tr key={subscriber.id}>
+                {movies?.map((movie) => (
+                  <tr key={movie.id}>
                     <td>
                       <input
                         type="checkbox"
-                        value={subscriber.id}
-                        checked={selectedSubscribers.includes(subscriber.id)}
+                        value={movie.id}
+                        checked={selectedMovies.includes(movie.id)}
                         onChange={(e) => {
                           if (e.target.checked) {
-                            setSelectedSubscribers((prev) => [
-                              ...prev,
-                              subscriber.id,
-                            ]);
+                            setSelectedMovies((prev) => [...prev, movie.id]);
                           } else {
-                            setSelectedSubscribers((prev) =>
-                              prev.filter((id) => id !== subscriber.id)
+                            setSelectedMovies((prev) =>
+                              prev.filter((id) => id !== movie.id)
                             );
                           }
                         }}
                       />
                     </td>
-                    <td>{subscriber.id}</td>
+                    <td>{movie.id}</td>
                     <td>
                       <Link
-                        href={`/subscribers/${subscriber.id}`}
+                        href={`/movies/${movie.id}`}
                         className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                        title={subscriber.username}
+                        title={movie.title}
                       >
-                        {subscriber.username}
+                        {movie.title}
                       </Link>
                     </td>
                     <td>
                       <p className="max-w-[300px] truncate">
-                        {subscriber.firstName}
+                        {movie.description}
                       </p>
                     </td>
                     <td>
-                      <p className="max-w-[300px] truncate">
-                        {subscriber.lastName}
-                      </p>
-                    </td>
-                    <td>
-                      <p className="max-w-[300px] truncate">
-                        {subscriber.email}
-                      </p>
+                      <RatingComponent rating={movie.rating} size="" />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          ) : (
+            <p className="text-center">Aucun film trouvé, ajoutez-en un pour afficher la liste.</p>
           )}
         </TableDefaultComponent>
       </section>
@@ -229,12 +220,12 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
             aria-label="modal-title"
             className="flex items-center justify-between pb-2 border-b-2 border-b-black/20"
           >
-            <h3 className="text-xl font-semibold">Supprimer abonées</h3>
+            <h3 className="text-xl font-semibold">Supprimer films</h3>
             <FaTrash className="text-2xl" />
           </div>
           <div aria-label="modal-content" className="flex-1 flex flex-col">
             <p className="flex-1 text-sm">
-              Êtes-vous sûr de vouloir supprimer ces abonées ?
+              Êtes-vous sûr de vouloir supprimer ces films ?
             </p>
             <div
               aria-label="actions"
@@ -250,7 +241,7 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
               <button
                 aria-label="confirm"
                 className="btn bg-tw-error text-tw-text-light"
-                onClick={() => deleteSubscribers()}
+                onClick={() => deleteMovies()}
               >
                 Supprimer
               </button>
@@ -261,4 +252,4 @@ const SubscriberPage: FC<ISubscriberPageProps> = ({}) => {
     </WrapperComponent>
   );
 };
-export default SubscriberPage;
+export default MoviesPage;

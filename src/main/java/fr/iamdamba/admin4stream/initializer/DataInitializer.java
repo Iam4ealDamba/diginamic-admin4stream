@@ -7,8 +7,7 @@ import fr.iamdamba.admin4stream.dtos.movies.MovieCreateDTO;
 import fr.iamdamba.admin4stream.dtos.seasons.SeasonCreateDto;
 import fr.iamdamba.admin4stream.dtos.seasons.SeasonOneDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
-import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
-import fr.iamdamba.admin4stream.dtos.subscribers.SubscriberCreateDto;
+import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;;
 import fr.iamdamba.admin4stream.entities.*;
 import fr.iamdamba.admin4stream.enums.RoleEnum;
 import fr.iamdamba.admin4stream.initializer.mock.MockDataFactory;
@@ -25,7 +24,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-@Profile({"dev"})
+@Profile({ "dev" })
 @Component
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
@@ -40,7 +39,6 @@ public class DataInitializer implements CommandLineRunner {
     private final SeasonRepository seasonRepository;
     private final EpisodeRepository episodeRepository;
     private final MemberRepository memberRepository;
-    private final SubscriberRepository subscriberRepository;
 
     // -------------------------
     // Services
@@ -56,8 +54,6 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     private final EpisodeService episodeService;
     @Autowired
-    private final SubscriberService subscriberService;
-    @Autowired
     private final GenreService genreService;
     @Autowired
     private MeiliSearchService meiliSearchService;
@@ -72,28 +68,30 @@ public class DataInitializer implements CommandLineRunner {
 
         // Uncomment the following line to reset MeiliSearch
         if (movieRepository.count() == 0 && showRepository.count() == 0) {
-            List<String> indexes = List.of("movies", "shows", "members", "episodes", "seasons", "subscribers", "genres");
+            List<String> indexes = List.of("movies", "shows", "members", "episodes", "seasons", "genres");
             meiliSearchService.resetIndexes(indexes);
             for (String index : indexes) {
                 try {
                     switch (index) {
                         case "members":
-                            meiliSearchService.createIndex(index, new String[]{"id", "email", "username"}, new String[]{"email", "username"});
-                            break;
-                        case "subscribers":
-                            meiliSearchService.createIndex(index, new String[]{"id", "email", "username"}, new String[]{"email", "username"});
-                            break;
+                            meiliSearchService.createIndex(index, new String[] { "id", "email", "username" },
+                                    new String[] { "email", "username" });
+                            break; 
                         case "episodes":
-                            meiliSearchService.createIndex(index, new String[]{"id", "title", "rating"}, new String[]{"title"});
+                            meiliSearchService.createIndex(index, new String[] { "id", "title", "rating" },
+                                    new String[] { "title" });
                             break;
                         case "seasons":
-                            meiliSearchService.createIndex(index, new String[]{"id", "title"}, new String[]{"title"});
+                            meiliSearchService.createIndex(index, new String[] { "id", "title" },
+                                    new String[] { "title" });
                             break;
                         case "genres":
-                            meiliSearchService.createIndex(index, new String[]{"id", "name"}, new String[]{"name"});
+                            meiliSearchService.createIndex(index, new String[] { "id", "name" },
+                                    new String[] { "name" });
                             break;
                         default:
-                            meiliSearchService.createIndex(index, new String[]{"id", "title", "year", "rating"}, new String[]{"relatedGenres"});
+                            meiliSearchService.createIndex(index, new String[] { "id", "title", "year", "rating" },
+                                    new String[] { "relatedGenres" });
                     }
                 } catch (Exception e) {
                     logger.error("Error creating index: " + index);
@@ -107,7 +105,8 @@ public class DataInitializer implements CommandLineRunner {
         // -------------------------
         if (genreRepository.count() == 0) {
             List<GenreEntity> genres = MockDataFactory.genreList();
-            List<GenreCreateDTO> genresToCreate = genres.stream().map(genre -> GenreCreateDTO.builder().name(genre.getName()).build()).toList();
+            List<GenreCreateDTO> genresToCreate = genres.stream()
+                    .map(genre -> GenreCreateDTO.builder().name(genre.getName()).build()).toList();
 
             for (GenreCreateDTO genreCreateDTO : genresToCreate) {
                 try {
@@ -151,8 +150,8 @@ public class DataInitializer implements CommandLineRunner {
         // -------------------------
         if (showRepository.count() == 0) {
 
-            List<ShowCreateDTO> showsToCreate = MockDataFactory.
-                    showList(savedGenres).stream().map(show -> ShowCreateDTO.builder()
+            List<ShowCreateDTO> showsToCreate = MockDataFactory.showList(savedGenres).stream()
+                    .map(show -> ShowCreateDTO.builder()
                             .title(show.getTitle())
                             .description(show.getDescription())
                             .duration(show.getDuration())
@@ -160,7 +159,8 @@ public class DataInitializer implements CommandLineRunner {
                             .rating(show.getRating())
                             .image(show.getImage())
                             .relatedGenres(show.getRelatedGenreEntities())
-                            .build()).toList();
+                            .build())
+                    .toList();
 
             List<ShowOneDTO> showsDtos = new ArrayList<>();
 
@@ -173,7 +173,6 @@ public class DataInitializer implements CommandLineRunner {
                     logger.error(e.getMessage());
                 }
             }
-
 
             for (ShowOneDTO showOne : showsDtos) {
                 List<SeasonCreateDto> seasonsToCreate = MockDataFactory.seasonsForShow(showOne);
@@ -190,9 +189,9 @@ public class DataInitializer implements CommandLineRunner {
                     }
                 }
 
-
                 for (SeasonOneDto seasonOne : seasonsDtos) {
-                    List<EpisodeCreateDTO> episodesToCreate = MockDataFactory.episodesForSeason(seasonOne, showOne.getTitle());
+                    List<EpisodeCreateDTO> episodesToCreate = MockDataFactory.episodesForSeason(seasonOne,
+                            showOne.getTitle());
 
                     // Create episodes
                     for (EpisodeCreateDTO episode : episodesToCreate) {
@@ -213,8 +212,7 @@ public class DataInitializer implements CommandLineRunner {
         if (memberRepository.count() == 0) {
             List<MemberEntity> members = List.of(
                     MockDataFactory.member("admin", RoleEnum.ADMIN),
-                    MockDataFactory.member("member", RoleEnum.MEMBER)
-            );
+                    MockDataFactory.member("member", RoleEnum.MEMBER));
 
             for (MemberEntity member : members) {
                 AuthRegisterDto registerDto = new AuthRegisterDto();
@@ -228,28 +226,6 @@ public class DataInitializer implements CommandLineRunner {
                     authService.register(registerDto);
                 } catch (Exception e) {
                     System.out.println("Error registering member: " + member.getUsername());
-                }
-            }
-        }
-
-        // -------------------------
-        // 5. Subscribers
-        // -------------------------
-        if (subscriberRepository.count() == 0) {
-            List<SubscriberEntity> subscribers = List.of(
-                    MockDataFactory.subscriber("user1"),
-                    MockDataFactory.subscriber("user2"),
-                    MockDataFactory.subscriber("user3"),
-                    MockDataFactory.subscriber("user4"),
-                    MockDataFactory.subscriber("user5")
-            );
-
-            for (SubscriberEntity subscriber : subscribers) {
-                try {
-                    SubscriberCreateDto subscriberCreateDto = SubscriberCreateDto.builder().username(subscriber.getUsername()).email(subscriber.getEmail()).password(subscriber.getPassword()).avatar(subscriber.getAvatar()).firstName(subscriber.getFirstName()).lastName(subscriber.getLastName()).lastName(subscriber.getLastName()).build();
-                    subscriberService.save(subscriberCreateDto);
-                } catch (Exception e) {
-                    System.out.println("Error registering subscriber: " + subscriber.getUsername());
                 }
             }
         }

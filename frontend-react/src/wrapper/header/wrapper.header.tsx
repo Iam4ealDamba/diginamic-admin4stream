@@ -12,7 +12,7 @@ import {
   setCurrentUserReducer,
   setLogoutReducer,
 } from "@/store/currentSlice/current.slice";
-import { UserOneModel } from "@/models/entities/user/user.model";
+import { MemberOneModel } from "@/models/entities/member/member.model";
 import Link from "next/link";
 import { customAxiosClient } from "@/services/axios.service";
 
@@ -23,8 +23,8 @@ interface IWrapperHeaderProps {}
 const WrapperHeader: FC<IWrapperHeaderProps> = ({}) => {
   // Hooks
   const [isLoading, setIsLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState<UserOneModel>(
-    {} as UserOneModel
+  const [currentUser, setCurrentUser] = useState<MemberOneModel>(
+    {} as MemberOneModel
   );
 
   // Reducer
@@ -59,6 +59,8 @@ const WrapperHeader: FC<IWrapperHeaderProps> = ({}) => {
       })
       .then((res) => res.data);
 
+    console.log(response);
+
     if (response.code !== 200) {
       executeToast("Une erreur est survenue !", response.message);
     } else {
@@ -77,7 +79,7 @@ const WrapperHeader: FC<IWrapperHeaderProps> = ({}) => {
       dispatch(setLogoutReducer());
 
       // reset current user
-      setCurrentUser({} as UserOneModel);
+      setCurrentUser({} as MemberOneModel);
 
       // send to signin page
       location.href = "/signin";
@@ -131,7 +133,7 @@ const WrapperHeader: FC<IWrapperHeaderProps> = ({}) => {
                 className="menu dropdown-content bg-base-200 rounded-box z-1 mt-4 w-52 p-2 shadow-sm"
               >
                 <li>
-                  <Link href={`/members/${currentUser.id}`}>Mon profil</Link>
+                  <Link href={`/members/me`}>Mon profil</Link>
                 </li>
                 <li>
                   <button onClick={handleLogout()}>Deconnexion</button>

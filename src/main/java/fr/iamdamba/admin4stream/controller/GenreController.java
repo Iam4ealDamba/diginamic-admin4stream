@@ -30,7 +30,6 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
      */
     @Override
     @GetMapping
-
     public ResponseEntity all() {
         try {
             List<GenreOneDTO> genres = genreService.findAll();

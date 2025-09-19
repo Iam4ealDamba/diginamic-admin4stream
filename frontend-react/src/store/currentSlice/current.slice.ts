@@ -1,23 +1,23 @@
-import { UserOneModel } from "@/models/entities/user/user.model";
+import { MemberOneModel } from "@/models/entities/member/member.model";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-type UserOneType = {
-  user: UserOneModel;
+type MemberOneType = {
+  user: MemberOneModel;
 };
 
-const initialState: UserOneType = {
-  user: {} as UserOneModel,
+const initialState: MemberOneType = {
+  user: {} as MemberOneModel,
 };
 
 export const currentSlice = createSlice({
   name: "current",
   initialState,
   reducers: {
-    setCurrentUserReducer: (state, action: PayloadAction<UserOneModel>) => {
+    setCurrentUserReducer: (state, action: PayloadAction<MemberOneModel>) => {
       state.user = action.payload;
     },
     setLogoutReducer: (state) => {
-      state.user = {} as UserOneModel;
+      state.user = {} as MemberOneModel;
     },
   },
 });

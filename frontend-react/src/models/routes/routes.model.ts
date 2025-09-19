@@ -26,12 +26,12 @@ export const apiRoutes = {
     base: "/members",
     search: "/members/search",
   },
-  subscribers: {
-    base: "/subscribers",
-    search: "/subscribers/search",
-  },
   genres: {
     base: "/genres",
     search: "/genres/search",
+  },
+  dashboard: {
+    stats: "/dashboard/stats",
+    notifications: "/dashboard/notifications",
   },
 };

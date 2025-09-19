@@ -33,15 +33,21 @@ public class SecureConfig {
 
     private static final Map<String, String> ROLES = Map.of(
             "ADMIN", "ADMIN",
-            "MEMBER", "MEMBER",
-            "SUBSCRIBER", "SUBSCRIBER"
+            "MEMBER", "MEMBER"
     );
 
-    private static final String[] WHITELIST =  {
+    private static final String[] WHITELIST = {
+            // Swagger
             "/swagger-ui.html",
             "/swagger-ui/**",
             "/v3/api-docs/**",
+            "/v3/api-docs.yaml",
+            "/swagger-resources",
+            "/swagger-resources/**",
+            "/webjars/**",
+            // Actuator
             "/actuator/**",
+            // Auth
             "/api/auth/login",
             "/api/auth/register",
             "/api/auth/refresh"
@@ -57,21 +63,12 @@ public class SecureConfig {
             "/api/episodes/**",
             // ------ Genre ------
             "/api/genres/**",
-            // ------ Member ------
-            "/api/members",
-            "/api/members/search",
             // ------ Movie ------
             "/api/movies/**",
             // ------ Season ------
             "/api/seasons/**",
             // ------ Show ------
             "/api/shows/**",
-            // ------ Subscriber ------
-            "/api/subscribers/**",
-    };
-
-    private static final String[] ADMIN_MATCHERS = {
-            "/api/auth/update-password/{id}",
     };
 
     @Bean
@@ -87,11 +84,10 @@ public class SecureConfig {
                         // |||||| Allow route for Admin and Member ||||||
                         .requestMatchers(AUTH_MATCHERS).hasAnyRole(ROLES.get("ADMIN"), ROLES.get("MEMBER"))
                         // |||||| Allow route for Admin only ||||||
-                        .requestMatchers(HttpMethod.GET, "/api/members/{id}").hasRole(ROLES.get("ADMIN"))
-                        .requestMatchers(HttpMethod.PUT, "/api/members/{id}").hasRole(ROLES.get("ADMIN"))
-                        .requestMatchers(HttpMethod.DELETE, "/api/members/{id}").hasRole(ROLES.get("ADMIN"))
-                        // |||||| Allow route for Member only ||||||
-                        .requestMatchers(HttpMethod.GET, "/api/members/{id}").hasRole(ROLES.get("MEMBER"))
+                        .requestMatchers(HttpMethod.GET, "/api/members/**").hasRole(ROLES.get("ADMIN"))
+                        .requestMatchers(HttpMethod.POST, "/api/members/**").hasRole(ROLES.get("ADMIN"))
+                        .requestMatchers(HttpMethod.PUT, "/api/members/**").hasRole(ROLES.get("ADMIN"))
+                        .requestMatchers(HttpMethod.DELETE, "/api/members/**").hasRole(ROLES.get("ADMIN"))
                         // |||||| Allow route for Auth ||||||
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter(), UsernamePasswordAuthenticationFilter.class)
@@ -139,6 +135,7 @@ public class SecureConfig {
      */
     @Bean
     public JwtAuthFilter jwtAuthFilter() {
+
         return new JwtAuthFilter();
     }
 }

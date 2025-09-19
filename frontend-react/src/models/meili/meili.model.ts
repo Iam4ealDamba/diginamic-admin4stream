@@ -27,13 +27,3 @@ export type MeiliResponseShowsModel<T> = {
   timeTookInMs: number;
   total: number;
 };
-
-export type MeiliResponseSubscribersModel<T> = {
-  roleToFilter: string;
-  hits: T[];
-  limit: number;
-  offset: number;
-  query: string;
-  timeTookInMs: number;
-  total: number;
-};
