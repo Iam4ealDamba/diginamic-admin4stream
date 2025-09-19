@@ -1,245 +1,181 @@
 "use client";
 
-import TableLoaderComponent from "@/components/loader/table-loader/page";
-import RegularModalComponent from "@/components/modals/regular-modal/page";
-import TableDefaultComponent from "@/components/tables/default/page";
-import { executeToast } from "@/components/toast/toast.component";
-import { GenreOneModel } from "@/models/entities/genre/genre.model";
-import ResponseModel from "@/models/response/response.model";
-import { customAxiosClient } from "@/services/axios.service";
-import WrapperComponent from "@/wrapper/wrapper";
-import axios from "axios";
-import { getCookie } from "cookies-next";
-import Link from "next/link";
-// ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
-
 import { FC, useEffect, useRef, useState } from "react";
-import { set } from "react-hook-form";
-import { FaTags, FaTrash, FaUsers } from "react-icons/fa";
+import Link from "next/link";
 import { HiOutlinePlusCircle } from "react-icons/hi";
+import {
+  FaChevronLeft,
+  FaChevronRight,
+  FaSearch,
+  FaTrash,
+  FaTag,
+} from "react-icons/fa";
+import WrapperComponent from "@/wrapper/wrapper";
+import { customAxiosClient } from "@/services/axios.service";
+import ReactPaginate from "react-paginate";
+import { getCookie } from "cookies-next";
+import ResponseModel from "@/models/response/response.model";
+import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import { GenreOneModel } from "@/models/entities/genre/genre.model";
 
-// ||||||||||||||||||||||||||||| GenresPage Component ||||||||||||||||||||||||||||||||||||
-
-interface IGenresPageProps {}
-
-const GenresPage: FC<IGenresPageProps> = ({}) => {
-  // ||||||| Variables |||||||
-  const title = "Tous les genres";
-
-  // |||||| Hooks |||||||
+const GenresPage: FC = () => {
   const [genres, setGenres] = useState<GenreOneModel[]>([]);
-  const [selectedGenres, setSelectedGenres] = useState<number[]>([]);
-  const [query, setQuery] = useState<string>("");
-  const [limit, setLimit] = useState<number>(10);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageCount, setPageCount] = useState<number>(0);
-  const [isFetching, setIsFetching] = useState<boolean>(true);
-  const [showModal, setShowModal] = useState<boolean>(false);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageCount, setPageCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const selectAllRef = useRef<HTMLInputElement>(null);
+  // paramètres de pagination
+  const limit = 10;
 
-  // ||||||| Functions ||||||
   const fetchGenres = async () => {
-    let results = await customAxiosClient
-      .post(
-        "/api/genres/search",
-        {
-          query: query,
-          limit: limit,
-          offset: (currentPage - 1) * limit,
-        },
-        {
-          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-        }
-      )
-      .then((res) => res.data);
+    try {
+      setLoading(true);
 
-    if (results.code === 200) {
-      setGenres(results.data.hits);
-      setPageCount(results.data.nbPages);
-    } else {
-      setGenres([] as GenreOneModel[]);
-      setPageCount(0);
-    }
+      const token = getCookie("JTS");
 
-    setIsFetching(false);
-  };
-  const deleteGenres = async () => {
-    console.log(selectedGenres);
-    if (selectedGenres.length > 0) {
-      for (let id in selectedGenres) {
-        let response = await customAxiosClient
-          .delete(`/api/genres/delete?id=${selectedGenres[id]}`, {
-            headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-          })
-          .then((res) => res.data);
+      const res = await customAxiosClient
+        .post<ResponseModel<MeiliResponseMovieModel<any>>>(
+          "/api/genres/search",
+          {
+            query,
+            limit,
+            offset: (page - 1) * limit,
+          },
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        )
+        .then((res) => res.data);
 
-        if (response.code !== 200) {
-          executeToast("error", response.message);
-        } else {
-          executeToast("success", response.message);
-        }
+      if (res.code === 200) {
+        setGenres(res.data.hits);
+        setPageCount(Math.ceil(res.data.total / limit));
+      } else {
+        setGenres([]);
+        setPageCount(0);
       }
-      setSelectedGenres([]);
-      location.reload();
-    }
-  };
-  const selectAll = () => {
-    if (selectedGenres.length === genres?.length) {
-      setSelectedGenres([]);
-    } else {
-      setSelectedGenres(genres?.map((genre) => genre.id) || []);
-    }
-  };
-  const handlePageChange = (event: { selected: number }) => {
-    setCurrentPage(event.selected + 1);
-    setIsFetching(true);
-    setSelectedGenres([]);
-
-    if (selectAllRef.current) {
-      selectAllRef.current.checked = false;
+    } catch (err) {
+      console.error("Erreur API genres", err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // ||||||| UseEffects |||||||
   useEffect(() => {
     fetchGenres();
-  }, [isFetching]);
+  }, [page]);
 
-  // Return
+  const handlePageChange = (selectedItem: { selected: number }) => {
+    setPage(selectedItem.selected + 1);
+  };
+
+  if (loading) {
+    return (
+      <WrapperComponent>
+        <p className="text-center p-6">Chargement des genres...</p>
+      </WrapperComponent>
+    );
+  }
+
   return (
     <WrapperComponent>
-      <section aria-label="genres-page" className="flex flex-col gap-y-8">
-        <section
-          aria-label="title"
-          className="flex items-center justify-between"
-        >
-          <div
-            aria-label="left"
-            className="flex items-center justify-between gap-x-2"
+      <div className="p-6 space-y-8">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold flex items-center gap-2">
+            <FaTag className="text-primary" /> Genres
+          </h1>
+          <Link href="/genres/add" className="btn btn-primary gap-2">
+            <HiOutlinePlusCircle /> Ajouter un genre
+          </Link>
+        </div>
+
+        {/* Search */}
+        <div className="form-control">
+          <input
+            type="text"
+            placeholder="Rechercher un genre..."
+            className="input input-bordered w-full max-w-md"
+            value={query}
+            ref={searchInputRef}
+            onChange={(e) => {
+              setPage(1);
+              setQuery(e.target.value);
+            }}
+          />
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setPage(1);
+              fetchGenres();
+            }}
           >
-            <div
-              aria-label="text"
-              className="flex items-center justify-between gap-x-2"
-            >
+            <FaSearch />
+            Rechercher
+          </button>
+        </div>
+
+        {/* Genres Grid */}
+        {genres.length === 0 ? (
+          <p className="text-center text-gray-500">Aucun genre trouvé.</p>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {genres.map((genre) => (
               <div
-                aria-label="icon"
-                className="flex items-center justify-center h-10 w-10 rounded-full bg-tw-secondary text-tw-text-light"
+                key={genre.id}
+                className="card shadow-md bg-base-100 p-4 flex flex-col justify-between"
               >
-                <FaTags className="text-2xl" />
+                <div>
+                  <h2 className="text-lg font-semibold">{genre.name}</h2>
+                </div>
+                <div className="card-actions justify-end mt-4">
+                  <Link
+                    href={`/genres/${genre.id}`}
+                    className="btn btn-sm btn-outline"
+                  >
+                    Détails
+                  </Link>
+                  <button className="btn btn-sm btn-error">
+                    <FaTrash />
+                  </button>
+                </div>
               </div>
-              <h1>{title}</h1>
-            </div>
+            ))}
           </div>
-          <div aria-label="right" className="space-x-4">
-            <button
-              className="btn text-tw-text-light bg-tw-error"
-              hidden={!selectedGenres.length}
-              onClick={() => setShowModal(true)}
-            >
-              <FaTrash className="text-2xl" />
-              Tout supprimer
-            </button>
-            <Link className="btn text-tw-text-light" href="/genres/add">
-              <HiOutlinePlusCircle className="text-2xl" />
-              Ajouter un genre
-            </Link>
+        )}
+
+        {/* Pagination */}
+        {pageCount > 1 && (
+          <div className="flex justify-center mt-8">
+            <ReactPaginate
+              breakLabel="..."
+              nextLabel={
+                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                  <FaChevronRight className="cursor-pointer h-6 w-6 text-tw-text-light" />
+                  <p>Suivant</p>
+                </button>
+              }
+              onPageChange={handlePageChange}
+              pageRangeDisplayed={3}
+              marginPagesDisplayed={2}
+              pageCount={pageCount}
+              previousLabel={
+                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                  <FaChevronLeft className="cursor-pointer h-6 w-6 text-tw-text-light" />
+                  <p>Précédent</p>
+                </button>
+              }
+              containerClassName="flex items-center gap-x-4"
+              pageClassName="btn text-white"
+              activeClassName="btn-active bg-tw-primary text-white"
+            />
           </div>
-        </section>
-        <TableDefaultComponent
-          pageCount={pageCount}
-          handlePageChange={handlePageChange}
-        >
-          {isFetching ? (
-            <TableLoaderComponent></TableLoaderComponent>
-          ) : (
-            <table className="table table-sm">
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      id=""
-                      onClick={selectAll}
-                      ref={selectAllRef}
-                    />
-                  </th>
-                  <th>Id</th>
-                  <th>Nom du genre</th>
-                </tr>
-              </thead>
-              <tbody>
-                {genres?.map((genre) => (
-                  <tr key={genre.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        value={genre.id}
-                        checked={selectedGenres.includes(genre.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedGenres((prev) => [...prev, genre.id]);
-                          } else {
-                            setSelectedGenres((prev) =>
-                              prev.filter((id) => id !== genre.id)
-                            );
-                          }
-                        }}
-                      />
-                    </td>
-                    <td>{genre.id}</td>
-                    <td>
-                      <Link
-                        href={`/genres/${genre.id}`}
-                        className="max-w-[300px] truncate cursor-pointer font-semibold underline hover:text-tw-primary"
-                        title={genre.name}
-                      >
-                        {genre.name}
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </TableDefaultComponent>
-      </section>
-      <RegularModalComponent showModal={showModal}>
-        <section className="h-full flex flex-col gap-y-4">
-          <div
-            aria-label="modal-title"
-            className="flex items-center justify-between pb-2 border-b-2 border-b-black/20"
-          >
-            <h3 className="text-xl font-semibold">Supprimer genres</h3>
-            <FaTrash className="text-2xl" />
-          </div>
-          <div aria-label="modal-content" className="flex-1 flex flex-col">
-            <p className="flex-1 text-sm">
-              Êtes-vous sûr de vouloir supprimer ces genres ?
-            </p>
-            <div
-              aria-label="actions"
-              className="flex items-center justify-end gap-x-4"
-            >
-              <button
-                aria-label="cancel"
-                className="btn btn-secondary"
-                onClick={() => setShowModal(false)}
-              >
-                Annuler
-              </button>
-              <button
-                aria-label="confirm"
-                className="btn bg-tw-error text-tw-text-light"
-                onClick={() => deleteGenres()}
-              >
-                Supprimer
-              </button>
-            </div>
-          </div>
-        </section>
-      </RegularModalComponent>
+        )}
+      </div>
     </WrapperComponent>
   );
 };
+
 export default GenresPage;

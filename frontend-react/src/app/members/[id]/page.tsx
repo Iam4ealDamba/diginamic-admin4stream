@@ -6,7 +6,6 @@ import TabsDetailsComponent from "@/components/tabs/details/page";
 import MemberTabsEditComponent from "@/components/tabs/edit/member/page";
 import MediaTabsEditComponent from "@/components/tabs/edit/page";
 import { MemberOneModel } from "@/models/entities/member/member.model";
-import { UserOneModel } from "@/models/entities/user/user.model";
 import ResponseModel from "@/models/response/response.model";
 import { customAxiosClient } from "@/services/axios.service";
 import { useAppDispatch, useAppSelector } from "@/store/store";

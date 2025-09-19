@@ -154,7 +154,7 @@ const ShowAddPage: FC<IShowAddPageProps> = ({}) => {
             >
               <div aria-label="left" className="flex flex-col gap-y-4">
                 <div aria-label="go-back" className="flex">
-                  <Link href="/movies" className="flex items-center gap-x-2">
+                  <Link href="/shows" className="flex items-center gap-x-2">
                     <FaChevronLeft className="text-2xl" />
                     <span className="text-sm font-semibold">
                       Revenir à la liste

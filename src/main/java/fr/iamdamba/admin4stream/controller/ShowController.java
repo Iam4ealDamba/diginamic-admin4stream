@@ -10,6 +10,7 @@ import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.ShowService;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +30,8 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (result != null) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result.toMap()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Show not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -64,7 +66,8 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (show.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", show.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Show not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -84,7 +87,8 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (show.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", show.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Show not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -105,7 +109,8 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (show.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", show.get()));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Show not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
@@ -125,7 +130,8 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (show.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Show num." + id + " has been deleted", null));
             } else {
-                return ResponseEntity.ok(new ResponseModel(400, "Show not found", null));
+               return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));

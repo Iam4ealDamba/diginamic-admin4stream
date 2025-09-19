@@ -1,0 +1,27 @@
+# --------------------
+# Spring Boot
+# --------------------
+server.port=${PORT:8080}
+# --------------------
+# Open API
+# --------------------
+springdoc.swagger-ui.path=${SWAGGER_UI_PATH}
+springdoc.swagger-ui.operationsSorter=method
+# --------------------
+# PostgreSQL
+# --------------------
+spring.datasource.url=${SPRING_DATASOURCE_URL}
+spring.datasource.username=${SPRING_DATASOURCE_USERNAME}
+spring.datasource.password=${SPRING_DATASOURCE_PASSWORD}
+spring.jpa.hibernate.ddl-auto=${JPA_DDL_AUTO}
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+# --------------------
+# MeiliSearch
+# --------------------
+meilisearch.host=${MEILISEARCH_HOST}
+meilisearch.master-key=${MEILISEARCH_KEY}
+# --------------------
+# Security
+# --------------------
+jwt.secret=${JWT_SECRET}
+spring.security.user.password=${SPRING_SECURITY_USER_PASSWORD}

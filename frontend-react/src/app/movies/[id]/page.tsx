@@ -1,207 +1,202 @@
 "use client";
 
-import RegularModalComponent from "@/components/modals/regular-modal/page";
-import TabsDetailsComponent from "@/components/tabs/details/page";
-import MediaTabsEditComponent from "@/components/tabs/edit/page";
 import { MovieOneModel } from "@/models/movie/movie.model";
 import ResponseModel from "@/models/response/response.model";
 import { customAxiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
-import axios from "axios";
 import { getCookie } from "cookies-next";
-import Link from "next/link";
 import { useParams } from "next/navigation";
-// ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
-
 import { FC, useEffect, useState } from "react";
-import { FaChevronLeft, FaFilm, FaTrash } from "react-icons/fa";
+import { FaChevronLeft, FaTrash, FaFilm, FaSave } from "react-icons/fa";
+import Link from "next/link";
 
-// ||||||||||||||||||||||||||||| MovieDetailsPage Component ||||||||||||||||||||||||||||||||||||
-
-interface IMovieDetailsPageProps {}
-
-const MovieDetailsPage: FC<IMovieDetailsPageProps> = ({}) => {
-  // ||||||| Variables |||||||
-  const title = "Détails du Film";
-
-  // ||||||| States |||||||
+const MovieDetailsPage: FC = () => {
   const params = useParams();
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [showModal, setShowModal] = useState<boolean>(false);
-  const [movie, setMovie] = useState<MovieOneModel>();
-  const [tabsContent, setTabsContent] = useState<{
-    details: boolean;
-    edit: boolean;
-  }>({
-    details: true,
-    edit: false,
-  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [movie, setMovie] = useState<MovieOneModel | null>(null);
+  const [activeTab, setActiveTab] = useState<"details" | "edit">("details");
 
-  // ||||||| Functions |||||||
   const fetchMovie = async () => {
-    if (params.id) {
-      let results = await customAxiosClient
-        .get(`/api/movies/one/${params.id}`, {
-          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-        })
-        .then((res) => res.data as ResponseModel<MovieOneModel>);
-      if (results.code === 200) {
-        setMovie(results.data);
-      }
-
+    try {
+      setIsLoading(true);
+      const token = getCookie("JTS");
+      const res = await customAxiosClient.get<ResponseModel<MovieOneModel>>(
+        `/api/movies/one/${params.id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setMovie(res.data.data);
+    } catch (err) {
+      console.error("Erreur chargement film", err);
+    } finally {
       setIsLoading(false);
     }
   };
-  const deleteMovie = async () => {
-    if (params.id) {
-      let results = await customAxiosClient
-        .delete(`/api/movies/delete?id=${params.id}`, {
-          headers: { Authorization: `Bearer ${getCookie("JTS")}` },
-        })
-        .then((res) => res.data);
-      if (results.code === 200) {
-        window.location.href = "/movies";
-      } else {
-        console.log(results.data.message);
-      }
-    }
-  };
-  const changeTab = (tabName: string) => {
-    switch (tabName) {
-      case "details":
-        setTabsContent({
-          details: true,
-          edit: false,
-        });
-        break;
-      case "edit":
-        setTabsContent({
-          details: false,
-          edit: true,
-        });
-        break;
-    }
-  };
 
-  // ||||||| Effects |||||||
   useEffect(() => {
     fetchMovie();
-  }, []);
+  }, [params.id]);
 
-  // Return
+  if (isLoading) {
+    return (
+      <WrapperComponent>
+        <p className="text-center p-6">Chargement...</p>
+      </WrapperComponent>
+    );
+  }
+
+  if (!movie) {
+    return (
+      <WrapperComponent>
+        <p className="text-center p-6 text-error">Film introuvable</p>
+      </WrapperComponent>
+    );
+  }
+
   return (
     <WrapperComponent>
-      {isLoading ? (
-        <div>Chargement...</div>
-      ) : (
-        <>
-          <RegularModalComponent showModal={showModal}>
-            <section className="h-full flex flex-col gap-y-4">
-              <div
-                aria-label="modal-title"
-                className="flex items-center justify-between pb-2 border-b-2 border-b-black/20"
-              >
-                <h3 className="text-xl font-semibold">Supprimer film</h3>
-                <FaTrash className="text-2xl" />
-              </div>
-              <div aria-label="modal-content" className="flex-1 flex flex-col">
-                <p className="flex-1 text-sm">
-                  Êtes-vous sûr de vouloir supprimer ce film ?
-                </p>
-                <div
-                  aria-label="actions"
-                  className="flex items-center justify-end gap-x-4"
-                >
-                  <button
-                    aria-label="cancel"
-                    className="btn btn-secondary"
-                    onClick={() => setShowModal(false)}
-                  >
-                    Annuler
-                  </button>
-                  <button
-                    aria-label="confirm"
-                    className="btn bg-tw-error text-tw-text-light"
-                    onClick={() => deleteMovie()}
-                  >
-                    Supprimer
-                  </button>
-                </div>
-              </div>
-            </section>
-          </RegularModalComponent>
-          <section
-            aria-label="movie-details-page"
-            className="flex flex-col gap-y-8"
+      <div className="p-6 space-y-8">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <Link href="/movies" className="btn btn-outline gap-2">
+            <FaChevronLeft /> Revenir à la liste
+          </Link>
+          <button className="btn btn-error gap-2">
+            <FaTrash /> Supprimer
+          </button>
+        </div>
+
+        {/* Titre */}
+        <div className="flex items-center gap-3">
+          <FaFilm className="text-3xl text-primary" />
+          <h1 className="text-2xl font-bold">Détails du Film</h1>
+        </div>
+
+        {/* Onglets */}
+        <div className="tabs mb-0">
+          <a
+            className={`tab tab-bordered ${
+              activeTab === "details" ? "tab-active font-bold" : ""
+            }`}
+            onClick={() => setActiveTab("details")}
           >
-            <section
-              aria-label="title"
-              className="flex items-end justify-between"
-            >
-              <div aria-label="left" className="flex flex-col gap-y-4">
-                <div aria-label="go-back" className="flex">
-                  <Link href="/movies" className="flex items-center gap-x-2">
-                    <FaChevronLeft className="text-2xl" />
-                    <span className="text-sm font-semibold">
-                      Revenir à la liste
+            Détails du film
+          </a>
+          <a
+            className={`tab tab-bordered ${
+              activeTab === "edit" ? "tab-active font-bold" : ""
+            }`}
+            onClick={() => setActiveTab("edit")}
+          >
+            Éditer le film
+          </a>
+        </div>
+
+        <div className="divider mt-0"></div>
+
+        {/* Tab: Détails */}
+        {activeTab === "details" && (
+          <div className="card bg-white shadow-lg rounded-xl p-6">
+            <div className="flex flex-col md:flex-row gap-6">
+              <img
+                src={movie.image || "https://placehold.co/200x300"}
+                alt={movie.title}
+                className="w-40 rounded-lg shadow-md object-cover"
+              />
+              <div className="flex-1 space-y-3">
+                <h2 className="text-2xl font-bold">{movie.title}</h2>
+                <p>
+                  <span className="font-semibold">Synopsis :</span>{" "}
+                  {movie.description}
+                </p>
+                <p>
+                  <span className="font-semibold">Année :</span> {movie.year}
+                </p>
+                <p>
+                  <span className="font-semibold">Durée :</span>{" "}
+                  {movie.duration} min
+                </p>
+                <p>
+                  <span className="font-semibold">Note :</span> ⭐{" "}
+                  {movie.rating}
+                  /5
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {movie.relatedGenres?.map((g: string) => (
+                    <span key={g} className="badge badge-primary">
+                      {g}
                     </span>
-                  </Link>
-                </div>
-                <div
-                  aria-label="text"
-                  className="flex items-center justify-between gap-x-2"
-                >
-                  <div
-                    aria-label="icon"
-                    className="flex items-center justify-center h-10 w-10 rounded-full bg-tw-secondary text-tw-text-light"
-                  >
-                    <FaFilm className="text-2xl" />
-                  </div>
-                  <h1>{title}</h1>
+                  ))}
                 </div>
               </div>
-              <div aria-label="right" className="space-x-4">
-                <button
-                  className="btn text-tw-text-light bg-tw-error"
-                  onClick={() => setShowModal(true)}
-                >
-                  <FaTrash className="text-2xl" />
-                  Supprimer
-                </button>
+            </div>
+          </div>
+        )}
+
+        {/* Tab: Edit */}
+        {activeTab === "edit" && (
+          <form className="card bg-white shadow-lg rounded-xl p-6 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="form-control">
+                <label className="label">Titre</label>
+                <input
+                  type="text"
+                  defaultValue={movie.title}
+                  className="input input-bordered"
+                />
               </div>
-            </section>
-            <section
-              aria-label="tabs"
-              className="flex items-center mt-4 gap-x-6 w-full h-12 border-b-2 border-tw-text-dark/30"
-            >
-              <button
-                className={`text-sm font-semibold ${
-                  tabsContent.details ? "" : "text-tw-text-dark/50"
-                }`}
-                onClick={() => changeTab("details")}
-              >
-                Détails du film
+              <div className="form-control">
+                <label className="label">Année</label>
+                <input
+                  type="text"
+                  defaultValue={movie.year}
+                  className="input input-bordered"
+                />
+              </div>
+              <div className="form-control md:col-span-2">
+                <label className="label">Description</label>
+                <textarea
+                  defaultValue={movie.description}
+                  className="textarea textarea-bordered"
+                ></textarea>
+              </div>
+              <div className="form-control">
+                <label className="label">Durée (min)</label>
+                <input
+                  type="number"
+                  defaultValue={movie.duration}
+                  className="input input-bordered"
+                />
+              </div>
+              <div className="form-control">
+                <label className="label">Note</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  defaultValue={movie.rating}
+                  className="input input-bordered"
+                />
+              </div>
+              <div className="form-control md:col-span-2">
+                <label className="label">Poster (URL)</label>
+                <input
+                  type="text"
+                  defaultValue={movie.image}
+                  className="input input-bordered"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button type="submit" className="btn btn-success">
+                <FaSave /> Sauvegarder
               </button>
-              <button
-                className={`text-sm font-semibold ${
-                  tabsContent.edit ? "" : "text-tw-text-dark/50"
-                }`}
-                onClick={() => changeTab("edit")}
-              >
-                Editer le film
-              </button>
-            </section>
-          </section>
-          <section className="mt-6">
-            {tabsContent.details ? (
-              <TabsDetailsComponent data={movie as MovieOneModel} />
-            ) : (
-              <MediaTabsEditComponent media={movie as MovieOneModel} />
-            )}
-          </section>
-        </>
-      )}
+            </div>
+          </form>
+        )}
+      </div>
     </WrapperComponent>
   );
 };
+
 export default MovieDetailsPage;
