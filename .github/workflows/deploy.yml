@@ -31,7 +31,7 @@ jobs:
 
       - name: Extract Docker Metadata
         id: meta
-        uses: docker/metadata-actions@v5
+        uses: docker/metadata-action@v5
         with:
           images: ghcr.io/iam4ealdamba/diginamic-admin4stream
           tags: |
