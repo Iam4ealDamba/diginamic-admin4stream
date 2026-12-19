@@ -19,6 +19,11 @@ WORKDIR /app
 # Copier le jar généré
 COPY --from=builder /app/target/*.jar app.jar
 
+# Install curl via apt
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl \
+  && rm -rf /var/lib/apt/lists/*
+
 # Port exposé
 EXPOSE 8080
 

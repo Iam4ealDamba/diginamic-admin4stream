@@ -13,6 +13,12 @@ services:
       - ${POSTGRES_PORT}:5432
     networks:
       - admin4stream
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   meilisearch:
     image: ${MEILISEARCH_IMG}
@@ -25,39 +31,67 @@ services:
       - meilisearch_data:/meili_data
     networks:
       - admin4stream
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://127.0.0.1:7700/health || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   backend:
-    image: ghcr.io/iam4ealdamba/diginamic-admin4stream:latest
+    image: admin4stream:local
     #    build: .
     restart: always
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
-      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
-      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
-      JPA_DDL_AUTO: validate
+      SPRING_DATASOURCE_URL: ${POSTGRES_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO}
       MEILISEARCH_HOST: ${MEILISEARCH_HOST}
       MEILISEARCH_KEY: ${MEILISEARCH_KEY}
       JWT_SECRET: ${JWT_SECRET}
       SPRING_SECURITY_USER_PASSWORD: ${SPRING_SECURITY_USER_PASSWORD}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_FIRST_NAME: ${ADMIN_FIRST_NAME}
+      ADMIN_LAST_NAME: ${ADMIN_LAST_NAME}
     ports:
       - ${PORT}:8080
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
     networks:
       - admin4stream
-
-  nginx:
-    image: nginx:alpine
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
-    ports:
-      - "80:80"
-      - "443:443"
-    depends_on:
-      - backend
-    networks:
-      - admin4stream
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:8080/actuator/health || exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+#
+#  nginx:
+#    image: nginx:alpine
+#    volumes:
+#      - ./nginx.conf:/etc/nginx/nginx.conf
+#    ports:
+#      - "80:80"
+#      - "443:443"
+#    depends_on:
+#      - backend
+#    networks:
+#      - admin4stream
 
 volumes:
   postgres_data:

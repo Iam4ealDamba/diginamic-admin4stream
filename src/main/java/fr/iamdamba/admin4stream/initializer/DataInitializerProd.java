@@ -1,10 +1,8 @@
 package fr.iamdamba.admin4stream.initializer;
 
-import java.util.List;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -13,49 +11,72 @@ import fr.iamdamba.admin4stream.dtos.auth.AuthRegisterDto;
 import fr.iamdamba.admin4stream.enums.RoleEnum;
 import fr.iamdamba.admin4stream.repositories.MemberRepository;
 import fr.iamdamba.admin4stream.services.AuthService;
-import lombok.RequiredArgsConstructor;
 
 @Profile("prod")
 @Component
-@RequiredArgsConstructor
 public class DataInitializerProd implements CommandLineRunner {
-	protected final Log logger = LogFactory.getLog(this.getClass());
 
-	// -------------------------
-	// Repositories
-	// -------------------------
+	private static final Log logger = LogFactory.getLog(DataInitializerProd.class);
+
 	private final MemberRepository memberRepository;
-
-	// -------------------------
-	// Services
-	// -------------------------
-	@Autowired
 	private final AuthService authService;
 
+	private final String adminUsername;
+	private final String adminEmail;
+	private final String adminPassword;
+	private final String adminFirstName;
+	private final String adminLastName;
+
+	public DataInitializerProd(MemberRepository memberRepository, AuthService authService,
+			@Value("${ADMIN_USERNAME:}") String adminUsername, @Value("${ADMIN_EMAIL:}") String adminEmail,
+			@Value("${ADMIN_PASSWORD:}") String adminPassword,
+			@Value("${ADMIN_FIRST_NAME:Admin}") String adminFirstName,
+			@Value("${ADMIN_LAST_NAME:}") String adminLastName) {
+
+		this.memberRepository = memberRepository;
+		this.authService = authService;
+		this.adminUsername = adminUsername;
+		this.adminEmail = adminEmail;
+		this.adminPassword = adminPassword;
+		this.adminFirstName = adminFirstName;
+		this.adminLastName = adminLastName;
+	}
+
 	@Override
-	public void run(String... args) throws Exception {
-		// Initialize...
-		logger.info("Initializing data...");
+	public void run(String... args) {
+		logger.info("Checking production administrator account...");
 
-		// -------------------------
-		// 2. Members
-		// -------------------------
-		if (memberRepository.count() == 0) {
-			List<AuthRegisterDto> members = List.of(
-					AuthRegisterDto.builder().username("admin").password("MyAdmin0!").firstName("Super")
-							.lastName("Admin").email("admin@admin.com").role(RoleEnum.ADMIN.name()).build(),
-					AuthRegisterDto.builder().username("member").password("MyMember0!").firstName("John")
-							.lastName("Doe").email("member@member.com").role(RoleEnum.MEMBER.name()).build());
-
-			for (AuthRegisterDto member : members) {
-				try {
-					authService.register(member);
-				} catch (Exception e) {
-					logger.error("Error registering member: " + member.getUsername());
-				}
-			}
+		// Validate bootstrap configuration
+		if (adminUsername.isBlank() || adminEmail.isBlank() || adminPassword.isBlank()) {
+			throw new IllegalStateException(
+					"Production bootstrap configuration is missing. Set ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD.");
 		}
 
-		logger.info("Data initialization completed.");
+		if (adminPassword.length() < 12) {
+			throw new IllegalStateException("ADMIN_PASSWORD must contain at least 12 characters.");
+		}
+
+		// Check whether the administrator already exists
+		if (memberRepository.existsByUsername(adminUsername)) {
+			logger.info("Production administrator already exists. No account was created.");
+			return;
+		}
+
+		if (memberRepository.existsByEmail(adminEmail)) {
+			throw new IllegalStateException("ADMIN_EMAIL is already used by another account.");
+		}
+
+		// Create the initial administrator
+		AuthRegisterDto admin = AuthRegisterDto.builder().username(adminUsername).password(adminPassword)
+				.firstName(adminFirstName).lastName(adminLastName).email(adminEmail).role(RoleEnum.ADMIN.name())
+				.build();
+
+		String registrationResult = authService.register(admin);
+
+		if (registrationResult == null) {
+			throw new IllegalStateException("Unable to create the production administrator account.");
+		}
+
+		logger.info("Production administrator account created successfully.");
 	}
 }

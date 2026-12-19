@@ -33,12 +33,12 @@ public class SecureConfig {
 
     private static final Map<String, String> ROLES = Map.of(
             "ADMIN", "ADMIN",
-            "MEMBER", "MEMBER"
-    );
+            "MEMBER", "MEMBER");
 
     private static final String[] WHITELIST = {
             // Swagger
             "/swagger-ui.html",
+            "/swagger-ui-custom.html",
             "/swagger-ui/**",
             "/v3/api-docs/**",
             "/v3/api-docs.yaml",
@@ -94,7 +94,6 @@ public class SecureConfig {
                 .build();
     }
 
-
     /**
      * User details service
      */
@@ -118,7 +117,8 @@ public class SecureConfig {
      * Authentication manager
      */
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+            throws Exception {
         return new ProviderManager(authenticationProvider());
     }
 
