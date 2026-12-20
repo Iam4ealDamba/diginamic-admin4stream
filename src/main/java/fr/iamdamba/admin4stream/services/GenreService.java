@@ -22,8 +22,6 @@ import java.util.Optional;
 public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDTO, GenreUpdateDTO, Long> {
     @Autowired
     GenreRepository genreRepository;
-    @Autowired
-    MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 
@@ -31,7 +29,8 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
         SearchResult searchResult = null;
         logger.info("Search: " + search.getQuery());
         try {
-            searchResult = meiliSearchService.searchDocument("genres", search.getQuery(), "", search.getLimit(), search.getOffset());
+            searchResult = meiliSearchService.searchDocument("genres", search.getQuery(), "", search.getLimit(),
+                    search.getOffset());
         } catch (Exception e) {
             logger.error("Error while searching in MeiliSearch: " + e.getMessage());
             return null;
@@ -57,7 +56,8 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
      */
     @Override
     public GenreOneDTO save(GenreCreateDTO newEntity) {
-        Optional<GenreEntity> genre = genreRepository.findAll().stream().filter(g -> g.getName().equals(newEntity.getName())).findAny();
+        Optional<GenreEntity> genre = genreRepository.findAll().stream()
+                .filter(g -> g.getName().equals(newEntity.getName())).findAny();
 
         if (genre.isPresent()) {
             return null;
@@ -67,12 +67,6 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
 
             GenreEntity saved = genreRepository.save(genreEntity);
             GenreOneDTO dto = GenreOneDTO.build(saved);
-
-            try {
-                meiliSearchService.addDocument("genres", dto.toString());
-            } catch (Exception e) {
-                logger.error("Error while searching in MeiliSearch: " + e.getMessage());
-            }
 
             return GenreOneDTO.build(genreEntity);
         }
