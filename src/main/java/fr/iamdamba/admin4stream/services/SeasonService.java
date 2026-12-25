@@ -20,7 +20,7 @@ import java.util.List;
 public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreateDto, SeasonUpdateDto, Long> {
     @Autowired
     private SeasonRepository seasonRepository;
-    @Autowired
+    // @Autowired
     // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());

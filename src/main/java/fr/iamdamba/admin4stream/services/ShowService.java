@@ -25,7 +25,7 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
     @Autowired
     private ShowRepository showRepository;
 
-    @Autowired
+    // @Autowired
     // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());

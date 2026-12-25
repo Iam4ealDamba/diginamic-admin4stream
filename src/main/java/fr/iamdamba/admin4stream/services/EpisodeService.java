@@ -22,8 +22,8 @@ import java.util.Optional;
 public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCreateDTO, EpisodeUpdateDTO, Long> {
     @Autowired
     private EpisodeRepository episodeRepository;
-    @Autowired
-    // private MeiliSearchService meiliSearchService;
+    // @Autowired
+    // // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 

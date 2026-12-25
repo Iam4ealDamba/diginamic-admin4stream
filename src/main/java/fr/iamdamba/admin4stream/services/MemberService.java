@@ -19,7 +19,7 @@ import java.util.Optional;
 public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreateDTO, MemberUpdateDTO, Long> {
     @Autowired
     private MemberRepository memberRepository;
-    @Autowired
+    // @Autowired
     // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());

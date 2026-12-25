@@ -23,7 +23,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     @Autowired
     private MovieRepository movieRepository;
 
-    @Autowired
+    // @Autowired
     // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
