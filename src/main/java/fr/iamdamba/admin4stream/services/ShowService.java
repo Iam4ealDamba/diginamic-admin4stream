@@ -26,7 +26,7 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
     private ShowRepository showRepository;
 
     @Autowired
-    private MeiliSearchService meiliSearchService;
+    // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 
@@ -39,7 +39,9 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
     public JSONObject search(ShowSearchDto searchDto) {
         SearchResult searchResult = null;
         try {
-            searchResult = meiliSearchService.searchDocument("shows", searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(), searchDto.getOffset());
+            // searchResult = meiliSearchService.searchDocument("shows",
+            // searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(),
+            // searchDto.getOffset());
         } catch (Exception e) {
             logger.error("Error while searching in MeiliSearch: " + e.getMessage());
             return null;
@@ -82,15 +84,14 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
                 showEntity.setRelatedGenreEntities(
                         newEntity.getRelatedGenres().stream()
                                 .map(e -> GenreEntity.builder().id(e.getId()).name(e.getName()).build())
-                                .collect(Collectors.toList())
-                );
+                                .collect(Collectors.toList()));
             }
 
             ShowEntity savedShow = showRepository.save(showEntity);
             ShowOneDTO showDTO = ShowOneDTO.build(savedShow);
 
             try {
-                meiliSearchService.addDocument("shows", showDTO.toString());
+                // meiliSearchService.addDocument("shows", showDTO.toString());
             } catch (Exception e) {
                 logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
             }
@@ -148,14 +149,13 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
                 showEntity.setRelatedGenreEntities(
                         newEntity.getRelatedGenres().stream()
                                 .map(e -> GenreEntity.builder().id(e.getId()).name(e.getName()).build())
-                                .collect(Collectors.toList())
-                );
+                                .collect(Collectors.toList()));
             }
             ShowEntity updatedShow = showRepository.save(showEntity);
             ShowOneDTO showDTO = ShowOneDTO.build(updatedShow);
 
             try {
-                meiliSearchService.updateDocument("shows", showDTO.toString());
+                // meiliSearchService.updateDocument("shows", showDTO.toString());
             } catch (Exception e) {
                 logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
             }
@@ -178,7 +178,7 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
         if (show.isPresent()) {
             showRepository.delete(show.get());
             try {
-                meiliSearchService.deleteDocument("shows", String.valueOf(id));
+                // meiliSearchService.deleteDocument("shows", String.valueOf(id));
             } catch (Exception e) {
                 logger.error("Error while deleting document from MeiliSearch");
                 throw new RuntimeException(e);

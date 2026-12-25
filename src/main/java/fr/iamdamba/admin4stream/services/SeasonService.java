@@ -21,7 +21,7 @@ public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreat
     @Autowired
     private SeasonRepository seasonRepository;
     @Autowired
-    private MeiliSearchService meiliSearchService;
+    // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 
@@ -41,7 +41,7 @@ public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreat
         SeasonOneDto seasonOneDto = SeasonOneDto.build(savedSeason);
 
         try {
-            meiliSearchService.addDocument("seasons", seasonOneDto.toString());
+            // meiliSearchService.addDocument("seasons", seasonOneDto.toString());
         } catch (Exception e) {
             logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
         }
@@ -82,7 +82,7 @@ public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreat
             SeasonOneDto seasonOneDto = SeasonOneDto.build(savedSeason);
 
             try {
-                meiliSearchService.updateDocument("seasons", seasonOneDto.toString());
+                // meiliSearchService.updateDocument("seasons", seasonOneDto.toString());
             } catch (Exception e) {
                 logger.error("Error while updating document to MeiliSearch: " + e.getMessage());
             }
@@ -100,7 +100,7 @@ public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreat
             seasonRepository.delete(seasonEntity);
 
             try {
-                meiliSearchService.deleteDocument("seasons", id.toString());
+                // meiliSearchService.deleteDocument("seasons", id.toString());
             } catch (Exception e) {
                 logger.error("Error while deleting document to MeiliSearch: " + e.getMessage());
             }

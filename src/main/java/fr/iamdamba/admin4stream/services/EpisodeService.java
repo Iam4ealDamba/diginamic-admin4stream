@@ -23,10 +23,9 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
     @Autowired
     private EpisodeRepository episodeRepository;
     @Autowired
-    private MeiliSearchService meiliSearchService;
+    // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
-
 
     /**
      * Save a new episode
@@ -49,7 +48,9 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
             episodeEntity.setImage(newEntity.getImage());
 
             if (newEntity.getSeason() != null) {
-                SeasonEntity seasonEntity = SeasonEntity.builder().id(newEntity.getSeason().getId()).title(newEntity.getSeason().getTitle()).number(newEntity.getSeason().getNumber()).description(newEntity.getSeason().getDescription()).build();
+                SeasonEntity seasonEntity = SeasonEntity.builder().id(newEntity.getSeason().getId())
+                        .title(newEntity.getSeason().getTitle()).number(newEntity.getSeason().getNumber())
+                        .description(newEntity.getSeason().getDescription()).build();
                 episodeEntity.setSeasonEntity(seasonEntity);
             }
 
@@ -57,7 +58,7 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
             EpisodeOneDTO episodeOneDTO = EpisodeOneDTO.build(savedEpisode);
 
             try {
-                meiliSearchService.addDocument("episodes", episodeOneDTO.toString());
+                // meiliSearchService.addDocument("episodes", episodeOneDTO.toString());
             } catch (Exception e) {
                 logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
             }
@@ -117,7 +118,7 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
             EpisodeOneDTO episodeOneDTO = EpisodeOneDTO.build(updatedEpisode);
 
             try {
-                meiliSearchService.updateDocument("episodes", episodeOneDTO.toString());
+                // meiliSearchService.updateDocument("episodes", episodeOneDTO.toString());
             } catch (Exception e) {
                 logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
             }
@@ -142,7 +143,7 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
             episodeRepository.delete(episode.get());
 
             try {
-                meiliSearchService.deleteDocument("episodes", id.toString());
+                // meiliSearchService.deleteDocument("episodes", id.toString());
             } catch (Exception e) {
                 logger.error("Error while deleting document to MeiliSearch: " + e.getMessage());
             }

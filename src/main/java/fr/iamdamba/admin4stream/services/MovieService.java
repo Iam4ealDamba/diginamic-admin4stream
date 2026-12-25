@@ -24,7 +24,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     private MovieRepository movieRepository;
 
     @Autowired
-    private MeiliSearchService meiliSearchService;
+    // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 
@@ -37,7 +37,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     public JSONObject search(MovieSearchDto searchDto) {
         SearchResult searchResult = null;
         try {
-            searchResult = meiliSearchService.searchDocument("movies", searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(), searchDto.getOffset());
+            // searchResult = meiliSearchService.searchDocument("movies", searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(), searchDto.getOffset());
         } catch (Exception e) {
             logger.error("Error while searching in MeiliSearch: " + e.getMessage());
             return null;
@@ -83,7 +83,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             movieRepository.save(movieEntity);
 
             try {
-                meiliSearchService.addDocument("movies", MovieOneDTO.build(movieEntity).toString());
+                // meiliSearchService.addDocument("movies", MovieOneDTO.build(movieEntity).toString());
             } catch (Exception e) {
                 logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
             }
@@ -151,7 +151,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             MovieOneDTO movieDTO = MovieOneDTO.build(updatedMovie);
 
             try {
-                meiliSearchService.updateDocument("movies", movieDTO.toString());
+                // meiliSearchService.updateDocument("movies", movieDTO.toString());
             } catch (Exception e) {
                 logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
             }
@@ -179,7 +179,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             movieRepository.saveAndFlush(movieEntity);
             movieRepository.delete(movieEntity);
             try {
-                meiliSearchService.deleteDocument("movies", String.valueOf(id));
+                // meiliSearchService.deleteDocument("movies", String.valueOf(id));
             } catch (Exception e) {
                 logger.error("Error while deleting document from MeiliSearch: " + e.getMessage());
             }

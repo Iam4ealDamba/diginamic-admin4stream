@@ -32,7 +32,6 @@ import fr.iamdamba.admin4stream.repositories.ShowRepository;
 import fr.iamdamba.admin4stream.services.AuthService;
 import fr.iamdamba.admin4stream.services.EpisodeService;
 import fr.iamdamba.admin4stream.services.GenreService;
-import fr.iamdamba.admin4stream.services.MeiliSearchService;
 import fr.iamdamba.admin4stream.services.MovieService;
 import fr.iamdamba.admin4stream.services.SeasonService;
 import fr.iamdamba.admin4stream.services.ShowService;
@@ -69,8 +68,6 @@ public class DataInitializer implements CommandLineRunner {
 	private final EpisodeService episodeService;
 	@Autowired
 	private final GenreService genreService;
-	@Autowired
-	private MeiliSearchService meiliSearchService;
 
 	@Override
 	public void run(String... args) throws Exception {
@@ -79,38 +76,6 @@ public class DataInitializer implements CommandLineRunner {
 		// -------------------------
 		// 0. Reset Database
 		// -------------------------
-
-		// Uncomment the following line to reset MeiliSearch
-		if (movieRepository.count() == 0 && showRepository.count() == 0) {
-			List<String> indexes = List.of("movies", "shows", "members", "episodes", "seasons", "genres");
-			meiliSearchService.resetIndexes(indexes);
-			for (String index : indexes) {
-				try {
-					switch (index) {
-					case "members":
-						meiliSearchService.createIndex(index, new String[] { "id", "email", "username" },
-								new String[] { "email", "username" });
-						break;
-					case "episodes":
-						meiliSearchService.createIndex(index, new String[] { "id", "title", "rating" },
-								new String[] { "title" });
-						break;
-					case "seasons":
-						meiliSearchService.createIndex(index, new String[] { "id", "title" }, new String[] { "title" });
-						break;
-					case "genres":
-						meiliSearchService.createIndex(index, new String[] { "id", "name" }, new String[] { "name" });
-						break;
-					default:
-						meiliSearchService.createIndex(index, new String[] { "id", "title", "year", "rating" },
-								new String[] { "relatedGenres" });
-					}
-				} catch (Exception e) {
-					logger.error("Error creating index: " + index);
-					logger.error(e.getMessage());
-				}
-			}
-		}
 
 		// -------------------------
 		// 1. Genres

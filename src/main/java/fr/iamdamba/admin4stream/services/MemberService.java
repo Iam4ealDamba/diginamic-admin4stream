@@ -23,13 +23,13 @@ public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreat
     @Autowired
     private MemberRepository memberRepository;
     @Autowired
-    private MeiliSearchService meiliSearchService;
+    // private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     public Boolean saveToMeiliSearch(MemberOneDTO entity) {
         try {
-            meiliSearchService.addDocument("members", entity.toString());
+            // meiliSearchService.addDocument("members", entity.toString());
         } catch (Exception e) {
             logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
             return false;
@@ -40,7 +40,7 @@ public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreat
     public JSONObject search(MemberSearchDto searchDto) {
         SearchResult searchResult = null;
         try {
-            searchResult = meiliSearchService.searchDocument("members", searchDto.getQuery(), "", searchDto.getLimit(), searchDto.getOffset());
+            // searchResult = meiliSearchService.searchDocument("members", searchDto.getQuery(), "", searchDto.getLimit(), searchDto.getOffset());
         } catch (Exception e) {
             logger.error("Error while searching in MeiliSearch: " + e.getMessage());
             return null;
@@ -119,7 +119,7 @@ public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreat
             MemberOneDTO memberOneDTO = MemberOneDTO.build(memberEntityUpdated);
 
             try {
-                meiliSearchService.updateDocument("members", memberOneDTO.toString());
+                // meiliSearchService.updateDocument("members", memberOneDTO.toString());
             } catch (Exception e) {
                 logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
             }
@@ -138,7 +138,7 @@ public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreat
             memberRepository.delete(memberEntity);
 
             try {
-                meiliSearchService.deleteDocument("members", memberEntity.getId().toString());
+                // meiliSearchService.deleteDocument("members", memberEntity.getId().toString());
             } catch (Exception e) {
                 logger.error("Error while deleting document from MeiliSearch: " + e.getMessage());
             }

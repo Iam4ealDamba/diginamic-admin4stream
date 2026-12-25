@@ -29,8 +29,9 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
         SearchResult searchResult = null;
         logger.info("Search: " + search.getQuery());
         try {
-            searchResult = meiliSearchService.searchDocument("genres", search.getQuery(), "", search.getLimit(),
-                    search.getOffset());
+            // searchResult = meiliSearchService.searchDocument("genres", search.getQuery(),
+            // "", search.getLimit(),
+            // search.getOffset());
         } catch (Exception e) {
             logger.error("Error while searching in MeiliSearch: " + e.getMessage());
             return null;
@@ -110,7 +111,7 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
             GenreOneDTO dto = GenreOneDTO.build(saved);
 
             try {
-                meiliSearchService.updateDocument("genres", dto.toString());
+                // meiliSearchService.updateDocument("genres", dto.toString());
             } catch (Exception e) {
                 logger.error("Error while searching in MeiliSearch: " + e.getMessage());
             }
@@ -131,7 +132,7 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
             genreRepository.delete(genre.get());
 
             try {
-                meiliSearchService.deleteDocument("genres", id.toString());
+                // meiliSearchService.deleteDocument("genres", id.toString());
             } catch (Exception e) {
                 logger.error("Error while searching in MeiliSearch: " + e.getMessage());
             }
