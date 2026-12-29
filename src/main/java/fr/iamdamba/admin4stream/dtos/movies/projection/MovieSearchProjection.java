@@ -5,7 +5,7 @@ public interface MovieSearchProjection {
 
     String getTitle();
 
-    Double getFtsScore();
+    Float getFtsScore();
 
-    Double getTrgmScore();
+    Float getTrgmScore();
 }

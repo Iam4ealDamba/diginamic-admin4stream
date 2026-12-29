@@ -25,13 +25,16 @@ public interface MovieRepository extends JpaRepository<MovieEntity, Long> {
                 m.mov_title,
                 ts_rank(
                     m.search_vector,
-                    websearch_to_tsquery('english', :args)
+                    websearch_to_tsquery('english', :query)
                 ) AS fts_score,
                 similarity(
                     m.mov_title,
-                    :args
+                    :query
                 ) AS trgm_score
             FROM movies AS m
+            WHERE
+                m.search_vector @@ websearch_to_tsquery('simple', :query) or
+                 m.mov_title % :query
             order by fts_score desc, trgm_score desc
             limit 10;
             """, nativeQuery = true)
