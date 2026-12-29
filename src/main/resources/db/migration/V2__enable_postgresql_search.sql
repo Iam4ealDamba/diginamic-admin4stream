@@ -3,12 +3,12 @@ create
 Extension If Not Exists pg_trgm;
 
 -- Create the alter column search_vector
-alter table movies
+alter table if exists movies
     add column search_vector tsvector
-        generated always as (
-            setweight(to_tsvector('simple', mov_title), 'A') ||
-            setweight(to_tsvector('simple', coalesce(mov_description, '')), 'B')
-            ) stored;
+    generated always as (
+    setweight(to_tsvector('simple', mov_title), 'A') ||
+    setweight(to_tsvector('simple', coalesce (mov_description, '')), 'B')
+    ) stored;
 
 -- Create the GIN index for the column search_vector from the movie table
 create index idx_search_vector_fts

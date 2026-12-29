@@ -6,6 +6,7 @@ import fr.iamdamba.admin4stream.dtos.movies.*;
 import fr.iamdamba.admin4stream.dtos.movies.projection.MovieSearchProjection;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.MovieService;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.json.JSONObject;
@@ -19,9 +20,9 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/movies")
+@RequiredArgsConstructor
 public class MovieController implements ControllerInterface<MovieCreateDTO, MovieUpdateDTO> {
-    @Autowired
-    private MovieService movieService;
+    private final MovieService movieService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 
@@ -29,14 +30,9 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
     public ResponseEntity search(@RequestBody MovieSearchDto searchDto) {
         try {
             List<MovieSearchProjection> result = movieService.search(searchDto);
-            if (result != null) {
-                return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result));
-            } else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(new ResponseModel(404, "Movie not found", null));
-            }
+            return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
