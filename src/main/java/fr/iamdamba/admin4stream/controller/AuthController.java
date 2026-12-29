@@ -44,7 +44,7 @@ public class AuthController {
 
             return ResponseEntity.status(401).body(new ResponseModel(401, "Unauthorized", null));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -66,7 +66,7 @@ public class AuthController {
 
             return ResponseEntity.status(401).body(new ResponseModel(401, "Unauthorized", null));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -87,7 +87,7 @@ public class AuthController {
             json.put("token", StringUtils.EMPTY);
             return ResponseEntity.status(401).body(new ResponseModel(401, "Unauthorized", json.toMap()));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -108,7 +108,7 @@ public class AuthController {
             json.put("result", result);
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", json.toMap()));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -136,7 +136,7 @@ public class AuthController {
 
             return ResponseEntity.status(401).body(new ResponseModel(401, "Unauthorized", null));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -156,7 +156,7 @@ public class AuthController {
                         .body(new ResponseModel(400, "Membre non trouvé / mot de passe incorrect", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 }

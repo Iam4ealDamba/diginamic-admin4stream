@@ -6,6 +6,7 @@ import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowUpdateDTO;
+import fr.iamdamba.admin4stream.dtos.shows.projection.ShowSearchProjection;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.ShowService;
 import org.json.JSONObject;
@@ -26,15 +27,10 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
     @PostMapping("/search")
     public ResponseEntity search(@RequestBody ShowSearchDto searchDto) {
         try {
-            JSONObject result = showService.search(searchDto);
-            if (result != null) {
-                return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result.toMap()));
-            } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Show not found", null));
-            }
+            List<ShowSearchProjection> result = showService.search(searchDto);
+            return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -49,7 +45,7 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             List<ShowOneDTO> shows = showService.findAll();
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", shows));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -66,11 +62,11 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (show.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", show.get()));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Show not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -87,11 +83,11 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (show.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", show.get()));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Show not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -109,11 +105,11 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (show.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", show.get()));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Show not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -130,11 +126,11 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
             if (show.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Show num." + id + " has been deleted", null));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Show not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Show not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 }

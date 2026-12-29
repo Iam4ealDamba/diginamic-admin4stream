@@ -46,7 +46,7 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
             List<MovieOneDTO> movies = movieService.findAll();
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", movies));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -68,7 +68,7 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
                         .body(new ResponseModel(400, "Movie not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -89,7 +89,7 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
                         .body(new ResponseModel(400, "Movie not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -110,7 +110,7 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
                         .body(new ResponseModel(400, "Movie not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -132,7 +132,7 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
             }
         } catch (Exception e) {
             logger.error(e.getMessage());
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 }

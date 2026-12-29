@@ -35,7 +35,7 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
             List<GenreOneDTO> genres = genreService.findAll();
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genres));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -59,7 +59,7 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
                             .body(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -84,7 +84,7 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
                             .body(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -105,7 +105,7 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
             }
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genres.toMap()));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -135,7 +135,7 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
                             .body(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -158,7 +158,7 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
                             .body(new ResponseModel(400, "Genre not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 }

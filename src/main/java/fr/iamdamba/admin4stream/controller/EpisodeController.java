@@ -36,7 +36,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
             List<EpisodeOneDTO> episodes = episodeService.findAll();
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", episodes));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -59,7 +59,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
                         .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -82,7 +82,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
                             .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -106,7 +106,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
                             .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -129,7 +129,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
                             .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 }

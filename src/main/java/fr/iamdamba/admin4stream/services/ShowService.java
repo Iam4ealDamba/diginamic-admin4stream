@@ -6,6 +6,7 @@ import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowUpdateDTO;
+import fr.iamdamba.admin4stream.dtos.shows.projection.ShowSearchProjection;
 import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.entities.ShowEntity;
 import fr.iamdamba.admin4stream.repositories.ShowRepository;
@@ -36,29 +37,8 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
      * @param searchDto
      * @return
      */
-    public JSONObject search(ShowSearchDto searchDto) {
-        SearchResult searchResult = null;
-        try {
-            // searchResult = meiliSearchService.searchDocument("shows",
-            // searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(),
-            // searchDto.getOffset());
-        } catch (Exception e) {
-            logger.error("Error while searching in MeiliSearch: " + e.getMessage());
-            return null;
-        }
-        if (searchResult == null) {
-            return null;
-        }
-
-        JSONObject result = new JSONObject();
-        result.put("hits", searchResult.getHits());
-        result.put("query", searchDto.getQuery());
-        result.put("genreToFilter", searchDto.getGenreToFilter());
-        result.put("timeTookInMs", searchResult.getProcessingTimeMs());
-        result.put("limit", searchDto.getLimit());
-        result.put("offset", searchDto.getOffset());
-        result.put("total", searchResult.getEstimatedTotalHits());
-        return result;
+    public List<ShowSearchProjection> search(ShowSearchDto searchDto) {
+        return showRepository.searchBySimilarity(searchDto.getQuery());
     }
 
     /**

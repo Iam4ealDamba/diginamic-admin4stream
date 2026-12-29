@@ -72,4 +72,8 @@ public class ShowEntity {
         json.put("image", image);
         return json.toString();
     }
+
+    public Object getT() {
+        return null;
+    }
 }
