@@ -1,11 +1,13 @@
 package fr.iamdamba.admin4stream.repositories;
 
+import fr.iamdamba.admin4stream.dtos.movies.projection.MovieSearchProjection;
 import fr.iamdamba.admin4stream.entities.MovieEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Repository
 public interface MovieRepository extends JpaRepository<MovieEntity, Long> {
@@ -16,4 +18,22 @@ public interface MovieRepository extends JpaRepository<MovieEntity, Long> {
     // Compter tous les films ajoutés après une certaine date
     @Query("SELECT COUNT(m) FROM MovieEntity m WHERE m.createdAt >= :date")
     long countMoviesAddedAfter(LocalDateTime date);
+
+    @Query(value = """
+            SELECT 
+                m.id,
+                m.mov_title,
+                ts_rank(
+                    m.search_vector,
+                    websearch_to_tsquery('english', :args)
+                ) AS fts_score,
+                similarity(
+                    m.mov_title,
+                    :args
+                ) AS trgm_score
+            FROM movies AS m
+            order by fts_score desc, trgm_score desc
+            limit 10;
+            """, nativeQuery = true)
+    List<MovieSearchProjection> searchBySimilarity(String query);
 }

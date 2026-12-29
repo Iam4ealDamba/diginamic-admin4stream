@@ -3,6 +3,7 @@ package fr.iamdamba.admin4stream.services;
 import com.meilisearch.sdk.model.SearchResult;
 import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
 import fr.iamdamba.admin4stream.dtos.movies.*;
+import fr.iamdamba.admin4stream.dtos.movies.projection.MovieSearchProjection;
 import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.entities.MovieEntity;
 import fr.iamdamba.admin4stream.repositories.MovieRepository;
@@ -34,27 +35,9 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
      * @param searchDto
      * @return
      */
-    public JSONObject search(MovieSearchDto searchDto) {
-        SearchResult searchResult = null;
-        try {
-            // searchResult = meiliSearchService.searchDocument("movies", searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(), searchDto.getOffset());
-        } catch (Exception e) {
-            logger.error("Error while searching in MeiliSearch: " + e.getMessage());
-            return null;
-        }
-        if (searchResult == null) {
-            return null;
-        }
-
-        JSONObject result = new JSONObject();
-        result.put("hits", searchResult.getHits());
-        result.put("query", searchDto.getQuery());
-        result.put("genreToFilter", searchDto.getGenreToFilter());
-        result.put("timeTookInMs", searchResult.getProcessingTimeMs());
-        result.put("limit", searchDto.getLimit());
-        result.put("offset", searchDto.getOffset());
-        result.put("total", searchResult.getEstimatedTotalHits());
-        return result;
+    public List<MovieSearchProjection> search(MovieSearchDto searchDto) {
+//        SearchResult searchResult = null;
+        return movieRepository.searchBySimilarity(searchDto.getQuery());
     }
 
     /**
@@ -65,19 +48,19 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
      */
     @Override
     public MovieOneDTO save(MovieCreateDTO newEntity) {
-        if (movieRepository.existsByTitle(newEntity.getTitle())) {
+        if (movieRepository.existsByTitle(newEntity.title())) {
             return null;
         } else {
             MovieEntity movieEntity = new MovieEntity();
-            movieEntity.setTitle(newEntity.getTitle());
-            movieEntity.setDescription(newEntity.getDescription());
-            movieEntity.setDuration(newEntity.getDuration());
-            movieEntity.setYear(newEntity.getYear());
-            movieEntity.setRating(newEntity.getRating());
-            movieEntity.setImage(newEntity.getImage());
+            movieEntity.setTitle(newEntity.title());
+            movieEntity.setDescription(newEntity.description());
+            movieEntity.setDuration(newEntity.duration());
+            movieEntity.setYear(newEntity.year());
+            movieEntity.setRating(newEntity.rating());
+            movieEntity.setImage(newEntity.image());
 
-            if (newEntity.getRelatedGenres() != null) {
-                movieEntity.setRelatedGenreEntities(newEntity.getRelatedGenres());
+            if (newEntity.relatedGenres() != null) {
+                movieEntity.setRelatedGenreEntities(newEntity.relatedGenres());
             }
 
             movieRepository.save(movieEntity);

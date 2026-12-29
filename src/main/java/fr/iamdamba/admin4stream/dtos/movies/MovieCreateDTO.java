@@ -8,16 +8,12 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Data
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
-public class MovieCreateDTO {
-    private String title;
-    private String description;
-    private Integer duration;
-    private Integer year;
-    private Double rating;
-    private String image;
-    private List<GenreEntity> relatedGenres = null;
+public record MovieCreateDTO(String title,
+                             String description,
+                             Integer duration,
+                             Integer year,
+                             Double rating,
+                             String image,
+                             List<GenreEntity> relatedGenres) {
+
 }

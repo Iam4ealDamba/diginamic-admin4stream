@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-
 import fr.iamdamba.admin4stream.dtos.auth.AuthRegisterDto;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
 import fr.iamdamba.admin4stream.dtos.genres.GenreCreateDTO;
@@ -37,165 +36,165 @@ import fr.iamdamba.admin4stream.services.SeasonService;
 import fr.iamdamba.admin4stream.services.ShowService;
 import lombok.RequiredArgsConstructor;
 
-@Profile({ "dev" })
+@Profile({"dev"})
 @Component
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
-	protected final Log logger = LogFactory.getLog(this.getClass());
-
-	// -------------------------
-	// Repositories
-	// -------------------------
-	private final GenreRepository genreRepository;
-	private final MovieRepository movieRepository;
-	private final ShowRepository showRepository;
-	private final SeasonRepository seasonRepository;
-	private final EpisodeRepository episodeRepository;
-	private final MemberRepository memberRepository;
-
-	// -------------------------
-	// Services
-	// -------------------------
-	@Autowired
-	private final AuthService authService;
-	@Autowired
-	private final MovieService movieService;
-	@Autowired
-	private final ShowService showService;
-	@Autowired
-	private final SeasonService seasonService;
-	@Autowired
-	private final EpisodeService episodeService;
-	@Autowired
-	private final GenreService genreService;
-
-	@Override
-	public void run(String... args) throws Exception {
-		logger.info("Initializing data...");
-
-		// -------------------------
-		// 0. Reset Database
-		// -------------------------
-
-		// -------------------------
-		// 1. Genres
-		// -------------------------
-		if (genreRepository.count() == 0) {
-			List<GenreEntity> genres = MockDataFactory.genreList();
-			List<GenreCreateDTO> genresToCreate = genres.stream()
-					.map(genre -> GenreCreateDTO.builder().name(genre.getName()).build()).toList();
-
-			for (GenreCreateDTO genreCreateDTO : genresToCreate) {
-				try {
-					genreService.save(genreCreateDTO);
-				} catch (Exception e) {
-					logger.error("Error creating genre: " + genreCreateDTO.getName());
-					logger.error(e.getMessage());
-				}
-			}
-		}
-
-		List<GenreEntity> savedGenres = genreRepository.findAll();
-
-		// -------------------------
-		// 2. Movies
-		// -------------------------
-		if (movieRepository.count() == 0) {
-			List<MovieEntity> movies = MockDataFactory.movieList(savedGenres);
-			List<MovieCreateDTO> movieCreateDTOs = movies.stream()
-					.map(movie -> MovieCreateDTO.builder().title(movie.getTitle()).description(movie.getDescription())
-							.duration(movie.getDuration()).year(movie.getYear()).rating(movie.getRating())
-							.image(movie.getImage()).relatedGenres(movie.getRelatedGenreEntities()).build())
-					.toList();
-
-			for (MovieCreateDTO movieCreateDTO : movieCreateDTOs) {
-				try {
-					movieService.save(movieCreateDTO);
-				} catch (Exception e) {
-					logger.error("Error creating movie: " + movieCreateDTO.getTitle());
-					logger.error(e.getMessage());
-				}
-			}
-		}
-
-		// -------------------------
-		// 3. Shows, Seasons, Episodes
-		// -------------------------
-		if (showRepository.count() == 0) {
-
-			List<ShowCreateDTO> showsToCreate = MockDataFactory.showList(savedGenres).stream()
-					.map(show -> ShowCreateDTO.builder().title(show.getTitle()).description(show.getDescription())
-							.duration(show.getDuration()).year(show.getYear()).rating(show.getRating())
-							.image(show.getImage()).relatedGenres(show.getRelatedGenreEntities()).build())
-					.toList();
-
-			List<ShowOneDTO> showsDtos = new ArrayList<>();
-
-			// Create shows
-			for (ShowCreateDTO showToCreate : showsToCreate) {
-				try {
-					showsDtos.add(showService.save(showToCreate));
-				} catch (Exception e) {
-					logger.error("Error creating show: " + showToCreate.getTitle());
-					logger.error(e.getMessage());
-				}
-			}
-
-			for (ShowOneDTO showOne : showsDtos) {
-				List<SeasonCreateDto> seasonsToCreate = MockDataFactory.seasonsForShow(showOne);
-
-				List<SeasonOneDto> seasonsDtos = new ArrayList<>();
-
-				// Create seasons
-				for (SeasonCreateDto season : seasonsToCreate) {
-					try {
-						seasonsDtos.add(seasonService.save(season));
-					} catch (Exception e) {
-						logger.error("Error creating show: " + season.getTitle());
-						logger.error(e.getMessage());
-					}
-				}
-
-				for (SeasonOneDto seasonOne : seasonsDtos) {
-					List<EpisodeCreateDTO> episodesToCreate = MockDataFactory.episodesForSeason(seasonOne,
-							showOne.getTitle());
-
-					// Create episodes
-					for (EpisodeCreateDTO episode : episodesToCreate) {
-						try {
-							episodeService.save(episode);
-						} catch (Exception e) {
-							logger.error("Error creating show: " + episode.getTitle());
-							logger.error(e.getMessage());
-						}
-					}
-				}
-			}
-		}
-
-		// -------------------------
-		// 4. Members
-		// -------------------------
-		if (memberRepository.count() == 0) {
-			List<MemberEntity> members = List.of(MockDataFactory.member("admin", RoleEnum.ADMIN),
-					MockDataFactory.member("member", RoleEnum.MEMBER));
-
-			for (MemberEntity member : members) {
-				AuthRegisterDto registerDto = new AuthRegisterDto();
-				registerDto.setUsername(member.getUsername());
-				registerDto.setPassword(member.getPassword());
-				registerDto.setFirstName(member.getFirstName());
-				registerDto.setLastName(member.getLastName());
-				registerDto.setEmail(member.getEmail());
-				registerDto.setRole(member.getRole().name());
-				try {
-					authService.register(registerDto);
-				} catch (Exception e) {
-					System.out.println("Error registering member: " + member.getUsername());
-				}
-			}
-		}
-
-		logger.info("Data initialization completed.");
-	}
+    //	protected final Log logger = LogFactory.getLog(this.getClass());
+//
+//	// -------------------------
+//	// Repositories
+//	// -------------------------
+//	private final GenreRepository genreRepository;
+//	private final MovieRepository movieRepository;
+//	private final ShowRepository showRepository;
+//	private final SeasonRepository seasonRepository;
+//	private final EpisodeRepository episodeRepository;
+//	private final MemberRepository memberRepository;
+//
+//	// -------------------------
+//	// Services
+//	// -------------------------
+//	@Autowired
+//	private final AuthService authService;
+//	@Autowired
+//	private final MovieService movieService;
+//	@Autowired
+//	private final ShowService showService;
+//	@Autowired
+//	private final SeasonService seasonService;
+//	@Autowired
+//	private final EpisodeService episodeService;
+//	@Autowired
+//	private final GenreService genreService;
+//
+    @Override
+    public void run(String... args) throws Exception {
+//		logger.info("Initializing data...");
+//
+//		// -------------------------
+//		// 0. Reset Database
+//		// -------------------------
+//
+//		// -------------------------
+//		// 1. Genres
+//		// -------------------------
+//		if (genreRepository.count() == 0) {
+//			List<GenreEntity> genres = MockDataFactory.genreList();
+//			List<GenreCreateDTO> genresToCreate = genres.stream()
+//					.map(genre -> GenreCreateDTO.builder().name(genre.getName()).build()).toList();
+//
+//			for (GenreCreateDTO genreCreateDTO : genresToCreate) {
+//				try {
+//					genreService.save(genreCreateDTO);
+//				} catch (Exception e) {
+//					logger.error("Error creating genre: " + genreCreateDTO.getName());
+//					logger.error(e.getMessage());
+//				}
+//			}
+//		}
+//
+//		List<GenreEntity> savedGenres = genreRepository.findAll();
+//
+//		// -------------------------
+//		// 2. Movies
+//		// -------------------------
+//		if (movieRepository.count() == 0) {
+//			List<MovieEntity> movies = MockDataFactory.movieList(savedGenres);
+//			List<MovieCreateDTO> movieCreateDTOs = movies.stream()
+//					.map(movie -> MovieCreateDTO.builder().title(movie.getTitle()).description(movie.getDescription())
+//							.duration(movie.getDuration()).year(movie.getYear()).rating(movie.getRating())
+//							.image(movie.getImage()).relatedGenres(movie.getRelatedGenreEntities()).build())
+//					.toList();
+//
+//			for (MovieCreateDTO movieCreateDTO : movieCreateDTOs) {
+//				try {
+//					movieService.save(movieCreateDTO);
+//				} catch (Exception e) {
+//					logger.error("Error creating movie: " + movieCreateDTO.getTitle());
+//					logger.error(e.getMessage());
+//				}
+//			}
+//		}
+//
+//		// -------------------------
+//		// 3. Shows, Seasons, Episodes
+//		// -------------------------
+//		if (showRepository.count() == 0) {
+//
+//			List<ShowCreateDTO> showsToCreate = MockDataFactory.showList(savedGenres).stream()
+//					.map(show -> ShowCreateDTO.builder().title(show.getTitle()).description(show.getDescription())
+//							.duration(show.getDuration()).year(show.getYear()).rating(show.getRating())
+//							.image(show.getImage()).relatedGenres(show.getRelatedGenreEntities()).build())
+//					.toList();
+//
+//			List<ShowOneDTO> showsDtos = new ArrayList<>();
+//
+//			// Create shows
+//			for (ShowCreateDTO showToCreate : showsToCreate) {
+//				try {
+//					showsDtos.add(showService.save(showToCreate));
+//				} catch (Exception e) {
+//					logger.error("Error creating show: " + showToCreate.getTitle());
+//					logger.error(e.getMessage());
+//				}
+//			}
+//
+//			for (ShowOneDTO showOne : showsDtos) {
+//				List<SeasonCreateDto> seasonsToCreate = MockDataFactory.seasonsForShow(showOne);
+//
+//				List<SeasonOneDto> seasonsDtos = new ArrayList<>();
+//
+//				// Create seasons
+//				for (SeasonCreateDto season : seasonsToCreate) {
+//					try {
+//						seasonsDtos.add(seasonService.save(season));
+//					} catch (Exception e) {
+//						logger.error("Error creating show: " + season.getTitle());
+//						logger.error(e.getMessage());
+//					}
+//				}
+//
+//				for (SeasonOneDto seasonOne : seasonsDtos) {
+//					List<EpisodeCreateDTO> episodesToCreate = MockDataFactory.episodesForSeason(seasonOne,
+//							showOne.getTitle());
+//
+//					// Create episodes
+//					for (EpisodeCreateDTO episode : episodesToCreate) {
+//						try {
+//							episodeService.save(episode);
+//						} catch (Exception e) {
+//							logger.error("Error creating show: " + episode.getTitle());
+//							logger.error(e.getMessage());
+//						}
+//					}
+//				}
+//			}
+//		}
+//
+//		// -------------------------
+//		// 4. Members
+//		// -------------------------
+//		if (memberRepository.count() == 0) {
+//			List<MemberEntity> members = List.of(MockDataFactory.member("admin", RoleEnum.ADMIN),
+//					MockDataFactory.member("member", RoleEnum.MEMBER));
+//
+//			for (MemberEntity member : members) {
+//				AuthRegisterDto registerDto = new AuthRegisterDto();
+//				registerDto.setUsername(member.getUsername());
+//				registerDto.setPassword(member.getPassword());
+//				registerDto.setFirstName(member.getFirstName());
+//				registerDto.setLastName(member.getLastName());
+//				registerDto.setEmail(member.getEmail());
+//				registerDto.setRole(member.getRole().name());
+//				try {
+//					authService.register(registerDto);
+//				} catch (Exception e) {
+//					System.out.println("Error registering member: " + member.getUsername());
+//				}
+//			}
+//		}
+//
+//		logger.info("Data initialization completed.");
+    }
 }
