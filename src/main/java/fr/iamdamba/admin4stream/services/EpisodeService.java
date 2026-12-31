@@ -1,6 +1,5 @@
 package fr.iamdamba.admin4stream.services;
 
-import com.meilisearch.sdk.model.SearchResult;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeOneDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeUpdateDTO;
@@ -22,9 +21,6 @@ import java.util.Optional;
 public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCreateDTO, EpisodeUpdateDTO, Long> {
     @Autowired
     private EpisodeRepository episodeRepository;
-    // @Autowired
-    // // private MeiliSearchService meiliSearchService;
-
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     /**
@@ -56,12 +52,6 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
 
             EpisodeEntity savedEpisode = episodeRepository.save(episodeEntity);
             EpisodeOneDTO episodeOneDTO = EpisodeOneDTO.build(savedEpisode);
-
-            try {
-                // meiliSearchService.addDocument("episodes", episodeOneDTO.toString());
-            } catch (Exception e) {
-                logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
-            }
 
             return EpisodeOneDTO.build(episodeEntity);
         }
@@ -117,12 +107,6 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
             EpisodeEntity updatedEpisode = episodeRepository.save(episodeEntity);
             EpisodeOneDTO episodeOneDTO = EpisodeOneDTO.build(updatedEpisode);
 
-            try {
-                // meiliSearchService.updateDocument("episodes", episodeOneDTO.toString());
-            } catch (Exception e) {
-                logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
-            }
-
             return EpisodeOneDTO.build(episodeEntity);
         } else {
             return null;
@@ -142,11 +126,6 @@ public class EpisodeService implements ServiceInterface<EpisodeOneDTO, EpisodeCr
         if (episode.isPresent()) {
             episodeRepository.delete(episode.get());
 
-            try {
-                // meiliSearchService.deleteDocument("episodes", id.toString());
-            } catch (Exception e) {
-                logger.error("Error while deleting document to MeiliSearch: " + e.getMessage());
-            }
             return EpisodeOneDTO.build(episode.get());
         } else {
             return null;

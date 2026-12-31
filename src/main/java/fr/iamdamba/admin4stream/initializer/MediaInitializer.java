@@ -18,11 +18,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+@Profile("prod")
 @Component
-@Profile("local-seed")
 @RequiredArgsConstructor
-
-public class MediaDataInitializer implements CommandLineRunner {
+public class MediaInitializer implements CommandLineRunner {
     private final GenreRepository genreRepository;
     private final MovieRepository movieRepository;
     private final ShowRepository showRepository;

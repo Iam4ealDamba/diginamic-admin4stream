@@ -83,7 +83,6 @@ public class AuthService {
 
         MemberEntity savedUser = memberRepository.save(newUser);
         MemberOneDTO memberOneDTO = MemberOneDTO.build(savedUser);
-        memberService.saveToMeiliSearch(memberOneDTO);
 
         return "Successfully register";
     }

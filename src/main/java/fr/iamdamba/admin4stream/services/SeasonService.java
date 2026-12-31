@@ -20,9 +20,6 @@ import java.util.List;
 public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreateDto, SeasonUpdateDto, Long> {
     @Autowired
     private SeasonRepository seasonRepository;
-    // @Autowired
-    // private MeiliSearchService meiliSearchService;
-
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     @Override
@@ -39,12 +36,6 @@ public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreat
 
         SeasonEntity savedSeason = seasonRepository.save(seasonEntity);
         SeasonOneDto seasonOneDto = SeasonOneDto.build(savedSeason);
-
-        try {
-            // meiliSearchService.addDocument("seasons", seasonOneDto.toString());
-        } catch (Exception e) {
-            logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
-        }
 
         return SeasonOneDto.build(seasonEntity);
     }
@@ -80,13 +71,6 @@ public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreat
 
             SeasonEntity savedSeason = seasonRepository.save(seasonEntity);
             SeasonOneDto seasonOneDto = SeasonOneDto.build(savedSeason);
-
-            try {
-                // meiliSearchService.updateDocument("seasons", seasonOneDto.toString());
-            } catch (Exception e) {
-                logger.error("Error while updating document to MeiliSearch: " + e.getMessage());
-            }
-
             return SeasonOneDto.build(seasonEntity);
         }
     }
@@ -98,13 +82,6 @@ public class SeasonService implements ServiceInterface<SeasonOneDto, SeasonCreat
         } else {
             SeasonEntity seasonEntity = seasonRepository.findById(id).get();
             seasonRepository.delete(seasonEntity);
-
-            try {
-                // meiliSearchService.deleteDocument("seasons", id.toString());
-            } catch (Exception e) {
-                logger.error("Error while deleting document to MeiliSearch: " + e.getMessage());
-            }
-
             return SeasonOneDto.build(seasonEntity);
         }
     }

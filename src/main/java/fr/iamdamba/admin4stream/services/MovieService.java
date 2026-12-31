@@ -1,6 +1,5 @@
 package fr.iamdamba.admin4stream.services;
 
-import com.meilisearch.sdk.model.SearchResult;
 import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
 import fr.iamdamba.admin4stream.dtos.movies.*;
 import fr.iamdamba.admin4stream.dtos.movies.projection.MovieSearchProjection;
@@ -23,14 +22,10 @@ import java.util.stream.Collectors;
 public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDTO, MovieUpdateDTO, Long> {
     @Autowired
     private MovieRepository movieRepository;
-
-    // @Autowired
-    // private MeiliSearchService meiliSearchService;
-
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     /**
-     * Search movies in Meilisearch
+     * Search movies
      *
      * @param searchDto
      * @return
@@ -41,7 +36,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
-     * Add a movie to the database and Meilisearch
+     * Add a movie to the database
      *
      * @param newEntity
      * @return
@@ -64,13 +59,6 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             }
 
             movieRepository.save(movieEntity);
-
-            try {
-                // meiliSearchService.addDocument("movies", MovieOneDTO.build(movieEntity).toString());
-            } catch (Exception e) {
-                logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
-            }
-
             return MovieOneDTO.build(movieEntity);
         }
     }
@@ -104,7 +92,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
-     * Update a movie in the database and Meilisearch
+     * Update a movie in the database
      *
      * @param id
      * @param newEntity
@@ -133,12 +121,6 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             MovieEntity updatedMovie = movieRepository.save(movieEntity);
             MovieOneDTO movieDTO = MovieOneDTO.build(updatedMovie);
 
-            try {
-                // meiliSearchService.updateDocument("movies", movieDTO.toString());
-            } catch (Exception e) {
-                logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
-            }
-
             return movieDTO;
         } else {
             return null;
@@ -146,7 +128,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
-     * Delete a movie from the database and Meilisearch
+     * Delete a movie from the database
      *
      * @param id
      * @return
@@ -161,11 +143,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             }
             movieRepository.saveAndFlush(movieEntity);
             movieRepository.delete(movieEntity);
-            try {
-                // meiliSearchService.deleteDocument("movies", String.valueOf(id));
-            } catch (Exception e) {
-                logger.error("Error while deleting document from MeiliSearch: " + e.getMessage());
-            }
+
             return MovieOneDTO.build(movieEntity);
         } else {
             return null;

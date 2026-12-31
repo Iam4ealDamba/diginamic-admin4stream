@@ -14,29 +14,7 @@ services:
     networks:
       - admin4stream
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
-  meilisearch:
-    image: ${MEILISEARCH_IMG}
-    restart: always
-    environment:
-      MEILI_MASTER_KEY: ${MEILISEARCH_KEY}
-    ports:
-      - "7700:7700"
-    volumes:
-      - meilisearch_data:/meili_data
-    networks:
-      - admin4stream
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "wget --no-verbose --tries=1 --spider http://127.0.0.1:7700/health || exit 1",
-        ]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -52,8 +30,6 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       JPA_DDL_AUTO: ${JPA_DDL_AUTO}
-      MEILISEARCH_HOST: ${MEILISEARCH_HOST}
-      MEILISEARCH_KEY: ${MEILISEARCH_KEY}
       JWT_SECRET: ${JWT_SECRET}
       SPRING_SECURITY_USER_PASSWORD: ${SPRING_SECURITY_USER_PASSWORD}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
@@ -65,8 +41,6 @@ services:
       - ${PORT}:8080
     depends_on:
       postgres:
-        condition: service_healthy
-      meilisearch:
         condition: service_healthy
     networks:
       - admin4stream
@@ -80,7 +54,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-#
+
 #  nginx:
 #    image: nginx:alpine
 #    volumes:
@@ -95,7 +69,6 @@ services:
 
 volumes:
   postgres_data:
-  meilisearch_data:
 
 networks:
   admin4stream:

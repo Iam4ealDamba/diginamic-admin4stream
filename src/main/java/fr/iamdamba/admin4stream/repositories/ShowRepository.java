@@ -31,7 +31,7 @@ public interface ShowRepository extends JpaRepository<ShowEntity, Long> {
                     s.show_title,
                     :query
                 ) AS trgm_score
-            FROM tv_show AS s
+            FROM tv_shows AS s
             WHERE
                 s.search_vector @@ websearch_to_tsquery('simple', :query) or
                 s.show_title % :query
