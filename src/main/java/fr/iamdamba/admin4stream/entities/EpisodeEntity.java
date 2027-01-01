@@ -24,7 +24,7 @@ public class EpisodeEntity {
     private String title;
     @Column(name = "ep_number", nullable = false)
     private Integer number;
-    @Column(name = "ep_description")
+    @Column(name = "ep_description", columnDefinition = "TEXT")
     private String description;
     @Column(name = "ep_duration")
     private Integer duration;

@@ -1,19 +1,18 @@
 package fr.iamdamba.admin4stream.services;
 
-import com.meilisearch.sdk.model.SearchResult;
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
-import fr.iamdamba.admin4stream.dtos.shows.ShowSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowUpdateDTO;
+import fr.iamdamba.admin4stream.dtos.shows.projection.ShowSearchProjection;
 import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.entities.ShowEntity;
 import fr.iamdamba.admin4stream.repositories.ShowRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,43 +23,20 @@ import java.util.stream.Collectors;
 public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, ShowUpdateDTO, Long> {
     @Autowired
     private ShowRepository showRepository;
-
-    @Autowired
-    private MeiliSearchService meiliSearchService;
-
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     /**
-     * Search shows in Meilisearch
+     * Search shows
      *
-     * @param searchDto
+     * @param search
      * @return
      */
-    public JSONObject search(ShowSearchDto searchDto) {
-        SearchResult searchResult = null;
-        try {
-            searchResult = meiliSearchService.searchDocument("shows", searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(), searchDto.getOffset());
-        } catch (Exception e) {
-            logger.error("Error while searching in MeiliSearch: " + e.getMessage());
-            return null;
-        }
-        if (searchResult == null) {
-            return null;
-        }
-
-        JSONObject result = new JSONObject();
-        result.put("hits", searchResult.getHits());
-        result.put("query", searchDto.getQuery());
-        result.put("genreToFilter", searchDto.getGenreToFilter());
-        result.put("timeTookInMs", searchResult.getProcessingTimeMs());
-        result.put("limit", searchDto.getLimit());
-        result.put("offset", searchDto.getOffset());
-        result.put("total", searchResult.getEstimatedTotalHits());
-        return result;
+    public Page<ShowSearchProjection> search(String search, Pageable pageable) {
+        return showRepository.searchBySimilarity(search, pageable);
     }
 
     /**
-     * Create a new show in the database and Meilisearch
+     * Create a new show in the database
      *
      * @param newEntity
      * @return
@@ -82,18 +58,11 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
                 showEntity.setRelatedGenreEntities(
                         newEntity.getRelatedGenres().stream()
                                 .map(e -> GenreEntity.builder().id(e.getId()).name(e.getName()).build())
-                                .collect(Collectors.toList())
-                );
+                                .collect(Collectors.toList()));
             }
 
             ShowEntity savedShow = showRepository.save(showEntity);
             ShowOneDTO showDTO = ShowOneDTO.build(savedShow);
-
-            try {
-                meiliSearchService.addDocument("shows", showDTO.toString());
-            } catch (Exception e) {
-                logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
-            }
 
             return showDTO;
         }
@@ -126,7 +95,7 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
     }
 
     /**
-     * Update a show in the database and Meilisearch
+     * Update a show in the database
      *
      * @param id
      * @param newEntity
@@ -148,17 +117,10 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
                 showEntity.setRelatedGenreEntities(
                         newEntity.getRelatedGenres().stream()
                                 .map(e -> GenreEntity.builder().id(e.getId()).name(e.getName()).build())
-                                .collect(Collectors.toList())
-                );
+                                .collect(Collectors.toList()));
             }
             ShowEntity updatedShow = showRepository.save(showEntity);
             ShowOneDTO showDTO = ShowOneDTO.build(updatedShow);
-
-            try {
-                meiliSearchService.updateDocument("shows", showDTO.toString());
-            } catch (Exception e) {
-                logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
-            }
 
             return showDTO;
         } else {
@@ -167,7 +129,7 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
     }
 
     /**
-     * Delete a show from the database and Meilisearch
+     * Delete a show from the database
      *
      * @param id
      * @return
@@ -177,12 +139,6 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
         Optional<ShowEntity> show = showRepository.findById(id);
         if (show.isPresent()) {
             showRepository.delete(show.get());
-            try {
-                meiliSearchService.deleteDocument("shows", String.valueOf(id));
-            } catch (Exception e) {
-                logger.error("Error while deleting document from MeiliSearch");
-                throw new RuntimeException(e);
-            }
             return ShowOneDTO.build(show.get());
         } else {
             return null;

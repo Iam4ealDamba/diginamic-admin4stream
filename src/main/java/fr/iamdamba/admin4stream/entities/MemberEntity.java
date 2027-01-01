@@ -37,12 +37,12 @@ public class MemberEntity {
     /**
      * First name of the member
      */
-    @Column(name = "mem_firstName")
+    @Column(name = "mem_first_name")
     private String firstName;
     /**
      * Last name of the member
      */
-    @Column(name = "mem_lastName")
+    @Column(name = "mem_last_name")
     private String lastName;
     /**
      * Email of the member

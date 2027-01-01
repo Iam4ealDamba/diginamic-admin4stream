@@ -1,6 +1,5 @@
 package fr.iamdamba.admin4stream.services;
 
-import com.meilisearch.sdk.model.SearchResult;
 import fr.iamdamba.admin4stream.dtos.members.*;
 import fr.iamdamba.admin4stream.entities.MemberEntity;
 import fr.iamdamba.admin4stream.enums.RoleEnum;
@@ -10,9 +9,8 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,40 +20,12 @@ import java.util.Optional;
 public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreateDTO, MemberUpdateDTO, Long> {
     @Autowired
     private MemberRepository memberRepository;
-    @Autowired
-    private MeiliSearchService meiliSearchService;
 
     protected final Log logger = LogFactory.getLog(this.getClass());
 
-    public Boolean saveToMeiliSearch(MemberOneDTO entity) {
-        try {
-            meiliSearchService.addDocument("members", entity.toString());
-        } catch (Exception e) {
-            logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
-            return false;
-        }
-        return true;
-    }
-
-    public JSONObject search(MemberSearchDto searchDto) {
-        SearchResult searchResult = null;
-        try {
-            searchResult = meiliSearchService.searchDocument("members", searchDto.getQuery(), "", searchDto.getLimit(), searchDto.getOffset());
-        } catch (Exception e) {
-            logger.error("Error while searching in MeiliSearch: " + e.getMessage());
-            return null;
-        }
-        if (searchResult == null) {
-            return null;
-        }
-
-        JSONObject result = new JSONObject();
-        result.put("hits", searchResult.getHits());
-        result.put("query", searchDto.getQuery());
-        result.put("timeTookInMs", searchResult.getProcessingTimeMs());
-        result.put("limit", searchDto.getLimit());
-        result.put("offset", searchDto.getOffset());
-        result.put("total", searchResult.getEstimatedTotalHits());
+    public Page<MemberOneDTO> search(String search, Pageable pageable) {
+        Page<MemberEntity> resultPage = memberRepository.searchMember(search, pageable);
+        Page<MemberOneDTO> result = resultPage.map(MemberOneDTO::build);
         return result;
     }
 
@@ -118,12 +88,6 @@ public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreat
             MemberEntity memberEntityUpdated = memberRepository.save(memberEntity);
             MemberOneDTO memberOneDTO = MemberOneDTO.build(memberEntityUpdated);
 
-            try {
-                meiliSearchService.updateDocument("members", memberOneDTO.toString());
-            } catch (Exception e) {
-                logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
-            }
-
             return MemberOneDTO.build(memberEntity);
         } else {
             return null;
@@ -136,12 +100,6 @@ public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreat
         if (member.isPresent()) {
             MemberEntity memberEntity = member.get();
             memberRepository.delete(memberEntity);
-
-            try {
-                meiliSearchService.deleteDocument("members", memberEntity.getId().toString());
-            } catch (Exception e) {
-                logger.error("Error while deleting document from MeiliSearch: " + e.getMessage());
-            }
 
             return MemberOneDTO.build(memberEntity);
         } else {

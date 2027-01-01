@@ -26,7 +26,7 @@ public class SeasonController implements ControllerInterface<SeasonCreateDto, Se
         try {
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", seasonService.findAll()));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -39,11 +39,11 @@ public class SeasonController implements ControllerInterface<SeasonCreateDto, Se
             if (season.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", season.get()));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Season not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Season not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -56,11 +56,11 @@ public class SeasonController implements ControllerInterface<SeasonCreateDto, Se
             if (season.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", season.get()));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Season not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Season not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -73,11 +73,11 @@ public class SeasonController implements ControllerInterface<SeasonCreateDto, Se
             if (season.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", season.get()));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Season not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Season not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -90,11 +90,11 @@ public class SeasonController implements ControllerInterface<SeasonCreateDto, Se
             if (season.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Season num." + id + " has been deleted", null));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Season not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Season not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 }

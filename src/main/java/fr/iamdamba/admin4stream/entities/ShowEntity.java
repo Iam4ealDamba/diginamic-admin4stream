@@ -26,7 +26,7 @@ public class ShowEntity {
     private Long id;
     @Column(name = "show_title", nullable = false)
     private String title;
-    @Column(name = "show_description")
+    @Column(name = "show_description", columnDefinition = "TEXT")
     private String description;
     @Column(name = "show_duration")
     private Integer duration;
@@ -49,7 +49,8 @@ public class ShowEntity {
     @JoinTable(
             name = "show_genre",
             joinColumns = @JoinColumn(name = "show_id"),
-            inverseJoinColumns = @JoinColumn(name = "gen_id")
+            inverseJoinColumns = @JoinColumn(name = "gen_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"show_id", "gen_id"})
     )
     private List<GenreEntity> relatedGenreEntities;
 
@@ -70,5 +71,9 @@ public class ShowEntity {
         json.put("rating", rating);
         json.put("image", image);
         return json.toString();
+    }
+
+    public Object getT() {
+        return null;
     }
 }

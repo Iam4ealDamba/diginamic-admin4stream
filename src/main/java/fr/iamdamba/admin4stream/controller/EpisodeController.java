@@ -4,12 +4,8 @@ import fr.iamdamba.admin4stream.controller.interfaces.ControllerInterface;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeOneDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeUpdateDTO;
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.models.ResponseModel;
-import fr.iamdamba.admin4stream.repositories.EpisodeRepository;
 import fr.iamdamba.admin4stream.services.EpisodeService;
-import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,7 +32,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
             List<EpisodeOneDTO> episodes = episodeService.findAll();
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", episodes));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -59,7 +55,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
                         .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -82,7 +78,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
                             .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -106,7 +102,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
                             .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -129,7 +125,7 @@ public class EpisodeController implements ControllerInterface<EpisodeCreateDTO, 
                             .body(new ResponseModel(400, "Episode not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 }

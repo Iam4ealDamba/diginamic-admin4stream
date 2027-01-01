@@ -23,7 +23,7 @@ public class SeasonEntity {
     private Integer number;
     @Column(name = "season_title")
     private String title;
-    @Column(name = "season_description")
+    @Column(name = "season_description", columnDefinition = "TEXT")
     private String description;
 
     // ----------------------

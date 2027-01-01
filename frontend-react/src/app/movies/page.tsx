@@ -52,7 +52,7 @@ const MoviesPage: FC = () => {
         )
         .then((res) => res.data);
 
-      // results.data.hits contient les films (d'après MeiliSearch model)
+      // results.data.hits contient les films
       if (res.code === 200) {
         setMovies(res.data.hits);
         setPageCount(Math.ceil(res.data.total / limit));

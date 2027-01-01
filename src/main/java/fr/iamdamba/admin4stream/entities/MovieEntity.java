@@ -27,7 +27,7 @@ public class MovieEntity {
     private Long id;
     @Column(name = "mov_title", nullable = false, unique = true)
     private String title;
-    @Column(name = "mov_description")
+    @Column(name = "mov_description", columnDefinition = "TEXT")
     private String description;
     @Column(name = "mov_duration")
     private Integer duration;
@@ -50,7 +50,8 @@ public class MovieEntity {
     @JoinTable(
             name = "movie_genre",
             joinColumns = @JoinColumn(name = "mov_id"),
-            inverseJoinColumns = @JoinColumn(name = "gen_id")
+            inverseJoinColumns = @JoinColumn(name = "gen_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"mov_id", "gen_id"})
     )
     private List<GenreEntity> relatedGenreEntities;
 

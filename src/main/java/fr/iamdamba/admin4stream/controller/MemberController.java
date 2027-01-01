@@ -1,13 +1,13 @@
 package fr.iamdamba.admin4stream.controller;
 
 import fr.iamdamba.admin4stream.dtos.members.MemberOneDTO;
-import fr.iamdamba.admin4stream.dtos.members.MemberSearchDto;
 import fr.iamdamba.admin4stream.dtos.members.MemberUpdateDTO;
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.MemberService;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,22 +27,17 @@ public class MemberController {
             List<MemberOneDTO> members = memberService.findAll();
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", members));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
     @PostMapping("/search")
-    public ResponseEntity search(@RequestBody MemberSearchDto searchDto) {
+    public ResponseEntity search(@RequestParam(required = false) String search, @PageableDefault(size = 10) Pageable pageable) {
         try {
-            JSONObject result = memberService.search(searchDto);
-            if (result != null) {
-                return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result.toMap()));
-            } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Member not found", null));
-            }
+            Page<MemberOneDTO> result = memberService.search(search, pageable);
+            return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result));
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -54,11 +49,11 @@ public class MemberController {
             if (member.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", member.get()));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Member not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Member not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -70,11 +65,11 @@ public class MemberController {
             if (member.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", member.get()));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Member not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Member not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 
@@ -86,11 +81,11 @@ public class MemberController {
             if (member.isPresent()) {
                 return ResponseEntity.ok(new ResponseModel(200, "Member n." + id + " has been deleted", null));
             } else {
-               return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                            .body(new ResponseModel(400, "Member not found", null));
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ResponseModel(400, "Member not found", null));
             }
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(new ResponseModel(500, e.getMessage(), null));
+            return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));
         }
     }
 }

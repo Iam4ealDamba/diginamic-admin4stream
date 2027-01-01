@@ -1,19 +1,18 @@
 package fr.iamdamba.admin4stream.services;
 
-import com.meilisearch.sdk.model.SearchResult;
-import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
 import fr.iamdamba.admin4stream.dtos.movies.*;
+import fr.iamdamba.admin4stream.dtos.movies.projection.MovieSearchProjection;
 import fr.iamdamba.admin4stream.entities.GenreEntity;
 import fr.iamdamba.admin4stream.entities.MovieEntity;
 import fr.iamdamba.admin4stream.repositories.MovieRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -22,72 +21,43 @@ import java.util.stream.Collectors;
 public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDTO, MovieUpdateDTO, Long> {
     @Autowired
     private MovieRepository movieRepository;
-
-    @Autowired
-    private MeiliSearchService meiliSearchService;
-
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     /**
-     * Search movies in Meilisearch
+     * Search movies
      *
-     * @param searchDto
+     * @param search
      * @return
      */
-    public JSONObject search(MovieSearchDto searchDto) {
-        SearchResult searchResult = null;
-        try {
-            searchResult = meiliSearchService.searchDocument("movies", searchDto.getQuery(), searchDto.getGenreToFilter(), searchDto.getLimit(), searchDto.getOffset());
-        } catch (Exception e) {
-            logger.error("Error while searching in MeiliSearch: " + e.getMessage());
-            return null;
-        }
-        if (searchResult == null) {
-            return null;
-        }
-
-        JSONObject result = new JSONObject();
-        result.put("hits", searchResult.getHits());
-        result.put("query", searchDto.getQuery());
-        result.put("genreToFilter", searchDto.getGenreToFilter());
-        result.put("timeTookInMs", searchResult.getProcessingTimeMs());
-        result.put("limit", searchDto.getLimit());
-        result.put("offset", searchDto.getOffset());
-        result.put("total", searchResult.getEstimatedTotalHits());
-        return result;
+    public Page<MovieSearchProjection> search(String search, Pageable pageable) {
+//        SearchResult searchResult = null;
+        return movieRepository.searchBySimilarity(search, pageable);
     }
 
     /**
-     * Add a movie to the database and Meilisearch
+     * Add a movie to the database
      *
      * @param newEntity
      * @return
      */
     @Override
     public MovieOneDTO save(MovieCreateDTO newEntity) {
-        if (movieRepository.existsByTitle(newEntity.getTitle())) {
+        if (movieRepository.existsByTitle(newEntity.title())) {
             return null;
         } else {
             MovieEntity movieEntity = new MovieEntity();
-            movieEntity.setTitle(newEntity.getTitle());
-            movieEntity.setDescription(newEntity.getDescription());
-            movieEntity.setDuration(newEntity.getDuration());
-            movieEntity.setYear(newEntity.getYear());
-            movieEntity.setRating(newEntity.getRating());
-            movieEntity.setImage(newEntity.getImage());
+            movieEntity.setTitle(newEntity.title());
+            movieEntity.setDescription(newEntity.description());
+            movieEntity.setDuration(newEntity.duration());
+            movieEntity.setYear(newEntity.year());
+            movieEntity.setRating(newEntity.rating());
+            movieEntity.setImage(newEntity.image());
 
-            if (newEntity.getRelatedGenres() != null) {
-                movieEntity.setRelatedGenreEntities(newEntity.getRelatedGenres());
+            if (newEntity.relatedGenres() != null) {
+                movieEntity.setRelatedGenreEntities(newEntity.relatedGenres());
             }
 
             movieRepository.save(movieEntity);
-
-            try {
-                meiliSearchService.addDocument("movies", MovieOneDTO.build(movieEntity).toString());
-            } catch (Exception e) {
-                logger.error("Error while adding document to MeiliSearch: " + e.getMessage());
-            }
-
             return MovieOneDTO.build(movieEntity);
         }
     }
@@ -121,7 +91,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
-     * Update a movie in the database and Meilisearch
+     * Update a movie in the database
      *
      * @param id
      * @param newEntity
@@ -150,12 +120,6 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             MovieEntity updatedMovie = movieRepository.save(movieEntity);
             MovieOneDTO movieDTO = MovieOneDTO.build(updatedMovie);
 
-            try {
-                meiliSearchService.updateDocument("movies", movieDTO.toString());
-            } catch (Exception e) {
-                logger.error("Error while updating document in MeiliSearch: " + e.getMessage());
-            }
-
             return movieDTO;
         } else {
             return null;
@@ -163,7 +127,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     }
 
     /**
-     * Delete a movie from the database and Meilisearch
+     * Delete a movie from the database
      *
      * @param id
      * @return
@@ -178,11 +142,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
             }
             movieRepository.saveAndFlush(movieEntity);
             movieRepository.delete(movieEntity);
-            try {
-                meiliSearchService.deleteDocument("movies", String.valueOf(id));
-            } catch (Exception e) {
-                logger.error("Error while deleting document from MeiliSearch: " + e.getMessage());
-            }
+
             return MovieOneDTO.build(movieEntity);
         } else {
             return null;
