@@ -37,3 +37,7 @@ build/
 
 ### Files ###
 /src/main/resources/application-dev.properties
+
+# Bruno
+/rest/environments/**/*
+/rest/opencollection.yml

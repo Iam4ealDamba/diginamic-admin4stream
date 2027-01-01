@@ -3,14 +3,12 @@ package fr.iamdamba.admin4stream.services;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeCreateDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeOneDTO;
 import fr.iamdamba.admin4stream.dtos.episodes.EpisodeUpdateDTO;
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.entities.EpisodeEntity;
 import fr.iamdamba.admin4stream.entities.SeasonEntity;
 import fr.iamdamba.admin4stream.repositories.EpisodeRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

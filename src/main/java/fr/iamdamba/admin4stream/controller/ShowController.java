@@ -1,16 +1,16 @@
 package fr.iamdamba.admin4stream.controller;
 
 import fr.iamdamba.admin4stream.controller.interfaces.ControllerInterface;
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
-import fr.iamdamba.admin4stream.dtos.shows.ShowSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowUpdateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.projection.ShowSearchProjection;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.ShowService;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,9 +25,9 @@ public class ShowController implements ControllerInterface<ShowCreateDTO, ShowUp
     private ShowService showService;
 
     @PostMapping("/search")
-    public ResponseEntity search(@RequestBody ShowSearchDto searchDto) {
+    public ResponseEntity search(@RequestParam String search, @PageableDefault(size = 10) Pageable pageable) {
         try {
-            List<ShowSearchProjection> result = showService.search(searchDto);
+            Page<ShowSearchProjection> result = showService.search(search, pageable);
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result));
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));

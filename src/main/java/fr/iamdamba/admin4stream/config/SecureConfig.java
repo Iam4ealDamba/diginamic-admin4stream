@@ -135,7 +135,6 @@ public class SecureConfig {
      */
     @Bean
     public JwtAuthFilter jwtAuthFilter() {
-
         return new JwtAuthFilter();
     }
 }

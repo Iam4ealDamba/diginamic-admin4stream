@@ -1,6 +1,5 @@
 package fr.iamdamba.admin4stream.services;
 
-import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
 import fr.iamdamba.admin4stream.dtos.movies.*;
 import fr.iamdamba.admin4stream.dtos.movies.projection.MovieSearchProjection;
 import fr.iamdamba.admin4stream.entities.GenreEntity;
@@ -9,11 +8,11 @@ import fr.iamdamba.admin4stream.repositories.MovieRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -27,12 +26,12 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
     /**
      * Search movies
      *
-     * @param searchDto
+     * @param search
      * @return
      */
-    public List<MovieSearchProjection> search(MovieSearchDto searchDto) {
+    public Page<MovieSearchProjection> search(String search, Pageable pageable) {
 //        SearchResult searchResult = null;
-        return movieRepository.searchBySimilarity(searchDto.getQuery());
+        return movieRepository.searchBySimilarity(search, pageable);
     }
 
     /**

@@ -2,6 +2,8 @@ package fr.iamdamba.admin4stream.repositories;
 
 import fr.iamdamba.admin4stream.dtos.movies.projection.MovieSearchProjection;
 import fr.iamdamba.admin4stream.entities.MovieEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -38,5 +40,5 @@ public interface MovieRepository extends JpaRepository<MovieEntity, Long> {
             order by fts_score desc, trgm_score desc
             limit 10;
             """, nativeQuery = true)
-    List<MovieSearchProjection> searchBySimilarity(String query);
+    Page<MovieSearchProjection> searchBySimilarity(String query, Pageable pageable);
 }

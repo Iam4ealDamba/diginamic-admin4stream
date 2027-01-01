@@ -1,7 +1,6 @@
 package fr.iamdamba.admin4stream.controller;
 
 import fr.iamdamba.admin4stream.controller.interfaces.ControllerInterface;
-import fr.iamdamba.admin4stream.dtos.genres.GenreOneDTO;
 import fr.iamdamba.admin4stream.dtos.movies.*;
 import fr.iamdamba.admin4stream.dtos.movies.projection.MovieSearchProjection;
 import fr.iamdamba.admin4stream.models.ResponseModel;
@@ -9,8 +8,9 @@ import fr.iamdamba.admin4stream.services.MovieService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,9 +27,9 @@ public class MovieController implements ControllerInterface<MovieCreateDTO, Movi
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     @PostMapping("/search")
-    public ResponseEntity search(@RequestBody MovieSearchDto searchDto) {
+    public ResponseEntity search(@RequestBody String search, @PageableDefault Pageable pageable) {
         try {
-            List<MovieSearchProjection> result = movieService.search(searchDto);
+            Page<MovieSearchProjection> result = movieService.search(search, pageable);
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result));
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));

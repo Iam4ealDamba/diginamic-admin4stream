@@ -1,13 +1,11 @@
 package fr.iamdamba.admin4stream.controller;
 
 import fr.iamdamba.admin4stream.dtos.members.MemberOneDTO;
-import fr.iamdamba.admin4stream.dtos.members.MemberSearchDto;
 import fr.iamdamba.admin4stream.dtos.members.MemberUpdateDTO;
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.models.ResponseModel;
 import fr.iamdamba.admin4stream.services.MemberService;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -36,7 +34,7 @@ public class MemberController {
     @PostMapping("/search")
     public ResponseEntity search(@RequestParam(required = false) String search, @PageableDefault(size = 10) Pageable pageable) {
         try {
-            List<MemberOneDTO> result = memberService.search(search, pageable);
+            Page<MemberOneDTO> result = memberService.search(search, pageable);
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result));
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));

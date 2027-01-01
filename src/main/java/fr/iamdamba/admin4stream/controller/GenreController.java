@@ -12,6 +12,7 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -99,9 +100,9 @@ public class GenreController implements ControllerInterface<GenreCreateDTO, Genr
      * or an error message if not found or if an exception occurs.
      */
     @PostMapping("/search")
-    public ResponseEntity search(String search, @RequestBody Pageable page) {
+    public ResponseEntity search(@RequestParam(required = false) String search, @PageableDefault(size = 10) Pageable page) {
         try {
-            List<GenreOneDTO> genres = genreService.search(search, page);
+            Page<GenreOneDTO> genres = genreService.search(search, page);
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", genres));
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ResponseModel(500, "An internal server error occurred", null));

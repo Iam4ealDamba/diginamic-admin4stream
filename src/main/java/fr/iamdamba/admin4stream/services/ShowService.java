@@ -1,9 +1,7 @@
 package fr.iamdamba.admin4stream.services;
 
-import fr.iamdamba.admin4stream.dtos.movies.MovieSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowCreateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.ShowOneDTO;
-import fr.iamdamba.admin4stream.dtos.shows.ShowSearchDto;
 import fr.iamdamba.admin4stream.dtos.shows.ShowUpdateDTO;
 import fr.iamdamba.admin4stream.dtos.shows.projection.ShowSearchProjection;
 import fr.iamdamba.admin4stream.entities.GenreEntity;
@@ -12,8 +10,9 @@ import fr.iamdamba.admin4stream.repositories.ShowRepository;
 import fr.iamdamba.admin4stream.services.interfaces.ServiceInterface;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,11 +28,11 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
     /**
      * Search shows
      *
-     * @param searchDto
+     * @param search
      * @return
      */
-    public List<ShowSearchProjection> search(ShowSearchDto searchDto) {
-        return showRepository.searchBySimilarity(searchDto.getQuery());
+    public Page<ShowSearchProjection> search(String search, Pageable pageable) {
+        return showRepository.searchBySimilarity(search, pageable);
     }
 
     /**
