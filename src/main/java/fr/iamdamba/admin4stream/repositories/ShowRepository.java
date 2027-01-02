@@ -35,16 +35,22 @@ public interface ShowRepository extends JpaRepository<ShowEntity, Long> {
                 ) AS trgm_score
             FROM tv_shows AS s
             WHERE
-                s.search_vector @@ websearch_to_tsquery('simple', :query) or
-                s.show_title % :query
+                (:query is null or :query = ``)
+                or (
+                    s.search_vector @@ websearch_to_tsquery('simple', :query) or
+                    s.show_title % :query
+                )
             order by fts_score desc, trgm_score desc;
             """,
             countQuery = """
                 select count(*)
                 from tv_shows as s
                 WHERE
-                    s.search_vector @@ websearch_to_tsquery('simple', :query)
-                    OR s.show_title % :query 
+                (:query is null or :query = ``)
+                or (
+                    s.search_vector @@ websearch_to_tsquery('simple', :query) or
+                    s.show_title % :query
+                )
             """,
             nativeQuery = true)
     Page<ShowSearchProjection> searchBySimilarity(String query, Pageable pageable);

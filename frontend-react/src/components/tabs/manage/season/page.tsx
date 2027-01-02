@@ -6,7 +6,7 @@ import {
   SeasonOneModel,
   ShowOneModel,
 } from "@/models/entities/show/show.model";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import axios from "axios";
 import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -47,7 +47,7 @@ const ManageSeasonEditPage: FC<IManageSeasonEditPageProps> = ({
   };
 
   const handleDeleteSeason = async () => {
-    let response = await customAxiosClient
+    let response = await axiosClient
       .delete(`/api/seasons/delete?id=${selectedSeason.id}`, {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })
@@ -63,7 +63,7 @@ const ManageSeasonEditPage: FC<IManageSeasonEditPageProps> = ({
   };
 
   const onSubmitMember = async (data: IManageSeasonEditPageFormValues) => {
-    let response = await customAxiosClient
+    let response = await axiosClient
       .post(`/api/seasons/update?id=${selectedSeason.id}`, data, {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })

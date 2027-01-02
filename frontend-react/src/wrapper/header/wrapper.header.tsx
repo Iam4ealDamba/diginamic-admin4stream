@@ -14,7 +14,7 @@ import {
 } from "@/store/currentSlice/current.slice";
 import { MemberOneModel } from "@/models/entities/member/member.model";
 import Link from "next/link";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 
 // ||||||||||||||||||||||||||||| WrapperHeader Component ||||||||||||||||||||||||||||||||||||
 
@@ -53,13 +53,13 @@ const WrapperHeader: FC<IWrapperHeaderProps> = ({}) => {
   };
 
   const fetchCurrentUser = async () => {
-    let response = await customAxiosClient
+    let response = await axiosClient
       .get("/api/auth/current", {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })
       .then((res) => res.data);
 
-    console.log(response);
+    console.table(response)
 
     if (response.code !== 200) {
       executeToast("Une erreur est survenue !", response.message);

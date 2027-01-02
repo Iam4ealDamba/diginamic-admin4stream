@@ -10,12 +10,12 @@ import {
   FaTrash,
 } from "react-icons/fa";
 import WrapperComponent from "@/wrapper/wrapper";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import RatingComponent from "@/components/rating/page";
 import ReactPaginate from "react-paginate";
 import { getCookie } from "cookies-next";
 import ResponseModel from "@/models/response/response.model";
-import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import { FTSResponseModel } from "@/models/fts/fts.model";
 import { MovieOneModel } from "@/models/movie/movie.model";
 import { set } from "react-hook-form";
 
@@ -37,25 +37,20 @@ const MoviesPage: FC = () => {
 
       const token = getCookie("JTS");
 
-      const res = await customAxiosClient
-        .post<ResponseModel<MeiliResponseMovieModel<any>>>(
-          "/api/movies/search",
-          {
-            query,
-            genreToFilter,
-            limit,
-            offset: (page - 1) * limit,
-          },
+      const results = await axiosClient
+        .post<ResponseModel<FTSResponseModel<any>>>(
+          `/api/movies/search?search=${query}&size=${(page - 1) * limit}`,
+          {},
           {
             headers: { Authorization: `Bearer ${token}` },
-          }
+          },
         )
         .then((res) => res.data);
 
       // results.data.hits contient les films
-      if (res.code === 200) {
-        setMovies(res.data.hits);
-        setPageCount(Math.ceil(res.data.total / limit));
+      if (results.code === 200) {
+        setMovies(results.data.content);
+        setPageCount(Math.ceil(results.data.totalElements / limit));
       } else {
         setMovies([]);
         setPageCount(0);

@@ -1,6 +1,6 @@
 "use client";
 
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import axios from "axios";
 import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -67,7 +67,7 @@ const MediaTabsEditComponent: FC<ITabsEditComponentProps> = ({ media }) => {
    * Fetch genres from DB
    */
   const fetchGenres = async () => {
-    const response = await customAxiosClient
+    const response = await axiosClient
       .get("/api/genres/all", {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })
@@ -105,7 +105,7 @@ const MediaTabsEditComponent: FC<ITabsEditComponentProps> = ({ media }) => {
       const genresToUpdate = allGenresList.filter((genre) =>
         genresFromMovie.includes(genre.name)
       );
-      const response = await customAxiosClient
+      const response = await axiosClient
         .put(
           `/api/medias/update?id=${media.id}`,
           {

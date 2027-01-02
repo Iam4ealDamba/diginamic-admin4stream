@@ -11,9 +11,9 @@ import { MovieOneModel } from "@/models/movie/movie.model";
 import Link from "next/link";
 import { HiOutlinePlusCircle } from "react-icons/hi";
 import ReactPaginate from "react-paginate";
-import { customAxios, customAxiosClient } from "@/services/axios.service";
+import { serverClient, axiosClient } from "@/services/axios.service";
 import ResponseModel from "@/models/response/response.model";
-import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import { FTSResponseModel } from "@/models/fts/fts.model";
 import RegularModalComponent from "@/components/modals/regular-modal/page";
 import axios from "axios";
 import TableDefaultComponent from "@/components/tables/default/page";
@@ -44,7 +44,7 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
 
   // ||||||| Functions |||||||
   const fetchMovies = async () => {
-    let results = await customAxiosClient
+    let results = await axiosClient
       .post(
         "/api/movies/search",
         {
@@ -57,7 +57,7 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
           headers: { Authorization: `Bearer ${getCookie("JTS")}` },
         }
       )
-      .then((res) => res.data as ResponseModel<MeiliResponseMovieModel<any>>);
+      .then((res) => res.data as ResponseModel<FTSResponseModel<any>>);
 
     if (results.code === 200) {
       setMovies(results.data.hits);
@@ -72,7 +72,7 @@ const MoviesPage: FC<IMoviesPageProps> = ({}) => {
   const deleteMovies = async () => {
     if (selectedMovies.length > 0) {
       for (let item in selectedMovies) {
-        await customAxiosClient
+        await axiosClient
           .delete(`/api/movies/delete?id=${selectedMovies[item]}`, {
             headers: { Authorization: `Bearer ${getCookie("JTS")}` },
           })

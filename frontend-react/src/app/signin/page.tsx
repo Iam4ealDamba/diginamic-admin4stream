@@ -6,7 +6,7 @@ import { FC, useEffect, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import GlobalLoadingPage from "../../components/loader/global/page";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 
 interface ISignInPageProps {}
 
@@ -23,7 +23,7 @@ const SignInPage: FC<ISignInPageProps> = ({}) => {
   const onSubmit: SubmitHandler<ISignInForm> = async (data) => {
     try {
       setIsLoading(true);
-      const response = await customAxiosClient
+      const response = await axiosClient
         .post("/api/auth/signin", data)
         .then((res) => res.data);
 

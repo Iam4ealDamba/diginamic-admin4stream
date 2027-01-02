@@ -1,6 +1,6 @@
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 import { apiRoutes } from "@/models/routes/routes.model";
-import { customAxios } from "@/services/axios.service";
+import { serverClient } from "@/services/axios.service";
 import ms from "ms";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
@@ -10,8 +10,12 @@ export const POST = async (req: NextRequest) => {
   try {
     const cookieList = await cookies();
     const token = req.headers.get("Authorization");
-    const body = await req.json();
-    const route = apiRoutes.shows.search;
+    const query = new URL(req.url).searchParams;
+    const params = {
+      search: query.get("search"),
+    };
+    const route = apiRoutes.shows.search + `?search=${params.search}`;
+    
 
     let data = {}; // Data to return
 
@@ -23,12 +27,11 @@ export const POST = async (req: NextRequest) => {
 
       // Set data from response
       data = (
-        await customAxios.post(route, body, {
+        await serverClient.post(route, undefined, {
           headers: { Authorization: `Bearer ${token}` },
         })
       ).data;
     }
-    // const data = (await customAxios.post(route, body)).data;
     return NextResponse.json(data);
   } catch (e) {
     return NextResponse.error();

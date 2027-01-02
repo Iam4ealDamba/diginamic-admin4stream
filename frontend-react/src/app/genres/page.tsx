@@ -11,17 +11,17 @@ import {
   FaTag,
 } from "react-icons/fa";
 import WrapperComponent from "@/wrapper/wrapper";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import ReactPaginate from "react-paginate";
 import { getCookie } from "cookies-next";
 import ResponseModel from "@/models/response/response.model";
-import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import { FTSResponseModel } from "@/models/fts/fts.model";
 import { GenreOneModel } from "@/models/entities/genre/genre.model";
 
 const GenresPage: FC = () => {
   const [genres, setGenres] = useState<GenreOneModel[]>([]);
   const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
   const [pageCount, setPageCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -35,23 +35,19 @@ const GenresPage: FC = () => {
 
       const token = getCookie("JTS");
 
-      const res = await customAxiosClient
-        .post<ResponseModel<MeiliResponseMovieModel<any>>>(
-          "/api/genres/search",
-          {
-            query,
-            limit,
-            offset: (page - 1) * limit,
-          },
+      const res = await axiosClient
+        .post<ResponseModel<FTSResponseModel<any>>>(
+          `/api/genres/search?search=${query}&page=${0}&size=${limit}`,
+          undefined,
           {
             headers: { Authorization: `Bearer ${token}` },
-          }
+          },
         )
         .then((res) => res.data);
 
       if (res.code === 200) {
-        setGenres(res.data.hits);
-        setPageCount(Math.ceil(res.data.total / limit));
+        setGenres(res.data.content);
+        setPageCount(Math.ceil(res.data.totalElements / limit));
       } else {
         setGenres([]);
         setPageCount(0);

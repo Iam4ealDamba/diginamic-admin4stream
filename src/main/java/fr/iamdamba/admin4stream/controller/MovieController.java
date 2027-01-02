@@ -23,11 +23,10 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MovieController implements ControllerInterface<MovieCreateDTO, MovieUpdateDTO> {
     private final MovieService movieService;
-
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     @PostMapping("/search")
-    public ResponseEntity search(@RequestBody String search, @PageableDefault Pageable pageable) {
+    public ResponseEntity search(@RequestParam(required = false) String search, @PageableDefault Pageable pageable) {
         try {
             Page<MovieSearchProjection> result = movieService.search(search, pageable);
             return ResponseEntity.ok(new ResponseModel(200, "Request successful executed", result));

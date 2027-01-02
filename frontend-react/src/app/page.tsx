@@ -1,7 +1,7 @@
 "use client";
 
 import { executeToast } from "@/components/toast/toast.component";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import { getCookie } from "cookies-next";
 import { FC, useEffect, useState } from "react";
@@ -14,7 +14,7 @@ const HomePage: FC<IHomePageProps> = ({}) => {
 
   // Functions
   const fetchStats = async () => {
-    const response = await customAxiosClient
+    const response = await axiosClient
       .get("/api/dashboard/stats", {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })

@@ -1,4 +1,4 @@
-import { customAxios } from "@/services/axios.service";
+import { serverClient } from "@/services/axios.service";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 import { apiRoutes } from "@/models/routes/routes.model";
 import { NextRequest, NextResponse } from "next/server";
@@ -10,8 +10,15 @@ export const POST = async (req: NextRequest) => {
   try {
     const cookieList = await cookies();
     const token = req.headers.get("Authorization");
-    const { name } = await req.json();
-    const route = apiRoutes.genres.search;
+    const query = new URL(req.url).searchParams;
+    const params = {
+      search: query.get("search"),
+      page: query.get("page"),
+      size: query.get("size"),
+    };
+    const route =
+      apiRoutes.genres.search +
+      `?search=${params.search}&page=${params.page}&size=${params.size}`;
 
     let data = {}; // Data to return
 
@@ -23,16 +30,12 @@ export const POST = async (req: NextRequest) => {
 
       // Set data from response
       data = (
-        await customAxios.post(
-          route,
-          { name },
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        )
+        await serverClient.post(route, undefined, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
       ).data;
     }
-    // const data = (await customAxios.post(route, { name })).data;
+
     return NextResponse.json(data);
   } catch (e) {
     console.log("An error occured: ", e);

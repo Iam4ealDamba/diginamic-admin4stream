@@ -1,7 +1,7 @@
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 import { NextRequest, NextResponse } from "next/server";
 import { apiRoutes } from "@/models/routes/routes.model";
-import { customAxios } from "@/services/axios.service";
+import { serverClient } from "@/services/axios.service";
 import ms from "ms";
 import { cookies } from "next/headers";
 import axios from "axios";
@@ -23,7 +23,7 @@ export const GET = async (req: NextRequest) => {
 
       // Set data from response
       data = (
-        await customAxios.get(route, {
+        await serverClient.get(route, {
           headers: { Authorization: `Bearer ${token}` },
         })
       );

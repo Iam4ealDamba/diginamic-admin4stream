@@ -2,7 +2,7 @@
 
 import { MovieOneModel } from "@/models/movie/movie.model";
 import ResponseModel from "@/models/response/response.model";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import { getCookie } from "cookies-next";
 import { useParams } from "next/navigation";
@@ -20,7 +20,7 @@ const MovieDetailsPage: FC = () => {
     try {
       setIsLoading(true);
       const token = getCookie("JTS");
-      const res = await customAxiosClient.get<ResponseModel<MovieOneModel>>(
+      const res = await axiosClient.get<ResponseModel<MovieOneModel>>(
         `/api/movies/one/${params.id}`,
         {
           headers: { Authorization: `Bearer ${token}` },

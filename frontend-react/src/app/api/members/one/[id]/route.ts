@@ -1,5 +1,5 @@
 import { apiRoutes } from "@/models/routes/routes.model";
-import { customAxios } from "@/services/axios.service";
+import { serverClient } from "@/services/axios.service";
 import ms from "ms";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
@@ -22,7 +22,7 @@ export async function GET(
       });
 
       data = (
-        await customAxios.get(route, {
+        await serverClient.get(route, {
           headers: { Authorization: `Bearer ${token}` },
         })
       ).data;

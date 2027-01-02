@@ -24,6 +24,7 @@ public class MemberService implements ServiceInterface<MemberOneDTO, MemberCreat
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     public Page<MemberOneDTO> search(String search, Pageable pageable) {
+        search = search == null ? "" : search.trim();
         Page<MemberEntity> resultPage = memberRepository.searchMember(search, pageable);
         Page<MemberOneDTO> result = resultPage.map(MemberOneDTO::build);
         return result;

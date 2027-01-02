@@ -1,7 +1,7 @@
 "use client";
 
 import { executeToast } from "@/components/toast/toast.component";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
 import { getCookie } from "cookies-next";
@@ -70,7 +70,7 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
    * Fetch genres from DB
    */
   const fetchGenres = async () => {
-    const response = await customAxiosClient
+    const response = await axiosClient
       .get("/api/genres/all", {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })
@@ -114,7 +114,7 @@ const MovieAddPage: FC<IMovieAddPageProps> = ({}) => {
         : `https://placehold.co/600x400?text=${data.title
             .replaceAll(" ", "+")
             .replaceAll(":", "+")}`;
-    const response = await customAxiosClient
+    const response = await axiosClient
       .post(
         `/api/movies/create`,
         {

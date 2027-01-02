@@ -2,7 +2,7 @@ import ResponseModel from "@/models/response/response.model";
 import axios from "axios";
 import { apiRoutes } from "@/models/routes/routes.model";
 
-export const customAxiosClient = axios.create({
+export const axiosClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_ORIGIN_PATH,
   headers: {
     "Content-Type": "application/json",
@@ -10,7 +10,7 @@ export const customAxiosClient = axios.create({
   withCredentials: true,
 });
 
-export const customAxios = axios.create({
+export const serverClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_SERVER_PATH,
   headers: {
     "Content-Type": "application/json",
@@ -19,7 +19,7 @@ export const customAxios = axios.create({
 });
 
 // Request Interceptor
-customAxiosClient.interceptors.request.use(async (request) => {
+axiosClient.interceptors.request.use(async (request) => {
   const token = request.headers["Authorization"];
 
   if (token && token !== "") {
@@ -42,7 +42,7 @@ customAxiosClient.interceptors.request.use(async (request) => {
 });
 
 // Response Interceptor
-customAxios.interceptors.response.use(
+serverClient.interceptors.response.use(
   (response) => {
     const responseData = response.data;
     const responseModel = new ResponseModel(

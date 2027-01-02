@@ -11,11 +11,11 @@ import {
   FaUserFriends,
 } from "react-icons/fa";
 import WrapperComponent from "@/wrapper/wrapper";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import ReactPaginate from "react-paginate";
 import { getCookie } from "cookies-next";
 import ResponseModel from "@/models/response/response.model";
-import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import { FTSResponseModel } from "@/models/fts/fts.model";
 import { MemberOneModel } from "@/models/entities/member/member.model";
 import { useAppSelector } from "@/store/store";
 
@@ -28,7 +28,7 @@ const MembersPage: FC = () => {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [currentMember, setCurrentMember] = useState<MemberOneModel | null>(
-    null
+    null,
   );
 
   const limit = 10;
@@ -41,24 +41,19 @@ const MembersPage: FC = () => {
       setLoading(true);
 
       const token = getCookie("JTS");
-
-      const res = await customAxiosClient
-        .post<ResponseModel<MeiliResponseMovieModel<any>>>(
-          "/api/members/search",
-          {
-            query,
-            limit,
-            offset: (page - 1) * limit,
-          },
+      const res = await axiosClient
+        .post<ResponseModel<FTSResponseModel<any>>>(
+          `/api/members/search?search=${query}&page=${0}&size=${limit}`,
+          null,
           {
             headers: { Authorization: `Bearer ${token}` },
-          }
+          },
         )
         .then((res) => res.data);
 
       if (res.code === 200) {
-        setMembers(res.data.hits);
-        setPageCount(Math.ceil(res.data.total / limit));
+        setMembers(res.data.content);
+        setPageCount(Math.ceil(res.data.totalElements / limit));
       } else {
         setMembers([]);
         setPageCount(0);
