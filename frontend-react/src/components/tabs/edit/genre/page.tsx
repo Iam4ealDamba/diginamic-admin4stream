@@ -3,7 +3,7 @@
 import { executeToast } from "@/components/toast/toast.component";
 import { GenreOneModel } from "@/models/entities/genre/genre.model";
 import { MovieOneModel } from "@/models/movie/movie.model";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import axios from "axios";
 import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -43,7 +43,7 @@ const GenreTabsEditComponent: FC<IGenreTabsEditComponentProps> = ({ data }) => {
 
   const onSubmitGenre: SubmitHandler<GenreFormDataType> = async (formData) => {
     // Update genre
-    const res = await customAxiosClient
+    const res = await axiosClient
       .put(`/api/genres/update?id=${data.id}`, formData, {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })

@@ -1,6 +1,6 @@
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 import { apiRoutes } from "@/models/routes/routes.model";
-import { customAxios } from "@/services/axios.service";
+import { serverClient } from "@/services/axios.service";
 import ms from "ms";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
@@ -21,7 +21,7 @@ export const PUT = async (req: NextRequest) => {
         expires: new Date(Date.now() + ms("30m")),
       });
       data = (
-        await customAxios.put(route, body, {
+        await serverClient.put(route, body, {
           headers: { Authorization: `Bearer ${token}` },
         })
       ).data;

@@ -2,7 +2,7 @@
 
 import { executeToast } from "@/components/toast/toast.component";
 import { ShowOneModel } from "@/models/entities/show/show.model";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import axios from "axios";
 import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -35,7 +35,7 @@ const ManageSeasonCreatePage: FC<IManageSeasonCreatePageProps> = ({
   const onSubmitMember = async (data: IManageSeasonCreatePageFormValues) => {
     const newSeason = { ...data, show: show };
 
-    let response = await customAxiosClient
+    let response = await axiosClient
       .post(`/api/seasons/create`, newSeason, {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })

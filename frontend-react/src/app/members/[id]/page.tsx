@@ -7,7 +7,7 @@ import MemberTabsEditComponent from "@/components/tabs/edit/member/page";
 import MediaTabsEditComponent from "@/components/tabs/edit/page";
 import { MemberOneModel } from "@/models/entities/member/member.model";
 import ResponseModel from "@/models/response/response.model";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import { useAppDispatch, useAppSelector } from "@/store/store";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
@@ -47,7 +47,7 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
   // ||||||| Functions |||||||
   const fetchMember = async () => {
     if (params.id) {
-      let results = await customAxiosClient
+      let results = await axiosClient
         .get(`/api/members/one/${params.id}`, {
           headers: { Authorization: `Bearer ${getCookie("JTS")}` },
         })
@@ -61,7 +61,7 @@ const MemberDetailsPage: FC<IMemberDetailsPageProps> = ({}) => {
   };
   const deleteMember = async () => {
     if (params.id) {
-      let results = await customAxiosClient
+      let results = await axiosClient
         .delete(`/api/members/delete?id=${params.id}`, {
           headers: { Authorization: `Bearer ${getCookie("JTS")}` },
         })

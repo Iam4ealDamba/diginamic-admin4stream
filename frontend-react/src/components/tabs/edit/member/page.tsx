@@ -6,7 +6,7 @@ import {
   MemberUpdateModel,
 } from "@/models/entities/member/member.model";
 import { MovieOneModel } from "@/models/movie/movie.model";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import axios from "axios";
 import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -83,7 +83,7 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
       data.role
     );
 
-    const res = await customAxiosClient
+    const res = await axiosClient
       .put(`/api/members/update?id=${member.id}`, updatedMember.get(), {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })
@@ -122,7 +122,7 @@ const MemberTabsEditComponent: FC<IMemberTabsEditComponentProps> = ({
           oldPassword: formData.oldPassword,
           password: formData.newPassword,
         };
-        const res = await customAxiosClient
+        const res = await axiosClient
           .put(`/api/auth/update-password?id=${member.id}`, query, {
             headers: { Authorization: `Bearer ${getCookie("JTS")}` },
           })

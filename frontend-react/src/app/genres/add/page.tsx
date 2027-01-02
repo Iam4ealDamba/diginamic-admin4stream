@@ -1,7 +1,7 @@
 "use client";
 
 import { executeToast } from "@/components/toast/toast.component";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
 import { getCookie } from "cookies-next";
@@ -28,7 +28,7 @@ const GenreAddPage: FC<IGenreAddPageProps> = ({}) => {
   // ||||||| Functions ||||||||
   const onSubmitGenre: SubmitHandler<IGenreForm> = async (data) => {
     // Add genre
-    const res = await customAxiosClient
+    const res = await axiosClient
       .post(`/api/genres/create`, data, {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })

@@ -6,7 +6,7 @@ import { getCookie } from "cookies-next";
 import Link from "next/link";
 import { FaChevronLeft, FaTrash, FaTv, FaSave, FaPen } from "react-icons/fa";
 import WrapperComponent from "@/wrapper/wrapper";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import ResponseModel from "@/models/response/response.model";
 import {
   ShowOneModel,
@@ -30,7 +30,7 @@ const ShowDetailsPage: FC = () => {
     try {
       setIsLoading(true);
       const token = getCookie("JTS");
-      const res = await customAxiosClient.get<ResponseModel<ShowOneModel>>(
+      const res = await axiosClient.get<ResponseModel<ShowOneModel>>(
         `/api/shows/one/${params.id}`,
         {
           headers: { Authorization: `Bearer ${token}` },

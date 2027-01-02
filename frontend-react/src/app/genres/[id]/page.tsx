@@ -8,7 +8,7 @@ import {
   GenreOneModel,
 } from "@/models/entities/genre/genre.model";
 import ResponseModel from "@/models/response/response.model";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import WrapperComponent from "@/wrapper/wrapper";
 import axios from "axios";
 import { getCookie } from "cookies-next";
@@ -43,7 +43,7 @@ const GenreDetailsPage: FC<IGenreDetailsPageProps> = ({}) => {
   // ||||||| Functions |||||||
   const fetchGenre = async () => {
     if (params.id) {
-      let results = await customAxiosClient
+      let results = await axiosClient
         .get(`/api/genres/one?id=${params.id}`, {
           headers: { Authorization: `Bearer ${getCookie("JTS")}` },
         })
@@ -57,7 +57,7 @@ const GenreDetailsPage: FC<IGenreDetailsPageProps> = ({}) => {
   };
   const deleteGenre = async () => {
     if (params.id) {
-      let results = await customAxiosClient
+      let results = await axiosClient
         .delete(`/api/genres/delete?id=${params.id}`, {
           headers: { Authorization: `Bearer ${getCookie("JTS")}` },
         })

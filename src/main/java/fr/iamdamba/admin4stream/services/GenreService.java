@@ -27,6 +27,7 @@ public class GenreService implements ServiceInterface<GenreOneDTO, GenreCreateDT
     protected final Log logger = LogFactory.getLog(this.getClass());
 
     public Page<GenreOneDTO> search(String search, Pageable pageable) {
+        search = search == null ? "" : search.trim();
         Page<GenreEntity> resultPage = genreRepository.searchByName(search, pageable);
         Page<GenreOneDTO> result = resultPage.map(GenreOneDTO::build);
 

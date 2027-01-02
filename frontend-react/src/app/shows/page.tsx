@@ -10,19 +10,20 @@ import {
   FaTrash,
 } from "react-icons/fa";
 import WrapperComponent from "@/wrapper/wrapper";
-import { customAxiosClient } from "@/services/axios.service";
-import RatingComponent from "@/components/rating/page";
+import { axiosClient } from "@/services/axios.service";
 import ReactPaginate from "react-paginate";
 import { getCookie } from "cookies-next";
 import ResponseModel from "@/models/response/response.model";
-import { MeiliResponseMovieModel } from "@/models/meili/meili.model";
+import { 
+  FTSResponseModel,
+} from "@/models/fts/fts.model";
 import { ShowOneModel } from "@/models/entities/show/show.model";
 
 const ShowsPage: FC = () => {
   const [shows, setShows] = useState<ShowOneModel[]>([]);
   const [query, setQuery] = useState("");
   const [genreToFilter, setGenreToFilter] = useState<string>("");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
   const [pageCount, setPageCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -34,26 +35,25 @@ const ShowsPage: FC = () => {
     try {
       setLoading(true);
 
-      const token = getCookie("JTS");
-
-      const res = await customAxiosClient
-        .post<ResponseModel<MeiliResponseMovieModel<any>>>(
-          "/api/shows/search",
+      const token = getCookie("JTS"); 
+      const res = await axiosClient
+        .post<ResponseModel<FTSResponseModel<any>>>(
+          `/api/shows/search`,
+          undefined,
           {
-            query,
-            genreToFilter,
-            limit,
-            offset: (page - 1) * limit,
-          },
-          {
+            params: {
+              search: query ,
+              page,
+              size:limit,
+            },
             headers: { Authorization: `Bearer ${token}` },
-          }
+          },
         )
         .then((res) => res.data);
 
       if (res.code === 200) {
-        setShows(res.data.hits);
-        setPageCount(Math.ceil(res.data.total / limit));
+        setShows(res.data.content);
+        setPageCount(Math.ceil(res.data.totalElements / limit));
       } else {
         setShows([]);
         setPageCount(0);
@@ -70,7 +70,7 @@ const ShowsPage: FC = () => {
   }, [page, genreToFilter]);
 
   const handlePageChange = (selectedItem: { selected: number }) => {
-    setPage(selectedItem.selected + 1);
+    setPage(selectedItem.selected);
   };
 
   if (loading) {
@@ -91,7 +91,6 @@ const ShowsPage: FC = () => {
             <HiOutlinePlusCircle /> Ajouter une série
           </Link>
         </div>
-
         {/* Search */}
         <div className="form-control flex items-center">
           <input
@@ -101,14 +100,14 @@ const ShowsPage: FC = () => {
             value={query}
             ref={searchInputRef}
             onChange={(e) => {
-              setPage(1);
+              setPage(0);
               setQuery(e.target.value);
             }}
           />
           <button
             className="btn btn-primary"
             onClick={() => {
-              setPage(1);
+              setPage(0);
               fetchShows();
             }}
           >
@@ -116,8 +115,7 @@ const ShowsPage: FC = () => {
             Rechercher
           </button>
         </div>
-
-        {/* Shows Grid */}
+        Shows Grid
         {shows.length === 0 ? (
           <p className="text-center text-gray-500">Aucune série trouvée.</p>
         ) : (
@@ -139,7 +137,7 @@ const ShowsPage: FC = () => {
                 </figure>
                 <div className="card-body p-4">
                   <h2 className="card-title text-sm">{show.title}</h2>
-                  <RatingComponent rating={show.rating} />
+                  {/* <RatingComponent rating={show.rating} /> */}
                   <div className="card-actions justify-end">
                     <Link
                       href={`/shows/${show.id}`}
@@ -156,27 +154,27 @@ const ShowsPage: FC = () => {
             ))}
           </div>
         )}
-
         {/* Pagination */}
         {pageCount > 1 && (
           <div className="flex justify-center mt-8">
             <ReactPaginate
               breakLabel="..."
               nextLabel={
-                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                <span className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
                   <FaChevronRight className="cursor-pointer h-6 w-6 text-tw-text-light" />
                   <p>Suivant</p>
-                </button>
+                </span>
               }
               onPageChange={handlePageChange}
               pageRangeDisplayed={3}
               marginPagesDisplayed={2}
+              forcePage={page}
               pageCount={pageCount}
               previousLabel={
-                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                <span className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
                   <FaChevronLeft className="cursor-pointer h-6 w-6 text-tw-text-light" />
                   <p>Précédent</p>
-                </button>
+                </span>
               }
               containerClassName="flex items-center gap-x-4"
               pageClassName="btn text-white"

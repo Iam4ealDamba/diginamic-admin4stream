@@ -1,6 +1,6 @@
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 import { apiRoutes } from "@/models/routes/routes.model";
-import { customAxios } from "@/services/axios.service";
+import { serverClient } from "@/services/axios.service";
 import ms from "ms";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
@@ -23,12 +23,12 @@ export const DELETE = async (req: NextRequest) => {
 
       // Set data from response
       data = (
-        await customAxios.delete(route, {
+        await serverClient.delete(route, {
           headers: { Authorization: `Bearer ${token}` },
         })
       ).data;
     }
-    // const data = (await customAxios.delete(route)).data;
+    // const data = (await serverClient.delete(route)).data;
     return NextResponse.json(data);
   } catch (e) {
     return NextResponse.error();

@@ -12,7 +12,7 @@ import validator from "validator";
 import { MemberCreateModel } from "@/models/entities/member/member.model";
 import WrapperComponent from "@/wrapper/wrapper";
 import { executeToast } from "@/components/toast/toast.component";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import { getCookie } from "cookies-next";
 
 // ||||||||||||||||||||||||||||| MemberAddPage Component ||||||||||||||||||||||||||||||||||||
@@ -77,7 +77,7 @@ const MemberAddPage: FC<IMemberAddPageProps> = ({}) => {
       data.role,
       data.password
     );
-    let results = await customAxiosClient
+    let results = await axiosClient
       .post(`/api/auth/register`, newMember.get(), {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })

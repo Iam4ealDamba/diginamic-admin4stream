@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getCookie } from "cookies-next";
 import { FaUser } from "react-icons/fa";
 import WrapperComponent from "@/wrapper/wrapper";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import { MemberOneModel } from "@/models/entities/member/member.model";
 import ResponseModel from "@/models/response/response.model";
 import MemberTabsDetailsComponent from "@/components/tabs/details/member/page";

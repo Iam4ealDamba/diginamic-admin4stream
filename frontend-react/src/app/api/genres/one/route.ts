@@ -1,4 +1,4 @@
-import { customAxios } from "@/services/axios.service";
+import { serverClient } from "@/services/axios.service";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
 import { apiRoutes } from "@/models/routes/routes.model";
 import { NextRequest, NextResponse } from "next/server";
@@ -23,12 +23,12 @@ export const GET = async (req: NextRequest) => {
 
       // Set data from response
       data = (
-        await customAxios.get(route, {
+        await serverClient.get(route, {
           headers: { Authorization: `Bearer ${token}` },
         })
       ).data;
     }
-    // const data = (await customAxios.get(route)).data;
+    // const data = (await serverClient.get(route)).data;
     return NextResponse.json(data);
   } catch (e) {
     console.log("An error occured: ", e);

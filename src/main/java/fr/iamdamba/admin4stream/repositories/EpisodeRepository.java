@@ -9,4 +9,6 @@ public interface EpisodeRepository extends JpaRepository<EpisodeEntity, Long> {
     public EpisodeEntity findByTitle(String title);
 
     public Boolean existsByTitle(String title);
+
+    Integer countBySeasonEntity_Id(Long seasonEntityId);
 }

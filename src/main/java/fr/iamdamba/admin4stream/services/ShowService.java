@@ -32,6 +32,7 @@ public class ShowService implements ServiceInterface<ShowOneDTO, ShowCreateDTO, 
      * @return
      */
     public Page<ShowSearchProjection> search(String search, Pageable pageable) {
+        search = search == null ? "" : search.trim();
         return showRepository.searchBySimilarity(search, pageable);
     }
 

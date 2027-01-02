@@ -30,7 +30,7 @@ public class MovieService implements ServiceInterface<MovieOneDTO, MovieCreateDT
      * @return
      */
     public Page<MovieSearchProjection> search(String search, Pageable pageable) {
-//        SearchResult searchResult = null;
+        search = search == null ? "" : search.trim();
         return movieRepository.searchBySimilarity(search, pageable);
     }
 

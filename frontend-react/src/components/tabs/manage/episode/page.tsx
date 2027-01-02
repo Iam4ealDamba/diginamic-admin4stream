@@ -6,7 +6,7 @@ import {
   EpisodeOneModel,
   SeasonOneModel,
 } from "@/models/entities/show/show.model";
-import { customAxiosClient } from "@/services/axios.service";
+import { axiosClient } from "@/services/axios.service";
 import axios from "axios";
 import { getCookie } from "cookies-next";
 // ||||||||||||||||||||||||||||| Dependances ||||||||||||||||||||||||||||||||||||
@@ -57,7 +57,7 @@ const ManageEpisodeEditPage: FC<IManageEpisodeEditPageProps> = ({
   };
 
   const handleDeleteEpisode = async () => {
-    const response = await customAxiosClient
+    const response = await axiosClient
       .delete(`/api/episodes/delete?id=${selectedEpisode.id}`, {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })
@@ -75,7 +75,7 @@ const ManageEpisodeEditPage: FC<IManageEpisodeEditPageProps> = ({
   const onSubmitEpisode = async (data: IManageEpisodeEditPageFormValues) => {
     const newEpisode = { ...data, season: season };
 
-    let response = await customAxiosClient
+    let response = await axiosClient
       .put(`/api/episodes/update?id=${selectedEpisode.id}`, newEpisode, {
         headers: { Authorization: `Bearer ${getCookie("JTS")}` },
       })
