@@ -13,8 +13,12 @@ export const POST = async (req: NextRequest) => {
     const query = new URL(req.url).searchParams;
     const params = {
       search: query.get("search"),
+      page: query.get("page"),
+      size: query.get("size")
     };
-    const route = apiRoutes.shows.search + `?search=${params.search}`;
+    const route =
+      apiRoutes.shows.search +
+      `?search=${params.search}&page=${params.page}&size=${params.size}`;
     
 
     let data = {}; // Data to return

@@ -28,9 +28,8 @@ public interface MemberRepository extends JpaRepository<MemberEntity, Long> {
             select m.*
             from members as m
             where
-                :search is not null
-                and trim(:search) <> ''
-                and(
+                (:search is null or trim(:search) <> '')
+                or (
                     lower(m.mem_username) ilike lower(concat('%', :search, '%')) or 	
                     lower(m.mem_first_name) ilike lower(concat('%', :search, '%')) or	
                     lower(m.mem_last_name) ilike lower(concat('%', :search, '%'))     

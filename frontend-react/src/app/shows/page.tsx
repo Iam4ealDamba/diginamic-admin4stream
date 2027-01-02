@@ -35,15 +35,17 @@ const ShowsPage: FC = () => {
     try {
       setLoading(true);
 
-      const token = getCookie("JTS");
-
-      console.log("before request");
-
+      const token = getCookie("JTS"); 
       const res = await axiosClient
         .post<ResponseModel<FTSResponseModel<any>>>(
-          `/api/shows/search?search=${query}`,
+          `/api/shows/search`,
           undefined,
           {
+            params: {
+              search: query ,
+              page,
+              size:limit,
+            },
             headers: { Authorization: `Bearer ${token}` },
           },
         )
@@ -68,7 +70,7 @@ const ShowsPage: FC = () => {
   }, [page, genreToFilter]);
 
   const handlePageChange = (selectedItem: { selected: number }) => {
-    setPage(selectedItem.selected + 1);
+    setPage(selectedItem.selected);
   };
 
   if (loading) {
@@ -98,14 +100,14 @@ const ShowsPage: FC = () => {
             value={query}
             ref={searchInputRef}
             onChange={(e) => {
-              setPage(1);
+              setPage(0);
               setQuery(e.target.value);
             }}
           />
           <button
             className="btn btn-primary"
             onClick={() => {
-              setPage(1);
+              setPage(0);
               fetchShows();
             }}
           >
@@ -158,20 +160,21 @@ const ShowsPage: FC = () => {
             <ReactPaginate
               breakLabel="..."
               nextLabel={
-                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                <span className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
                   <FaChevronRight className="cursor-pointer h-6 w-6 text-tw-text-light" />
                   <p>Suivant</p>
-                </button>
+                </span>
               }
               onPageChange={handlePageChange}
               pageRangeDisplayed={3}
               marginPagesDisplayed={2}
+              forcePage={page}
               pageCount={pageCount}
               previousLabel={
-                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                <span className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
                   <FaChevronLeft className="cursor-pointer h-6 w-6 text-tw-text-light" />
                   <p>Précédent</p>
-                </button>
+                </span>
               }
               containerClassName="flex items-center gap-x-4"
               pageClassName="btn text-white"

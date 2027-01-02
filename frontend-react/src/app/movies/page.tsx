@@ -16,14 +16,13 @@ import ReactPaginate from "react-paginate";
 import { getCookie } from "cookies-next";
 import ResponseModel from "@/models/response/response.model";
 import { FTSResponseModel } from "@/models/fts/fts.model";
-import { MovieOneModel } from "@/models/movie/movie.model";
-import { set } from "react-hook-form";
+import { MovieOneModel } from "@/models/movie/movie.model"; 
 
 const MoviesPage: FC = () => {
   const [movies, setMovies] = useState<MovieOneModel[]>([]);
   const [query, setQuery] = useState("");
   const [genreToFilter, setGenreToFilter] = useState<string>("");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
   const [pageCount, setPageCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -39,9 +38,14 @@ const MoviesPage: FC = () => {
 
       const results = await axiosClient
         .post<ResponseModel<FTSResponseModel<any>>>(
-          `/api/movies/search?search=${query}&size=${(page - 1) * limit}`,
-          {},
+          `/api/movies/search`,
+          undefined,
           {
+            params: {
+              search: query ,
+              page,
+              size:limit,
+            },
             headers: { Authorization: `Bearer ${token}` },
           },
         )
@@ -67,7 +71,7 @@ const MoviesPage: FC = () => {
   }, [page, genreToFilter]);
 
   const handlePageChange = (selectedItem: { selected: number }) => {
-    setPage(selectedItem.selected + 1); // ReactPaginate est 0-based
+    setPage(selectedItem.selected); // ReactPaginate est 0-based
   };
 
   if (loading) {
@@ -98,14 +102,14 @@ const MoviesPage: FC = () => {
             value={query}
             ref={searchInputRef}
             onChange={(e) => {
-              setPage(1); // reset page quand on change de recherche
+              setPage(0); // reset page quand on change de recherche
               setQuery(e.target.value);
             }}
           />
           <button
             className="btn btn-primary"
             onClick={() => {
-              setPage(1); // reset page quand on change de recherche
+              setPage(0); // reset page quand on change de recherche
               fetchMovies();
             }}
           >
@@ -160,20 +164,21 @@ const MoviesPage: FC = () => {
             <ReactPaginate
               breakLabel="..."
               nextLabel={
-                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                <span className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
                   <FaChevronRight className="cursor-pointer h-6 w-6 text-tw-text-light" />
                   <p>Suivant</p>
-                </button>
+                </span>
               }
               onPageChange={handlePageChange}
               pageRangeDisplayed={3}
               marginPagesDisplayed={2}
+              forcePage={page}
               pageCount={pageCount}
               previousLabel={
-                <button className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
+                <span className="flex py-2 px-2 gap-x-2 items-center rounded-lg bg-tw-secondary text-tw-text-light">
                   <FaChevronLeft className="cursor-pointer h-6 w-6 text-tw-text-light" />
                   <p>Précédent</p>
-                </button>
+                </span>
               }
               containerClassName="flex items-center gap-x-4"
               pageClassName="btn text-white"

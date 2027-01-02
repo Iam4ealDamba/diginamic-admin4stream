@@ -10,8 +10,15 @@ export const POST = async (req: NextRequest) => {
   try {
     const cookieList = await cookies();
     const token = req.headers.get("Authorization");
-    const route = apiRoutes.movies.search;
-    const body = await req.json();
+    const query = new URL(req.url).searchParams;
+    const params = {
+      search: query.get("search"),
+      page: query.get("page"),
+      size: query.get("size")
+    }
+    const route =
+      apiRoutes.movies.search +
+      `?search=${params.search}&page=${params.page}&size=${params.size}`;
 
     let data = {}; // Data to return
 
@@ -23,7 +30,7 @@ export const POST = async (req: NextRequest) => {
 
       // Set data from response
       data = (
-        await serverClient.post(route, body, {
+        await serverClient.post(route, undefined, {
           headers: { Authorization: `Bearer ${token}` },
         })
       ).data;

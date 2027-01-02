@@ -35,7 +35,7 @@ public interface ShowRepository extends JpaRepository<ShowEntity, Long> {
                 ) AS trgm_score
             FROM tv_shows AS s
             WHERE
-                (:query is null or :query = ``)
+                (:query is null or :query = '')
                 or (
                     s.search_vector @@ websearch_to_tsquery('simple', :query) or
                     s.show_title % :query
@@ -46,7 +46,7 @@ public interface ShowRepository extends JpaRepository<ShowEntity, Long> {
                 select count(*)
                 from tv_shows as s
                 WHERE
-                (:query is null or :query = ``)
+                (:query is null or :query = '')
                 or (
                     s.search_vector @@ websearch_to_tsquery('simple', :query) or
                     s.show_title % :query

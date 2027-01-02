@@ -35,18 +35,17 @@ public interface MovieRepository extends JpaRepository<MovieEntity, Long> {
                  ) AS trgm_score
              FROM movies AS m
             WHERE
-                 (:query is null or :query = ``)
+                 (:query is null or :query = '')
                  or (
                      m.search_vector @@ websearch_to_tsquery('simple', :query) or
                      m.mov_title % :query
                  )
-             order by fts_score desc, trgm_score desc
-             limit 10;
+             order by fts_score desc, trgm_score desc;
             """, countQuery = """
                 select count(*)
                 from movies as m
                 WHERE
-                (:query is null or :query = ``)
+                (:query is null or :query = '')
                 or (
                     m.search_vector @@ websearch_to_tsquery('simple', :query) or
                     m.mov_title % :query
